@@ -1,4 +1,3 @@
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -51,9 +50,14 @@ class MidiGenerationTests(unittest.TestCase):
             data = target.read_bytes()
             self.assertTrue(data.startswith(b"MThd"))
             self.assertEqual(data[8:10], b"\x00\x01")
-            self.assertEqual(int.from_bytes(data[10:12], "big"), 5)  # tempo + 4 role tracks
+            self.assertEqual(int.from_bytes(data[10:12], "big"), 5)
             self.assertEqual(result["tracks"], ["melody", "bass", "harmony", "drums"])
             self.assertGreater(len(data), 100)
+            # Pitch-bend range RPN setup is present in channel 0 track.
+            self.assertIn(b"\xb0\x65\x00", data)
+            self.assertIn(b"\xb0\x06\x02", data)
+            # At least one pitch bend event exists.
+            self.assertIn(b"\xe0", data)
 
     def test_generation_is_deterministic(self):
         brief = parse_brief(EXAMPLE)
