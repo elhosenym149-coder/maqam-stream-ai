@@ -41,6 +41,19 @@ class MidiTrack:
     def add(self, tick: int, data: bytes, priority: int = 2) -> None:
         self.events.append(MidiEvent(max(0, int(tick)), priority, data))
 
+    def control_change(self, tick: int, controller: int, value: int) -> None:
+        self.add(tick, bytes((0xB0 | self.channel, controller & 0x7F, value & 0x7F)), 0)
+
+    def configure_pitch_bend_range(self, semitones: int = 2, cents: int = 0) -> None:
+        # RPN 0,0 = pitch-bend sensitivity. Explicitly set ±2 semitones;
+        # relying on a receiver's default would make microtonal output ambiguous.
+        self.control_change(0, 101, 0)  # RPN MSB
+        self.control_change(0, 100, 0)  # RPN LSB
+        self.control_change(0, 6, semitones)  # Data Entry MSB
+        self.control_change(0, 38, cents)  # Data Entry LSB
+        self.control_change(0, 101, 127)  # deselect RPN
+        self.control_change(0, 100, 127)
+
     def note(self, start: int, duration: int, note: int, velocity: int = 90) -> None:
         ch = self.channel
         self.add(start, bytes((0x90 | ch, max(0, min(127, note)), max(1, min(127, velocity)))), 3)
