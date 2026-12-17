@@ -32,6 +32,7 @@ jobs:
           from maqam_stream.knowledge_import import load_knowledge_directory
           from maqam_stream.source_adapters import CATEGORIES, adapt_records, group_by_category
           from maqam_stream.knowledge_index import KnowledgeIndex
+          from maqam_stream.knowledge_resolver import resolve_maqam
           report = load_knowledge_directory("knowledge/source/extracted/maqam-daw")
           adapted = adapt_records(report.records)
           grouped = group_by_category(report.records)
@@ -71,4 +72,8 @@ jobs:
           print(f"Genre reference graph: {len(genre_graph.references)} weighted links; resolution statuses={link_statuses}")
           assert genre_graph.genre.status == "research_only"
           assert genre_graph.references, "Expected the source genre profile to expose rhythm/maqam/harmony links"
+          resolved_rast = resolve_maqam("rast", index)
+          print(f"Generator maqam resolver: {resolved_rast.source}; warnings={len(resolved_rast.warnings)}")
+          assert resolved_rast.source == "starter_seed"
+          assert any("research-only" in warning for warning in resolved_rast.warnings)
           PY
