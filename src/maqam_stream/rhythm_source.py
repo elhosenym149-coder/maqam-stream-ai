@@ -104,3 +104,19 @@ def compile_reviewed_rhythm(record: dict[str, Any], *, ppq: int = 480,
             )
         previous_end_by_note[event.note] = event.tick + event.duration
     return ordered
+
+
+
+def render_reviewed_rhythm(record: dict[str, Any], track: Any, *,
+                           start_tick: int = 0, ppq: int = 480,
+                           note_by_sound: dict[str, int] | None = None) -> tuple[RhythmMidiEvent, ...]:
+    """Add only review-approved compiled events to a MidiTrack-like object."""
+    if type(start_tick) is not int or start_tick < 0:
+        raise ValueError("start_tick must be a non-negative integer")
+    note_writer = getattr(track, "note", None)
+    if not callable(note_writer):
+        raise TypeError("track must expose a callable note(start, duration, note, velocity)")
+    events = compile_reviewed_rhythm(record, ppq=ppq, note_by_sound=note_by_sound)
+    for event in events:
+        note_writer(start_tick + event.tick, event.duration, event.note, event.velocity)
+    return events
