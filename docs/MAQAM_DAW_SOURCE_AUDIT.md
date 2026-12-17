@@ -1,9 +1,9 @@
 # MAQAM DAW Knowledge — Source Audit
 
 **Source archive reviewed:** user-uploaded `maqam-daw-knowledge (1).zip`  
-**Repository path:** `knowledge/source/maqam-daw-knowledge.zip` (original ZIP committed; CI validation added)  
+**Repository path:** `knowledge/source/maqam-daw-knowledge.zip` (original ZIP committed; CI validation passed)  
 **Audit date:** 2026-12-18  
-**Status:** Uploaded source audited; repository ZIP copy pending; musical expert review remains open.
+**Status:** Source archive committed and CI-verified; musical expert review remains open.
 
 ## 1. Archive inventory
 
@@ -68,4 +68,4 @@ The importer reports 411 source items when the complete directory is loaded: 206
 
 ## 6. Repository packaging status
 
-The original ZIP is committed unchanged at `knowledge/source/maqam-daw-knowledge.zip` on the `knowledge/import-maqam-daw-source` branch. The source archive validation workflow safely restores it and checks the expected 411 imported source items and four structural no-ID warnings. The PR remains open and has not been merged.
+The original ZIP is committed unchanged at `knowledge/source/maqam-daw-knowledge.zip` on the working branch. The source archive validation workflow successfully restored it and checked the expected 411 imported source items and four structural no-ID warnings. The PR remains open pending final review.
