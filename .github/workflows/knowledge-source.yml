@@ -30,16 +30,23 @@ jobs:
         run: |
           python - <<'PY'
           from maqam_stream.knowledge_import import load_knowledge_directory
-          from maqam_stream.source_adapters import CATEGORIES, group_by_category
+          from maqam_stream.source_adapters import CATEGORIES, adapt_records, group_by_category
           report = load_knowledge_directory("knowledge/source/extracted/maqam-daw")
+          adapted = adapt_records(report.records)
           grouped = group_by_category(report.records)
           counts = {category: len(items) for category, items in grouped.items()}
+          chord_count = sum(item.source_collection == "harmony.chords" for item in adapted)
+          progression_count = sum(item.source_collection == "harmony.progressions" for item in adapted)
           print(f"Adapter category counts: {counts}")
+          print(f"Nested harmony records: {chord_count} chords; {progression_count} progressions")
           assert set(grouped) == set(CATEGORIES)
-          assert sum(counts.values()) == len(report.records), "Adapters dropped or duplicated source records"
-          assert all(isinstance(item.source_payload, dict) for items in grouped.values() for item in items), "Adapter payload is not a preserved object"
-          assert all(item.knowledge_id for items in grouped.values() for item in items), "Adapter emitted an empty envelope ID"
-          print(f"Adapted source items: {sum(counts.values())}; production eligible: {sum(item.production_eligible for items in grouped.values() for item in items)}")
+          assert len(adapted) == len(report.records) + 57, "Expected 57 keyed harmony children in addition to all parent records"
+          assert sum(counts.values()) == len(adapted), "Adapters dropped or duplicated source records"
+          assert chord_count == 24 and progression_count == 33, "Harmony vocabulary was not expanded completely"
+          assert all(isinstance(item.source_payload, dict) for item in adapted), "Adapter payload is not a preserved object"
+          assert all(item.knowledge_id for item in adapted), "Adapter emitted an empty envelope ID"
+          assert all(item.parent_knowledge_id for item in adapted if item.source_collection.startswith("harmony.")), "Nested harmony child lost its parent link"
+          print(f"Adapted source items: {len(adapted)}; production eligible: {sum(item.production_eligible for item in adapted)}")
           for record in report.records:
               if "harmony" in record.source_path.casefold():
                   print(f"HARMONY SOURCE SHAPE: {record.source_path}; top-level keys={list(record.payload)}")
