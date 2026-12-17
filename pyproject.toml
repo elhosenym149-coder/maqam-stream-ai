@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maqam-stream-ai"
+version = "0.1.0"
+description = "Local-first musical intelligence and arrangement engine"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary - license decision pending" }
+authors = [{ name = "MAQAM Stream AI contributors" }]
+dependencies = []
+
+[project.scripts]
+maqam-stream = "maqam_stream.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
