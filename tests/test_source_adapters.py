@@ -18,6 +18,14 @@ class SourceAdapterTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertEqual(adapt_record(source).category, expected)
 
+    def test_genre_identity_wins_over_nested_arrangement_fields(self):
+        source = self.record("genre-cards/pop.yaml", "genres", "pop", {"genre_id": "pop", "sections": [{"name": "verse"}]})
+        self.assertEqual(adapt_record(source).category, "genre")
+
+    def test_harmony_source_file_is_classified_as_harmony(self):
+        source = self.record("harmony.yaml", "harmony", None, {"chords": [], "progressions": []})
+        self.assertEqual(adapt_record(source).category, "harmony")
+
     def test_unreviewed_records_never_become_production_eligible(self):
         adapted = adapt_record(self.record("rhythms.x.yaml", "rhythms.x", "x", {"review_status": "todo"}))
         self.assertFalse(adapted.production_eligible)

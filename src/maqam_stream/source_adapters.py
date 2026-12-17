@@ -40,16 +40,25 @@ def _classify(record: KnowledgeRecord) -> str:
     collection = record.collection.casefold()
     payload = record.payload
     keys = {str(key).casefold() for key in payload}
+
+    # Specific identifiers and source-family paths take priority over generic
+    # nested fields such as "sections", which also occur inside genre cards.
     if "rhythm_id" in keys or collection.startswith("rhythms") or "/rhythms." in path:
         return "rhythm"
     if "maqam_id" in keys or collection in {"maqamat", "maqam", "scales"} or path.endswith("/maqamat.yaml"):
         return "maqam"
-    if any(token in collection for token in ("chord", "progression", "harmony")) or any(token in path for token in ("chord", "progression", "harmony")) or "chord" in keys or "progression" in keys:
+    if any(token in collection for token in ("chord", "progression", "harmony")) or any(
+        token in path for token in ("chord", "progression", "harmony")
+    ) or "chord" in keys or "progression" in keys:
         return "harmony"
-    if any(token in collection for token in ("arrangement", "orchestration", "form")) or any(token in path for token in ("arrangement", "orchestration", "form")) or any(key in keys for key in ("arrangement", "sections", "orchestration")):
-        return "arrangement"
-    if any(token in collection for token in ("genre", "style")) or any(token in path for token in ("genre", "style", "taxonomy")) or any(key in keys for key in ("genre_id", "style_id", "taxonomy")):
+    if ("genre_id" in keys or "style_id" in keys or "taxonomy" in keys
+        or any(token in collection for token in ("genre", "style"))
+        or any(token in path for token in ("genre", "style", "taxonomy"))):
         return "genre"
+    if (any(token in collection for token in ("arrangement", "orchestration", "form"))
+        or any(token in path for token in ("arrangement", "orchestration", "form"))
+        or any(key in keys for key in ("arrangement", "sections", "orchestration"))):
+        return "arrangement"
     return "unknown"
 
 def _review_gate(payload: dict[str, Any]) -> tuple[str, bool, tuple[str, ...]]:
