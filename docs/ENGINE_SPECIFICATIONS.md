@@ -11,7 +11,11 @@
 **Initial state:** small hand-reviewed maqam seed; no claim that it represents a complete Arabic music theory corpus.
 
 ## 3. Rhythm Engine
-Generates time-grid events from meter, pattern, subdivision, and groove. Must support asymmetric meters and explicit accent maps. First slice uses a basic 4/4 drum scaffold only.
+**Module:** `maqam_stream.rhythm`.  
+**Input:** bar start tick, meter numerator/denominator, section energy, PPQ.  
+**Output:** immutable drum-hit events with absolute tick, General MIDI drum note, velocity and duration.  
+**Current starter rule:** kick on the bar start; a snare anchor at the middle beat for meters with at least three denominator-note beats; closed hi-hat on every beat; additional offbeat hats at energy >= 0.6. Beat duration is derived from the denominator, not assumed to be a quarter note.  
+**Limitations:** generic starter groove only. It does not claim to represent named iqa'at, regional performance practice, swing, fills, or expert-validated accents.
 
 ## 4. Melody Engine
 Generates monophonic phrases from scale degrees and contour constraints. Internal pitch is cents. First slice demonstrates maqam-scale notes and pitch-bend export; advanced sayr, ajnas, ghammāz, cadences, and ornaments remain future work.
