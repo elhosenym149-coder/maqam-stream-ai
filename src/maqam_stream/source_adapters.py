@@ -1,8 +1,7 @@
 """Lossless adapters from imported source records to a common knowledge envelope.
 
-The adapter expands the source's keyed chord/progression dictionaries into
-individual linked child records while retaining the complete parent container.
-It does not assert musical truth or rewrite source-specific structures.
+Source-specific profiles are derived only from fields actually present. The
+complete source payload is retained, and no inferred musical facts are added.
 """
 from __future__ import annotations
 from copy import deepcopy
@@ -14,6 +13,7 @@ CATEGORIES = frozenset({"genre", "rhythm", "maqam", "harmony", "arrangement", "u
 _REVIEWED = frozenset({"reviewed", "approved"})
 _PLACEHOLDER_VALUES = frozenset({"unknown", "tbd", "pending", "none", "n/a", "not specified"})
 _NESTED_HARMONY_MAPS = ("chords", "progressions")
+
 
 @dataclass(frozen=True)
 class AdaptedKnowledge:
@@ -30,6 +30,7 @@ class AdaptedKnowledge:
     warnings: tuple[str, ...]
     source_payload: dict[str, Any]
     parent_knowledge_id: str | None = None
+    normalized_fields: dict[str, Any] | None = None
 
 
 def _tokens(value: Any) -> tuple[str, ...]:
@@ -38,6 +39,14 @@ def _tokens(value: Any) -> tuple[str, ...]:
     if isinstance(value, (list, tuple)):
         return tuple(str(item).strip() for item in value if str(item).strip())
     return ()
+
+
+def _as_dict(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
+def _as_list(value: Any) -> list[Any]:
+    return value if isinstance(value, list) else []
 
 
 def _knowledge_id(record: KnowledgeRecord) -> str:
@@ -75,8 +84,6 @@ def _classify(record: KnowledgeRecord) -> str:
     collection = record.collection.casefold()
     payload = record.payload
     keys = {str(key).casefold() for key in payload}
-
-    # Specific IDs and source-family paths outrank generic nested fields.
     if "rhythm_id" in keys or collection.startswith("rhythms") or "/rhythms." in path:
         return "rhythm"
     if "maqam_id" in keys or collection in {"maqamat", "maqam", "scales"} or path.endswith("/maqamat.yaml"):
@@ -118,25 +125,138 @@ def _review_gate(payload: dict[str, Any]) -> tuple[str, bool, tuple[str, ...]]:
     return status, False, ("provenance must include non-placeholder source_id, locator, and license; production gate remains closed",)
 
 
+def _normalize_fields(record: KnowledgeRecord, category: str) -> dict[str, Any]:
+    payload = record.payload
+    if category == "genre" and record.stable_id is not None and "names" in payload and "taxonomy" in payload:
+        names = _as_dict(payload.get("names"))
+        taxonomy = _as_dict(payload.get("taxonomy"))
+        tempo = _as_dict(payload.get("tempo"))
+        bpm = _as_dict(tempo.get("bpm"))
+        melody = _as_dict(payload.get("melody"))
+        harmony = _as_dict(payload.get("harmony"))
+        form = _as_dict(payload.get("form"))
+        arrangement = _as_dict(payload.get("arrangement"))
+        return {
+            "profile_schema_version": "maqam-stream.genre-profile/1.0",
+            "record_type": "genre_style_card",
+            "name_ar": names.get("ar"),
+            "name_en": names.get("en"),
+            "aliases": _as_list(names.get("aliases")),
+            "taxonomy_level": taxonomy.get("level"),
+            "taxonomy_parent": taxonomy.get("parent"),
+            "taxonomy_children": _as_list(taxonomy.get("children")),
+            "taxonomy_hybrids": _as_list(taxonomy.get("hybrids")),
+            "taxonomy_influences": _as_list(taxonomy.get("influences")),
+            "tempo_min_bpm": bpm.get("min"),
+            "tempo_max_bpm": bpm.get("max"),
+            "tempo_typical_bpm": bpm.get("typical"),
+            "feel": _as_list(tempo.get("feel")),
+            "swing_ratio": tempo.get("swing_ratio"),
+            "meters": _as_list(payload.get("meter")),
+            "rhythm_refs": _as_list(payload.get("rhythms")),
+            "melodic_systems": _as_list(melody.get("systems")),
+            "maqam_refs": _as_list(melody.get("scales")),
+            "harmony_type": harmony.get("type"),
+            "progression_refs": _as_list(harmony.get("progressions")),
+            "chord_vocabulary_refs": _as_list(harmony.get("chord_vocabulary")),
+            "instrument_roles": _as_list(payload.get("instruments")),
+            "form_sections": _as_list(form.get("sections")),
+            "typical_structure": _as_list(form.get("typical_structure")),
+            "arrangement_rules": _as_list(arrangement.get("rules")),
+            "conditionals": _as_list(payload.get("conditionals")),
+            "production": deepcopy(_as_dict(payload.get("production"))),
+            "blend": deepcopy(_as_dict(payload.get("blend"))),
+            "references": deepcopy(_as_dict(payload.get("references"))),
+            "todo": deepcopy(payload.get("todo")),
+        }
+    if category == "rhythm":
+        name = _as_dict(payload.get("name"))
+        meter_raw = payload.get("meter")
+        numerator = denominator = None
+        if isinstance(meter_raw, str) and "/" in meter_raw:
+            parts = meter_raw.split("/", 1)
+            try:
+                numerator, denominator = int(parts[0]), int(parts[1])
+            except ValueError:
+                numerator = denominator = None
+        tempo = _as_list(payload.get("tempo_range"))
+        return {
+            "profile_schema_version": "maqam-stream.rhythm-source-profile/1.0",
+            "record_type": "rhythm_pattern",
+            "name_ar": name.get("ar"),
+            "name_en": name.get("en"),
+            "meter_source": meter_raw,
+            "meter_numerator": numerator,
+            "meter_denominator": denominator,
+            "steps_per_bar": payload.get("steps_per_bar"),
+            "skeleton_source": payload.get("skeleton"),
+            "fill_variants_source": deepcopy(_as_list(payload.get("fill_variants"))),
+            "tempo_min_bpm": tempo[0] if len(tempo) >= 2 else None,
+            "tempo_max_bpm": tempo[1] if len(tempo) >= 2 else None,
+            "stroke_alphabet_review_required": True,
+        }
+    if category == "maqam":
+        name = _as_dict(payload.get("name"))
+        cents = _as_list(payload.get("cents"))
+        return {
+            "profile_schema_version": "maqam-stream.maqam-source-profile/1.0",
+            "record_type": "maqam_scale_source",
+            "name_ar": name.get("ar"),
+            "name_en": name.get("en"),
+            "scale_cents_source": deepcopy(cents),
+            "octave_endpoint_present": bool(cents and cents[-1] == 1200),
+            "ajnas_source": deepcopy(_as_list(payload.get("ajnas"))),
+            "alternate_upper_ajnas_source": deepcopy(_as_list(payload.get("alt_upper"))),
+            "tonic_default_source": payload.get("tonic_default"),
+            "microtonal_source": payload.get("microtonal"),
+            "degree_numbering_review_required": True,
+        }
+    if category == "harmony":
+        if record.collection.endswith(".chords"):
+            kind = "chord_definition"
+        elif record.collection.endswith(".progressions"):
+            kind = "progression_definition"
+        elif "chords" in payload or "progressions" in payload:
+            kind = "harmony_library_container"
+        else:
+            kind = "harmony_source_record"
+        return {
+            "profile_schema_version": "maqam-stream.harmony-source-profile/1.0",
+            "record_type": kind,
+            "definition_source": deepcopy(payload),
+        }
+    return {}
+
+
 def _adapt_one(record: KnowledgeRecord, parent_id: str | None = None) -> AdaptedKnowledge:
     category = _classify(record)
     payload = record.payload
-    display_name = next((str(payload[key]).strip() for key in ("name", "name_en", "name_ar", "title", "label") if payload.get(key) not in (None, "")), record.stable_id or f"{record.collection} item {record.index + 1}")
+    normalized = _normalize_fields(record, category)
+    display_name = next((str(payload[key]).strip() for key in ("name", "name_en", "name_ar", "title", "label") if payload.get(key) not in (None, "")), record.stable_id or f"{record.collection} item {record.index + 1})
+    if category == "genre" and normalized.get("name_en"):
+        display_name = str(normalized["name_en"])
+    elif category in {"rhythm", "maqam"} and normalized.get("name_en"):
+        display_name = str(normalized["name_en"])
     status, eligible, gate_warnings = _review_gate(payload)
     tags: list[str] = []
     for key in ("tags", "genres", "styles", "families", "instruments", "regions", "languages"):
         tags.extend(_tokens(payload.get(key)))
     warnings = list(gate_warnings)
     if category == "unknown":
-        warnings.append("source category could not be classified; payload preserved unchanged")
+        warnings.append("source category could not be classified; source payload preserved unchanged")
     if record.stable_id is None:
         warnings.append("source record has no stable ID; generated envelope ID is path/index based")
+    if category == "rhythm":
+        warnings.append("source skeleton alphabet has not been translated into validated stroke events")
+    if category == "maqam":
+        warnings.append("source degree numbering and octave endpoint require expert/schema review")
     return AdaptedKnowledge(
         knowledge_id=_knowledge_id(record), category=category, source_path=record.source_path,
         source_collection=record.collection, source_index=record.index,
         source_stable_id=record.stable_id, display_name=display_name,
         tags=tuple(dict.fromkeys(tags)), review_status=status, production_eligible=eligible,
         warnings=tuple(warnings), source_payload=deepcopy(payload), parent_knowledge_id=parent_id,
+        normalized_fields=normalized,
     )
 
 

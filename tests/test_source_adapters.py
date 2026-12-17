@@ -22,6 +22,57 @@ class SourceAdapterTests(unittest.TestCase):
         source = self.record("genre-cards/pop.yaml", "genres", "pop", {"genre_id": "pop", "sections": [{"name": "verse"}]})
         self.assertEqual(adapt_record(source).category, "genre")
 
+    def test_genre_profile_maps_source_fields_without_dropping_raw_payload(self):
+        source = self.record("styles/muwashshah.yaml", "styles", "muwashshah", {
+            "id": "muwashshah",
+            "names": {"ar": "موشح", "en": "Muwashshah", "aliases": ["موشحات"]},
+            "taxonomy": {"level": "subgenre", "parent": "arabic.classical_forms"},
+            "tempo": {"bpm": {"min": 50, "max": 140, "typical": 90}, "feel": ["straight"], "swing_ratio": 0.5},
+            "meter": ["10/8", "7/8"],
+            "rhythms": [{"ref": "samai_thaqil", "weight": 0.3}],
+            "melody": {"systems": ["maqam"], "scales": [{"ref": "rast", "weight": 0.2}]},
+            "harmony": {"type": "heterophony", "progressions": [], "chord_vocabulary": []},
+            "instruments": [{"id": "oud", "role": "melodic"}],
+            "form": {"sections": ["dawr", "khana"]},
+            "arrangement": {"rules": ["rule one"]},
+            "conditionals": [{"if": {"section": "khana"}, "then": {"register": "up"}}],
+            "production": {"effects": ["natural_reverb"]},
+            "blend": {"flexible": ["tempo"]},
+            "references": {"artists": ["artist"]},
+        })
+        adapted = adapt_record(source)
+        profile = adapted.normalized_fields
+        self.assertEqual(profile["name_en"], "Muwashshah")
+        self.assertEqual(profile["tempo_typical_bpm"], 90)
+        self.assertEqual(profile["rhythm_refs"][0]["ref"], "samai_thaqil")
+        self.assertEqual(profile["maqam_refs"][0]["ref"], "rast")
+        self.assertEqual(profile["instrument_roles"][0]["role"], "melodic")
+        self.assertEqual(adapted.source_payload["arrangement"]["rules"], ["rule one"])
+
+    def test_rhythm_profile_preserves_uninterpreted_stroke_skeleton(self):
+        source = self.record("rhythms.arabic.yaml", "rhythms.arabic", "maqsum", {
+            "name": {"ar": "مقسوم", "en": "Maqsum"}, "meter": "4/4", "steps_per_bar": 8,
+            "skeleton": "DT.TD.T.", "fill_variants": ["DTkTDkTk"], "tempo_range": [70, 140],
+        })
+        profile = adapt_record(source).normalized_fields
+        self.assertEqual(profile["meter_numerator"], 4)
+        self.assertEqual(profile["meter_denominator"], 4)
+        self.assertEqual(profile["skeleton_source"], "DT.TD.T.")
+        self.assertEqual(profile["fill_variants_source"], ["DTkTDkTk"])
+        self.assertTrue(profile["stroke_alphabet_review_required"])
+
+    def test_maqam_profile_preserves_octave_endpoint_and_degree_ambiguity(self):
+        source = self.record("maqamat.yaml", "maqamat", "rast", {
+            "name": {"ar": "راست", "en": "Rast"}, "cents": [0, 200, 350, 500, 700, 900, 1050, 1200],
+            "ajnas": [{"jins": "rast", "degree": 1}, {"jins": "rast", "degree": 5}],
+            "alt_upper": [{"jins": "nahawand", "degree": 5}], "tonic_default": "C", "microtonal": True,
+        })
+        profile = adapt_record(source).normalized_fields
+        self.assertTrue(profile["octave_endpoint_present"])
+        self.assertEqual(profile["scale_cents_source"][-1], 1200)
+        self.assertEqual(profile["ajnas_source"][0]["degree"], 1)
+        self.assertTrue(profile["degree_numbering_review_required"])
+
     def test_harmony_source_file_is_classified_as_harmony(self):
         source = self.record("harmony.yaml", "harmony", None, {"chords": {}, "progressions": {}})
         self.assertEqual(adapt_record(source).category, "harmony")
