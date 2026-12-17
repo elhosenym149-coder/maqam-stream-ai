@@ -99,3 +99,8 @@ Each link retains its source field and optional weight, plus a normal `Knowledge
 - CLI generation accepts optional `--knowledge-path` pointing to an already extracted knowledge directory.
 
 The current archive has zero production-eligible maqam records, so it correctly uses starter seeds and reports the reason. Rhythm/genre renderers are still separate future work.
+
+
+## Generator integration boundary
+
+The MIDI generator now reads approved genre profiles only as tempo/meter constraints and reports out-of-range requests; it does not automatically change the requested tempo or meter. It reads reviewed maqam cent arrays only after interval validation. Both are optional and currently require `--knowledge-path` in the CLI. The HTTP API and rhythm renderer are not yet connected to the external source index.

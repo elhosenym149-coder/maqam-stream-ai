@@ -107,3 +107,14 @@ models/
 ```
 
 The initial code layout may be smaller; expand only when a real module boundary is needed.
+
+
+## Current implemented Knowledge Bridge
+
+The Knowledge Bridge now consists of:
+- `knowledge_import.py`: source-preserving JSON/YAML import and archive inventory.
+- `source_adapters.py`: 468 source-linked envelopes, including 206 genre, 157 rhythm, 36 maqam profiles, and 57 linked harmony children.
+- `knowledge_index.py`: category/stable-ID lookup with production-only defaults, explicit research access, ambiguity reporting, and weighted genre-reference resolution.
+- `knowledge_resolver.py`: reviewed-source maqam interval validation and reviewed genre tempo/meter constraints.
+
+The MIDI generator accepts an optional index from the CLI. It uses a source maqam only when the record passes review/provenance and cents validation; otherwise it reports and uses the starter seed. Approved genre profiles can add tempo/meter warnings but do not yet rewrite the arrangement. Rhythm rendering remains the generic meter-aware starter groove because the source symbol alphabet is unresolved. The HTTP API has not yet been wired to load a user knowledge folder.
