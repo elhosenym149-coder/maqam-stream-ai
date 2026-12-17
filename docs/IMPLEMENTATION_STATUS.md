@@ -15,7 +15,8 @@
 - [x] Source-linked common adapter envelope for genre, rhythm, maqam, harmony, arrangement, and unknown records
 - [x] Keyed harmony expansion: 24 chord and 33 progression child records linked to the preserved harmony parent
 - [x] Source-specific normalized profiles for 206 genre cards, 157 rhythm patterns, and 36 maqam/scale records
-- [x] Adapter unit tests for classification, source preservation, deterministic IDs, nested harmony links, profile mapping, grouping, and production gating
+- [x] Review-gated local knowledge index with production-only defaults, explicit research access, ambiguous-ID handling, and exact-envelope gate
+- [x] Adapter/index unit tests for classification, source preservation, deterministic IDs, nested harmony links, profile mapping, grouping, and production gating
 
 ## Audited source inventory
 - 206 genre/style cards
@@ -33,14 +34,16 @@ The archive validator's declared structural/cross-reference checks passed. This 
 - Adapter classification and full-inventory coverage passed on commit `c32683b14148f1ed8d95141796a9248480999aa0`: 411/411 source items retained; categories were 208 genre, 157 rhythm, 36 maqam, 1 harmony container, and 9 unknown manual notes. Production-eligible count was 0.
 - Full-inventory adapter CI passed on commit `40449b6c75aae4d794342b0aadb18e68fd2303b8`: 411 parent/source records plus 57 nested harmony children = 468 envelopes; 24 chords and 33 progressions verified.
 - Source-profile mapping and full-inventory CI passed on commit `ffe9146f5744ef6c63f6b72351a1730ab4aabbc8`: unit/MIDI run `50178913611` and source archive/profile run `50178913513`. The archive job verified exactly 206 genre profiles, 157 rhythm profiles, 36 maqam profiles, 24 chord children, 33 progression children, and 468 total envelopes.
+- Review-gated knowledge index CI passed on commit `d830622cbc27d6f94d1cdeb2a70ea075f8a68a45`: unit/MIDI run `50179454684` and full archive/index run `50179455269`. It verified 468 research records, zero production records, and explicit `blocked` versus `research_only` lookup behavior.
 
 ## Adapter boundary
 The adapter creates lossless source-linked envelopes, genre/rhythm/maqam staging profiles, and individually expands keyed harmony definitions; it does not yet translate these staging profiles into executable engine events. Production eligibility is deliberately conservative: a record must explicitly be reviewed/approved and have non-placeholder structured provenance including source ID, locator and license. This software gate does not certify musical correctness or legal rights.
 
 ## Remaining engineering work
-1. Convert reviewed genre profiles into style/arrangement constraints without flattening nested information.
-2. Translate rhythm skeletons into executable stroke grids only after D/T/k/dot semantics and meter units are validated.
-3. Convert maqam source profiles into tuning variants, ajnas, sayr, ghammāz and cadences only when source data supports each field.
+1. Connect the review-gated knowledge index to the generator's resolver; keep production access closed until expert review and provenance/license checks pass.
+2. Convert reviewed genre profiles into style/arrangement constraints without flattening nested information.
+3. Translate rhythm skeletons into executable stroke grids only after D/T/k/dot semantics and meter units are validated.
+4. Convert maqam source profiles into tuning variants, ajnas, sayr, ghammāz and cadences only when source data supports each field.
 4. Map chord and progression vocabularies into a harmony contract while retaining voicing/inversion/region ambiguity.
 5. Map arrangement patterns into section/role/instrumentation plans, preserving unknown fields.
 6. Build source-specific validation reports and expert-review queues; do not auto-promote records.
