@@ -4,6 +4,7 @@ from __future__ import annotations
 import random
 from .brief import MusicalBrief
 from .knowledge import get_maqam
+from .melody import build_section_phrases
 from .midi import MidiTrack, write_midi
 from .rhythm import build_bar_hits
 
@@ -22,7 +23,6 @@ def _scale_pitch(root_midi: int, interval_cents: int, octave: int = 0) -> tuple[
 
 
 def _bend_value(cents_offset: int, bend_range_semitones: int = 2) -> int:
-    # MIDI pitch bend is 14-bit, center 8192; range is configured explicitly by RPN.
     return round(8192 + (cents_offset / (bend_range_semitones * 100)) * 8192)
 
 
@@ -30,10 +30,11 @@ def generate_arrangement(brief: MusicalBrief, output_path: str) -> dict:
     maqam = get_maqam(brief.maqam)
     rng = random.Random(brief.seed)
     bar_ticks = _bar_ticks(brief.numerator, brief.denominator)
+    beat_ticks = PPQ * 4 // brief.denominator
     total_bars = sum(s.bars for s in brief.sections)
     tracks: list[MidiTrack] = []
     role_channels = {"melody": 0, "bass": 1, "harmony": 2, "drums": 9}
-    role_names = {"melody": "Lead Melody (microtonal pitch bend)", "bass": "Bass", "harmony": "Harmony", "drums": "Drums"}
+    role_names = {"melody": "Lead Melody (phrase contour + pitch bend)", "bass": "Bass", "harmony": "Harmony", "drums": "Drums"}
     scale = maqam.intervals_cents
 
     for role in brief.roles:
@@ -41,23 +42,23 @@ def generate_arrangement(brief: MusicalBrief, output_path: str) -> dict:
         if role == "melody":
             track.configure_pitch_bend_range(2, 0)
             cursor = 0
-            degree = 0
             for section in brief.sections:
-                step = max(60, bar_ticks // brief.numerator)
-                for _bar in range(section.bars):
-                    for beat in range(brief.numerator):
-                        if rng.random() > (0.55 + section.energy * 0.35):
-                            continue
-                        degree += rng.choice([-1, 0, 1, 2])
-                        degree = max(0, min(6, degree))
-                        interval = scale[degree]
-                        octave = 1 if section.energy > 0.65 and rng.random() > 0.65 else 0
-                        note, cents = _scale_pitch(brief.root_midi, interval, octave)
-                        start = cursor + beat * step
-                        duration = max(60, int(step * rng.choice([0.55, 0.75, 0.9])))
-                        track.pitch_bend(start, _bend_value(cents))
-                        track.note(start, duration, note, int(68 + section.energy * 45))
-                        track.pitch_bend(start + duration, 8192)
+                phrase_notes = build_section_phrases(
+                    start_tick=cursor,
+                    bars=section.bars,
+                    bar_ticks=bar_ticks,
+                    beat_ticks=beat_ticks,
+                    degree_count=len(scale),
+                    energy=section.energy,
+                    rng=rng,
+                )
+                for event in phrase_notes:
+                    interval = scale[event.degree]
+                    note, cents = _scale_pitch(brief.root_midi, interval, event.octave)
+                    velocity = int(127 * event.velocity_factor)
+                    track.pitch_bend(event.tick, _bend_value(cents))
+                    track.note(event.tick, event.duration, note, velocity)
+                    track.pitch_bend(event.tick + event.duration, 8192)
                 cursor += section.bars * bar_ticks
         elif role == "bass":
             cursor = 0
@@ -74,6 +75,8 @@ def generate_arrangement(brief: MusicalBrief, output_path: str) -> dict:
                 for bar in range(section.bars):
                     start = cursor + bar * bar_ticks
                     for degree in chord_degrees:
+                        if degree >= len(scale):
+                            continue
                         interval = scale[degree]
                         note, _ = _scale_pitch(brief.root_midi, interval, -1)
                         track.note(start, bar_ticks * 3 // 4, note, int(48 + section.energy * 38))
@@ -100,10 +103,11 @@ def generate_arrangement(brief: MusicalBrief, output_path: str) -> dict:
         "tracks": list(brief.roles),
         "warnings": [
             "Maqam intervals are starter approximations and require expert review.",
+            "Melody uses generic phrase contour grammar, not source-backed maqam sayr or cadence rules.",
             "Microtonal pitch bend is implemented for the monophonic lead track only.",
             "Bass and harmony are a basic scaffold, not a validated professional arrangement.",
             "Drums use a generic meter-aware starter groove, not a named or expert-validated iqa' pattern.",
         ],
-        "engine_version": "0.2.0",
+        "engine_version": "0.3.0",
         "seed": brief.seed,
     }
