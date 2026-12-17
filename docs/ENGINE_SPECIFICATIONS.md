@@ -25,7 +25,9 @@
 **Limitations:** generic starter groove only. It does not claim to represent named iqa'at, regional performance practice, swing, fills, or expert-validated accents.
 
 ## 5. Melody Engine
-Generates monophonic phrases from scale degrees and contour constraints. Internal pitch is cents. First slice demonstrates maqam-scale notes and pitch-bend export; advanced sayr, ajnas, ghammāz, cadences, and ornaments remain future work. The new record validator prepares the data contract but is not yet consumed by the generator.
+**Module:** `maqam_stream.melody`.  
+**Current phrase layer:** `build_section_phrases` creates deterministic two-bar phrase units with a broad arc (stability, exploration, rise, return to tonic), energy-scaled movement density, seeded variation and phrase anchors. The MIDI generator now consumes these phrase events for the monophonic lead.  
+**Boundary:** this is a generic contour grammar, not source-backed maqam sayr, jins behavior, ghammāz handling, cadence grammar or ornament interpretation. It must not be described as expert maqam phrasing. The maqam record schema/registry is not yet connected to this engine.
 
 ## 6. Bass and Harmony Engines
 Generate role-aware accompaniment while respecting tonal and section constraints. First slice uses conservative scale-tone accompaniment; advanced maqam harmony requires expert-reviewed rules.
