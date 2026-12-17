@@ -80,8 +80,7 @@ jobs:
           rhythm_symbols = sorted({symbol for item in rhythm_records
                                    for text_value in [item.payload.get("skeleton", ""), *item.payload.get("fill_variants", [])]
                                    if isinstance(text_value, str) for symbol in text_value})
-          print(f"Rhythm source symbol alphabet: {rhythm_symbols}")
-          for note in report.records:
-              if note.source_path.casefold().endswith("notes.manual.yaml"):
-                  print(f"MANUAL SOURCE NOTE {note.stable_id or note.index}: {repr(note.payload)[:320]}")
+          manual_note_count = sum(note.source_path.casefold().endswith("notes.manual.yaml") for note in report.records)
+          print(f"Rhythm source symbol alphabet (unmapped): {rhythm_symbols}")
+          print(f"Manual source review notes retained: {manual_note_count}")
           PY
