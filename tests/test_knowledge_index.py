@@ -13,6 +13,8 @@ class KnowledgeIndexTests(unittest.TestCase):
         self.assertEqual(result.status, "blocked")
         self.assertIsNone(result.record)
         self.assertIsNotNone(result.candidate)
+        self.assertEqual(index.records, ())
+        self.assertEqual(len(index.research_records), 1)
 
     def test_unreviewed_record_can_be_retrieved_for_research_explicitly(self):
         index = KnowledgeIndex([self.record("rhythms.arabic.yaml", "rhythms.arabic", "maqsum", {"name": "Maqsum"})])
@@ -59,6 +61,12 @@ class KnowledgeIndexTests(unittest.TestCase):
         index = KnowledgeIndex([self.record("notes/manual.yaml", "manual", None, {"note": "keep"})])
         self.assertEqual(len(index.list_records(include_research=True)), 1)
         self.assertEqual(index.list_records(), ())
+
+    def test_exact_envelope_lookup_does_not_bypass_production_gate(self):
+        index = KnowledgeIndex([self.record("genres/a.yaml", "genres", "arab_pop", {"name": "Arab Pop"})])
+        envelope_id = index.research_records[0].knowledge_id
+        self.assertEqual(index.get_by_knowledge_id(envelope_id).status, "blocked")
+        self.assertEqual(index.get_by_knowledge_id(envelope_id, include_research=True).status, "research_only")
 
     def test_invalid_category_is_rejected(self):
         index = KnowledgeIndex([])
