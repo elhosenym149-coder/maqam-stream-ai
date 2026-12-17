@@ -54,4 +54,4 @@ Most frequent unresolved values observed:
 - Other harmony labels include `i`, `i-bVI`, `i-bVI-bVII`, `i-iv`, `i7`, `i7-iv7`, `ii7-V7`, `modal_vamp`, `pedal_point`, and `power_chords`.
 - Rhythm examples include `boom_bap_basic`, `nu_jazz_break`, `nubian_clap`, and `rock_basic`.
 
-Required work: classify each unresolved value as (a) an alias for a canonical source ID, (b) an inline descriptor that should not be resolved as an ID, or (c) a genuinely missing pattern/definition. Add aliases only with an explicit mapping and regression tests; create new source records only with provenance and review.
+Required work: classify each unresolved value as (a) an alias for a canonical source ID, (b) an inline descriptor that should not be resolved as an ID, or (c) a genuinely missing pattern/definition. Add aliases only with an explicit mapping and regression tests; create new source records only with provenance and review. The current CI prints the complete unresolved set for exact triage; no aliases are being added from naming resemblance alone.

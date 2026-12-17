@@ -85,7 +85,7 @@ jobs:
                       key = (link.category, link.source_ref)
                       missing_links[key] = missing_links.get(key, 0) + 1
           print(f"All genre reference graph: {len(all_genres)} cards; {total_links} weighted links; statuses={all_link_statuses}")
-          print(f"Top unresolved references: {sorted(missing_links.items(), key=lambda item: (-item[1], item[0]))[:20]}")
+          print(f"ALL unresolved references: {sorted(missing_links.items(), key=lambda item: (-item[1], item[0]))}")
           assert len(all_genres) == 206
           resolved_rast = resolve_maqam("rast", index)
           print(f"Generator maqam resolver: {resolved_rast.source}; warnings={len(resolved_rast.warnings)}")
