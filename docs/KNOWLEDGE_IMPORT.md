@@ -48,11 +48,14 @@ See `docs/MAQAM_DAW_SOURCE_AUDIT.md` for the file inventory, counts, validator r
 
 The source archive's own validator passed. This is a structural/cross-reference result, not independent musical or historical certification. TODO and verify markers remain open. Only data explicitly reviewed against the engine's versioned contracts may later become production-usable.
 
-## Next adapter work
+## Source adapter status
 
-1. Map the 206 genre cards to a versioned genre/style contract without dropping source fields.
-2. Map the 157 rhythm records to the rhythm schema, preserving subdivisions, accents, variants, and any source-specific representation.
-3. Map the 36 maqam/scale records to the maqam schema only after regional tuning and provenance are resolved.
-4. Map harmony vocabulary and progression references to a versioned harmony contract.
-5. Keep the original archive and source paths linked to every adapted record.
-6. Keep unreviewed records out of production registries.
+A common lossless adapter layer is implemented in `maqam_stream.source_adapters`:
+- Classifies genre/style, rhythm, maqam/scale, harmony, arrangement, and unknown records.
+- Preserves the full source payload and stable source locator metadata in each envelope.
+- Keeps records without source IDs using deterministic path/collection/index envelope IDs without inventing a source ID.
+- Retains unknown records rather than dropping them.
+- Blocks production eligibility unless review status and structured non-placeholder provenance (source ID, locator, license) are present.
+- Runs a full-inventory CI audit to ensure every imported record appears exactly once in an adapter group.
+
+The adapter is a staging/index layer, not yet a complete source-specific translation into executable engine schemas. Next work is to map each source family's actual nested structures and variants into versioned contracts, then perform musical and licensing review before any production promotion.
