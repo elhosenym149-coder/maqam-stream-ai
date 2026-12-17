@@ -21,7 +21,7 @@ def _scale_pitch(root_midi: int, interval_cents: int, octave: int = 0) -> tuple[
 
 
 def _bend_value(cents_offset: int, bend_range_semitones: int = 2) -> int:
-    # MIDI pitch bend is 14-bit, center 8192; default configured range is ±2 semitones.
+    # MIDI pitch bend is 14-bit, center 8192; range is configured explicitly by RPN.
     return round(8192 + (cents_offset / (bend_range_semitones * 100)) * 8192)
 
 
@@ -38,13 +38,14 @@ def generate_arrangement(brief: MusicalBrief, output_path: str) -> dict:
     for role in brief.roles:
         track = MidiTrack(role_names[role], role_channels[role])
         if role == "melody":
+            track.configure_pitch_bend_range(2, 0)
             cursor = 0
             degree = 0
             for section in brief.sections:
-                steps_per_bar = 4 if brief.denominator >= 4 else 2
-                step = max(60, bar_ticks // steps_per_bar)
-                for bar in range(section.bars):
-                    for beat in range(steps_per_bar):
+                beats_per_bar = brief.numerator
+                step = max(60, bar_ticks // beats_per_bar)
+                for _bar in range(section.bars):
+                    for beat in range(beats_per_bar):
                         if rng.random() > (0.55 + section.energy * 0.35):
                             continue
                         degree += rng.choice([-1, 0, 1, 2])
