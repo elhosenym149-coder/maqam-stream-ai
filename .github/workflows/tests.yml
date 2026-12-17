@@ -20,4 +20,4 @@ jobs:
       - name: Generate example MIDI
         run: maqam-stream generate --input examples/arab_pop_nahawand.json --output /tmp/maqam-stream-smoke.mid
       - name: Verify MIDI header
-        run: python -c "from pathlib import Path; p=Path('/tmp/maqam-stream-smoke.mid'); d=p.read_bytes(); assert d[:4] == b'MThd' and d[8:10] == b'\\x00\\x01'"
+        run: python -c "from pathlib import Path; p=Path('/tmp/maqam-stream-smoke.mid'); d=p.read_bytes(); assert d[:4] == b'MThd' and d[8:10] == b'\x00\x01'"
