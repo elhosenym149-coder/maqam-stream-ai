@@ -78,7 +78,7 @@ def validate_maqam_record(record: Any) -> dict[str, Any]:
 
     ghammaz = record["ghammaz_degree"]
     _require(ghammaz is None or (type(ghammaz) is int and 0 <= ghammaz < degree_count),
-             "ghamm az_degree must be null or a valid degree index")
+             "ghammaz_degree must be null or a valid degree index")
 
     _require(isinstance(record["cadences"], list), "cadences must be an array")
     for cadence in record["cadences"]:
