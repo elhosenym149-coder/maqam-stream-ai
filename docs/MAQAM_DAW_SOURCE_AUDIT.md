@@ -76,3 +76,10 @@ The original ZIP is committed unchanged at `knowledge/source/maqam-daw-knowledge
 The nine entries in `notes.manual.yaml` are tracked in [SOURCE_REVIEW_QUEUE.md](SOURCE_REVIEW_QUEUE.md). They explicitly identify unresolved work in regional maqam intonation, ornament definitions, provisional instrument IDs, maqam sayr, missing jins definitions, missing named rhythms, wasla/sequence structure, audio-reference linking, and missing era values for Saidi/Nubian cards.
 
 A full-archive CI audit observed the rhythm skeleton symbol alphabet `.`, `B`, `C`, `D`, `K`, `S`, `T`, `X`, `k`, `x`. The source notes do not define these symbols completely. No symbol-to-stroke conversion is assumed. The generator therefore retains its generic rhythm fallback until the notation key is documented and reviewed.
+
+
+## 8. Weighted reference graph audit
+
+The source-aware resolver inspected all 206 normalized genre cards and their weighted rhythm, maqam, progression, and chord-vocabulary references. CI found 2,014 links: 1,964 resolve to source records and remain `research_only`; 50 return `not_found`. Unresolved labels include `major`, `minor`, several progression names, and rhythm labels such as `boom_bap_basic` and `nubian_clap`. These must be triaged as aliases, inline descriptors, or genuinely missing source records; they are not automatically converted into new records.
+
+The Muwashshah sample card has 14 weighted references, all resolving to research-only source records.

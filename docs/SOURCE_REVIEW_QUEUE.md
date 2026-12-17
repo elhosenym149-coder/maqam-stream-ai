@@ -41,3 +41,17 @@ A record may enter production only after all applicable gates pass:
 - Genre profiles retain provisional instrument IDs, arrangement rules, and weighted references without treating them as executable commands.
 
 This queue supplements, but does not replace, the original manual notes and open TODO/verify markers.
+
+
+## SR-12 — Weighted cross-reference gaps
+
+The full-archive CI link audit inspected 2,014 weighted rhythm/maqam/harmony references across 206 genre cards:
+- 1,964 references resolve to a source record; all are `research_only` because no source records currently pass the production gate.
+- 50 references return `not_found`. This is a triage list, not proof that 50 musical records are missing: some values may be inline quality/voicing descriptors or progression labels rather than canonical IDs.
+
+Most frequent unresolved values observed:
+- Harmony: `major` (9), `minor` (9), `i-bVII-bVI-V` (5), `i-iv-V` (5), `i-bVI-bIII-bVII` (4), `i-bII` (2).
+- Other harmony labels include `i`, `i-bVI`, `i-bVI-bVII`, `i-iv`, `i7`, `i7-iv7`, `ii7-V7`, `modal_vamp`, `pedal_point`, and `power_chords`.
+- Rhythm examples include `boom_bap_basic`, `nu_jazz_break`, `nubian_clap`, and `rock_basic`.
+
+Required work: classify each unresolved value as (a) an alias for a canonical source ID, (b) an inline descriptor that should not be resolved as an ID, or (c) a genuinely missing pattern/definition. Add aliases only with an explicit mapping and regression tests; create new source records only with provenance and review.
