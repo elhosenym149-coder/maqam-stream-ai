@@ -56,14 +56,13 @@ def create_server(host: str = "127.0.0.1", port: int = 8765, output_dir: str | P
                 self._send(500, {"error": "generation_failed", "message": str(exc)})
 
         def log_message(self, fmt: str, *args) -> None:
-            # Keep local API logs concise; errors are returned as structured JSON.
             return
 
     return ThreadingHTTPServer((host, port), Handler)
 
 
 def serve(host: str = "127.0.0.1", port: int = 8765, output_dir: str | Path = "output") -> None:
-    if host not in {"127.0.0.1", "localhost", "::1"}:
+    if host not in {"127.0.0.1", "localhost"}:
         raise ValueError("The default service is loopback-only. External binding requires an explicit security design.")
     server = create_server(host, port, output_dir)
     print(f"MAQAM Stream AI API listening at http://{host}:{server.server_port}")
