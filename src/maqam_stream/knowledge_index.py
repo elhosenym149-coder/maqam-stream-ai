@@ -1,0 +1,115 @@
+"""Review-gated in-memory index for source-linked musical knowledge."""
+from __future__ import annotations
+from dataclasses import dataclass
+from typing import Iterable
+
+from .knowledge_import import KnowledgeRecord
+from .source_adapters import AdaptedKnowledge, CATEGORIES, adapt_records
+
+
+@dataclass(frozen=True)
+class KnowledgeResolution:
+    status: str
+    record: AdaptedKnowledge | None
+    candidate: AdaptedKnowledge | None
+    warnings: tuple[str, ...]
+
+
+class KnowledgeIndex:
+    """Index adapted knowledge while keeping research and production access separate."""
+
+    def __init__(self, source_records: Iterable[KnowledgeRecord]):
+        self.records: tuple[AdaptedKnowledge, ...] = adapt_records(source_records)
+        self._by_category_and_id: dict[tuple[str, str], list[AdaptedKnowledge]] = {}
+        self._by_knowledge_id: dict[str, AdaptedKnowledge] = {}
+        for record in self.records:
+            self._by_knowledge_id[record.knowledge_id] = record
+            if record.source_stable_id is not None:
+                key = (record.category, record.source_stable_id)
+                self._by_category_and_id.setdefault(key, []).append(record)
+
+    @property
+    def production_record_count(self) -> int:
+        return sum(record.production_eligible for record in self.records)
+
+    def list_records(
+        self,
+        category: str | None = None,
+        *,
+        include_research: bool = False,
+    ) -> tuple[AdaptedKnowledge, ...]:
+        if category is not None and category not in CATEGORIES:
+            raise ValueError(f"Unknown knowledge category: {category}")
+        return tuple(
+            record for record in self.records
+            if (category is None or record.category == category)
+            and (include_research or record.production_eligible)
+        )
+
+    def lookup(
+        self,
+        category: str,
+        source_stable_id: str,
+        *,
+        include_research: bool = False,
+    ) -> KnowledgeResolution:
+        if category not in CATEGORIES:
+            raise ValueError(f"Unknown knowledge category: {category}")
+        matches = self._by_category_and_id.get((category, source_stable_id), [])
+        if not matches:
+            return KnowledgeResolution(
+                status="not_found", record=None, candidate=None,
+                warnings=(f"No {category} source record found for ID {source_stable_id!r}",),
+            )
+        if len(matches) > 1:
+            ids = tuple(item.knowledge_id for item in matches)
+            return KnowledgeResolution(
+                status="ambiguous", record=None, candidate=None,
+                warnings=(f"Source ID {source_stable_id!r} is ambiguous in {category}: {ids}",),
+            )
+        candidate = matches[0]
+        if not candidate.production_eligible and not include_research:
+            return KnowledgeResolution(
+                status="blocked", record=None, candidate=candidate,
+                warnings=(
+                    f"{candidate.knowledge_id} is research-only; review/provenance gate is not satisfied",
+                    *candidate.warnings,
+                ),
+            )
+        if candidate.production_eligible:
+            return KnowledgeResolution(status="found", record=candidate, candidate=candidate, warnings=())
+        return KnowledgeResolution(
+            status="research_only", record=candidate, candidate=candidate,
+            warnings=candidate.warnings,
+        )
+
+    def get_by_knowledge_id(self, knowledge_id: str) -> AdaptedKnowledge | None:
+        """Return an exact source envelope by its deterministic envelope ID."""
+        return self._by_knowledge_id.get(knowledge_id)
+
+    def search(
+        self,
+        query: str,
+        category: str | None = None,
+        *,
+        include_research: bool = False,
+    ) -> tuple[AdaptedKnowledge, ...]:
+        if category is not None and category not in CATEGORIES:
+            raise ValueError(f"Unknown knowledge category: {category}")
+        needle = query.strip().casefold()
+        if not needle:
+            return ()
+        matches = []
+        for record in self.records:
+            if category is not None and record.category != category:
+                continue
+            if not include_research and not record.production_eligible:
+                continue
+            searchable = " ".join((
+                record.display_name,
+                record.source_stable_id or "",
+                *record.tags,
+            )).casefold()
+            if needle in searchable:
+                matches.append(record)
+        return tuple(matches)
