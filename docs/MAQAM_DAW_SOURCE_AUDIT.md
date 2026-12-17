@@ -69,3 +69,10 @@ The importer reports 411 source items when the complete directory is loaded: 206
 ## 6. Repository packaging status
 
 The original ZIP is committed unchanged at `knowledge/source/maqam-daw-knowledge.zip` on the working branch. The source archive validation workflow successfully restored it and checked the expected 411 imported source items and four structural no-ID warnings. The PR remains open pending final review.
+
+
+## 7. Manual source review findings
+
+The nine entries in `notes.manual.yaml` are tracked in [SOURCE_REVIEW_QUEUE.md](SOURCE_REVIEW_QUEUE.md). They explicitly identify unresolved work in regional maqam intonation, ornament definitions, provisional instrument IDs, maqam sayr, missing jins definitions, missing named rhythms, wasla/sequence structure, audio-reference linking, and missing era values for Saidi/Nubian cards.
+
+A full-archive CI audit observed the rhythm skeleton symbol alphabet `.`, `B`, `C`, `D`, `K`, `S`, `T`, `X`, `k`, `x`. The source notes do not define these symbols completely. No symbol-to-stroke conversion is assumed. The generator therefore retains its generic rhythm fallback until the notation key is documented and reviewed.

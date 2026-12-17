@@ -1,0 +1,43 @@
+# Source Review Queue — MAQAM DAW Knowledge
+
+**Status:** Open; no source record is production-eligible yet.  
+**Source:** Original `notes.manual.yaml`, `open-notes.md`, and full-archive CI shape audit.  
+**Rule:** A TODO or a plausible interpretation is not an accepted decision. Keep raw source unchanged; promote nothing until the required evidence, expert review, and license/provenance checks exist.
+
+## Priority review items
+
+| ID | Area | Source finding | Required work before production |
+|---|---|---|---|
+| SR-01 | Rhythm notation | Observed symbol alphabet: `.`, `B`, `C`, `D`, `K`, `S`, `T`, `X`, `k`, `x`. The source does not define the complete symbol semantics. | Obtain the notation key from the source author/domain expert; define stroke, rest, accent, subdivision, and variant semantics; add fixtures before rendering MIDI. |
+| SR-02 | Maqam intonation | `maqamat.yaml` cent values are explicitly theoretical; Egyptian, Levantine, Iraqi, and Turkish schools may differ. Sikah is named as an example. | Add tuning/intonation variants with region/school, source, confidence, and expert review. Do not treat one cent array as universal. |
+| SR-03 | Maqam sayr | Each maqam needs ghammāz, important degrees, common transitions, and cadences for meaningful melodic construction. | Define source-backed sayr pathways and cadence/transition rules; connect only after expert review. |
+| SR-04 | Jins definitions | Maqam records reference ajnas (e.g. Rast, Bayati, Nikriz) but a dedicated `jins.yaml` definition source is missing. | Define jins intervals, degree numbering, regional variants, and references; resolve whether source degrees are zero- or one-based. |
+| SR-05 | Ornaments | Cards use names such as tremolo, glissando, qafla, and mawwal melisma without executable definitions. | Create an ornament vocabulary with musical definition, parameters, and MIDI/audio execution behavior. |
+| SR-06 | Instrument IDs | Instrument IDs in genre cards are provisional until the instrument encyclopedia is built. | Create canonical instrument IDs, aliases, families, roles, techniques, and source mappings; retain old IDs as aliases. |
+| SR-07 | Missing rhythm coverage | Manual note lists: مربع، ثقيل، فاخت، دور كبير، نواخت، سماعي دارج 6/8، and an independent لونجا pattern. | Decide whether each is a distinct pattern, regional variant, or sequence; source and validate each separately. |
+| SR-08 | Wasla/sequence | A sequence template is needed to arrange multiple templates into one complete work, especially Aleppine tarab/show formats. | Define a sequence schema with ordered units, transitions, duration, maqam links, and provenance. |
+| SR-09 | Audio references | Genre cards name artists and works but the sample-audio linking method is undecided. | Choose licensed reference links, local audio, MIDI exemplars, or timestamped references; record rights and provenance. |
+| SR-10 | Historical era | The era field is empty in the Saidi and Nubian cards. | Research and cite the era or explicitly keep it unknown; never infer dates from genre labels. |
+| SR-11 | Taxonomy coverage | 54 of 260 taxonomy leaves have no corresponding genre card. | Review each leaf; create cards only with adequate source evidence or mark the leaf intentionally unpopulated. |
+
+## Promotion gates
+
+A record may enter production only after all applicable gates pass:
+
+1. Source identity and locator are traceable.
+2. License/permission is explicit and reviewed.
+3. Musical semantics are defined for the target contract.
+4. Regional/school variant is explicit where relevant.
+5. A qualified reviewer approves the record.
+6. Schema validation and regression fixtures pass.
+7. Production lookup through `KnowledgeIndex` returns `found`, not `blocked` or `research_only`.
+
+## Current engine impact
+
+- Rhythm symbols remain source strings; no symbol-to-MIDI-stroke mapping is assumed.
+- Maqam source cents are retained, including explicit octave endpoints; the generator uses a starter seed until a source record passes the review/provenance gate and interval validation.
+- Generic phrase contour remains in place until reviewed sayr/jins/cadence data exists.
+- Generic drum groove remains in place until the rhythm notation is defined and reviewed.
+- Genre profiles retain provisional instrument IDs, arrangement rules, and weighted references without treating them as executable commands.
+
+This queue supplements, but does not replace, the original manual notes and open TODO/verify markers.

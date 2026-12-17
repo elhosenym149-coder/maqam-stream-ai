@@ -48,6 +48,7 @@ maqam-stream serve --host 127.0.0.1 --port 8765
 - [Execution roadmap](docs/EXECUTION_ROADMAP.md)
 - [Musical data contract](docs/MUSICAL_DATA_CONTRACT.md)
 - [Source knowledge adapters](docs/SOURCE_ADAPTERS.md)
+- [Source review queue](docs/SOURCE_REVIEW_QUEUE.md)
 - [Knowledge import plan](docs/KNOWLEDGE_IMPORT.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 

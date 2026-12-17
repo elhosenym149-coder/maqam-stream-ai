@@ -44,7 +44,7 @@ The importer:
 
 ## Audited source scope
 
-See `docs/MAQAM_DAW_SOURCE_AUDIT.md` for the file inventory, counts, validator result, taxonomy coverage gap, and review boundaries.
+See `docs/MAQAM_DAW_SOURCE_AUDIT.md` for the file inventory, counts, validator result, taxonomy coverage gap, and review boundaries. See `docs/SOURCE_REVIEW_QUEUE.md` for the nine manual notes, the unresolved rhythm symbol alphabet, and the required expert/provenance gates.
 
 The source archive's own validator passed. This is a structural/cross-reference result, not independent musical or historical certification. TODO and verify markers remain open. Only data explicitly reviewed against the engine's versioned contracts may later become production-usable.
 
