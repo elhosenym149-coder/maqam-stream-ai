@@ -76,3 +76,14 @@ All profiles are staging data. They preserve the original payload and do not byp
 - Duplicate source IDs within a category return an `ambiguous` result rather than choosing silently.
 
 The complete archive currently indexes 468 research records and zero production records. This is expected until human review and provenance/license checks are completed.
+
+
+## Weighted genre reference graph
+
+`KnowledgeIndex.resolve_genre_profile(genre_id, include_research=True)` resolves the weighted references declared by a genre card:
+- rhythm pattern references,
+- maqam/scale references,
+- harmony progression references,
+- chord vocabulary references.
+
+Each link retains its source field and optional weight, plus a normal `KnowledgeResolution` status (`found`, `research_only`, `blocked`, `ambiguous`, or `not_found`). A real source-card CI check resolves the Muwashshah profile's 14 weighted links; all 14 currently resolve as `research_only`, not production-ready. Missing or ambiguous references remain visible as warnings.
