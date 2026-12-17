@@ -43,7 +43,7 @@ The archive validator's declared structural/cross-reference checks passed. This 
 The adapter creates lossless source-linked envelopes, genre/rhythm/maqam staging profiles, and individually expands keyed harmony definitions; it does not yet translate these staging profiles into executable engine events. Production eligibility is deliberately conservative: a record must explicitly be reviewed/approved and have non-placeholder structured provenance including source ID, locator and license. This software gate does not certify musical correctness or legal rights.
 
 ## Remaining engineering work
-1. Extend the same review-gated resolver pattern to source rhythm and genre constraints; keep production access closed until expert review and provenance/license checks pass.
+1. Extend the review-gated resolver pattern to source rhythm execution and richer genre arrangement constraints; keep production access closed until expert review and provenance/license checks pass.
 2. Convert reviewed genre profiles into style/arrangement constraints without flattening nested information.
 3. Translate rhythm skeletons into executable stroke grids only after D/T/k/dot semantics and meter units are validated.
 4. Convert maqam source profiles into tuning variants, ajnas, sayr, ghammāz and cadences only when source data supports each field.
