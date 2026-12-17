@@ -1,4 +1,5 @@
 import tempfile
+from dataclasses import replace
 import unittest
 from pathlib import Path
 
@@ -108,6 +109,34 @@ class MidiGenerationTests(unittest.TestCase):
             self.assertIsNotNone(result["maqam_knowledge_id"])
             self.assertFalse(any("starter approximations" in warning for warning in result["warnings"]))
             self.assertTrue(any("passed review/provenance" in warning for warning in result["warnings"]))
+
+    def test_generator_blocks_unreviewed_genre_profile(self):
+        brief = replace(parse_brief(EXAMPLE), style=("arabic.classical_forms.muwashshah",))
+        source = KnowledgeRecord(
+            "styles/muwashshah.yaml", "styles", "arabic.classical_forms.muwashshah",
+            {"names": {"ar": "موشح", "en": "Muwashshah"}, "taxonomy": {"level": "subgenre"},
+             "tempo": {"bpm": {"min": 50, "max": 140, "typical": 90}}, "meter": ["10/8"]},
+        )
+        index = KnowledgeIndex([source])
+        with tempfile.TemporaryDirectory() as tmp:
+            result = generate_arrangement(brief, str(Path(tmp) / "blocked-style.mid"), knowledge_index=index)
+        self.assertEqual(result["style_profiles_used"], [])
+        self.assertTrue(any("research-only" in warning for warning in result["warnings"]))
+
+    def test_generator_uses_approved_genre_profile_as_constraints_only(self):
+        brief = replace(parse_brief(EXAMPLE), tempo_bpm=130, style=("pop",))
+        source = KnowledgeRecord(
+            "styles/pop.yaml", "styles", "pop",
+            {"names": {"en": "Pop"}, "taxonomy": {"level": "genre"},
+             "tempo": {"bpm": {"min": 60, "max": 100, "typical": 90}},
+             "meter": ["4/4"], "review_status": "approved",
+             "provenance": [{"source_id": "book", "locator": "page:12", "license": "permission"}]},
+        )
+        index = KnowledgeIndex([source])
+        with tempfile.TemporaryDirectory() as tmp:
+            result = generate_arrangement(brief, str(Path(tmp) / "approved-style.mid"), knowledge_index=index)
+        self.assertEqual(result["style_profiles_used"][0]["style_id"], "pop")
+        self.assertTrue(any("above style 'pop' maximum 100 BPM" in warning for warning in result["warnings"]))
 
     def test_generation_is_deterministic(self):
         brief = parse_brief(EXAMPLE)
