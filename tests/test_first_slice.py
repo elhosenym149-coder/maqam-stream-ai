@@ -87,6 +87,7 @@ class MidiGenerationTests(unittest.TestCase):
             self.assertTrue(target.exists())
             self.assertEqual(result["maqam_source"], "starter_seed")
             self.assertTrue(any("research-only" in warning for warning in result["warnings"]))
+            self.assertTrue(any("starter approximations" in warning for warning in result["warnings"]))
 
     def test_generator_uses_reviewed_source_maqam_when_gate_passes(self):
         brief = parse_brief(EXAMPLE)
@@ -105,6 +106,8 @@ class MidiGenerationTests(unittest.TestCase):
             self.assertEqual(result["maqam_source"], "reviewed_source")
             self.assertEqual(result["maqam"], "Rast Source")
             self.assertIsNotNone(result["maqam_knowledge_id"])
+            self.assertFalse(any("starter approximations" in warning for warning in result["warnings"]))
+            self.assertTrue(any("passed review/provenance" in warning for warning in result["warnings"]))
 
     def test_generation_is_deterministic(self):
         brief = parse_brief(EXAMPLE)
