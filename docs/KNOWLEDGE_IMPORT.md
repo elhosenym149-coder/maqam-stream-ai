@@ -2,7 +2,7 @@
 
 ## Source preservation
 
-The uploaded source has been audited, but its binary ZIP still needs to be uploaded to the repository. The GitHub connection available in this session supports text-file writes only and cannot transfer the mounted ZIP binary directly.
+The original source ZIP is preserved in the repository at `knowledge/source/maqam-daw-knowledge.zip`. The archive is validated and restored by the dedicated GitHub Actions workflow.
 
 The original MAQAM DAW Knowledge archive belongs at:
 
