@@ -56,8 +56,9 @@ jobs:
                           sample_keys = list(sample) if isinstance(sample, dict) else None
                           print(f"  {key}: {type(value).__name__}; count={len(value)}; sample_keys={sample_keys}")
           for record in report.records:
-              if record.stable_id and any(token in record.source_path.casefold() for token in ("genre", "style")):
-                  print(f"GENRE SOURCE SHAPE: {record.source_path}; keys={list(record.payload)}")
+              if ("genre_id" in record.payload or "style_id" in record.payload
+                  or "genre" in record.collection.casefold() or "style" in record.collection.casefold()):
+                  print(f"GENRE SOURCE SHAPE: {record.source_path}; collection={record.collection}; keys={list(record.payload)}")
                   for key, value in record.payload.items():
                       if isinstance(value, (dict, list)):
                           sample = next(iter(value.values())) if isinstance(value, dict) and value else (value[0] if isinstance(value, list) and value else value)
@@ -67,5 +68,19 @@ jobs:
           for record in report.records:
               if record.source_path.casefold().split("/")[-1].startswith("rhythms."):
                   print(f"RHYTHM SOURCE SHAPE: {record.source_path}; keys={list(record.payload)}")
+                  for key, value in record.payload.items():
+                      if isinstance(value, (dict, list)):
+                          sample = next(iter(value.values())) if isinstance(value, dict) and value else (value[0] if isinstance(value, list) and value else value)
+                          sample_keys = list(sample) if isinstance(sample, dict) else None
+                          print(f"  {key}: {type(value).__name__}; count={len(value)}; sample_keys={sample_keys}")
+                  break
+          for record in report.records:
+              if "maqam_id" in record.payload or record.source_path.casefold().endswith("maqamat.yaml"):
+                  print(f"MAQAM SOURCE SHAPE: {record.source_path}; collection={record.collection}; keys={list(record.payload)}")
+                  for key, value in record.payload.items():
+                      if isinstance(value, (dict, list)):
+                          sample = next(iter(value.values())) if isinstance(value, dict) and value else (value[0] if isinstance(value, list) and value else value)
+                          sample_keys = list(sample) if isinstance(sample, dict) else None
+                          print(f"  {key}: {type(value).__name__}; count={len(value)}; sample_keys={sample_keys}")
                   break
           PY
