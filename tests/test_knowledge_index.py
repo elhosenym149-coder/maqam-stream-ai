@@ -68,6 +68,43 @@ class KnowledgeIndexTests(unittest.TestCase):
         self.assertEqual(index.get_by_knowledge_id(envelope_id).status, "blocked")
         self.assertEqual(index.get_by_knowledge_id(envelope_id, include_research=True).status, "research_only")
 
+    def test_genre_reference_graph_resolves_weighted_rhythm_maqam_and_harmony_links(self):
+        records = [
+            self.record("styles/pop.yaml", "styles", "pop", {
+                "id": "pop",
+                "names": {"en": "Pop", "ar": "بوب"},
+                "taxonomy": {"level": "genre"},
+                "rhythms": [{"ref": "maqsum", "weight": 0.5}],
+                "melody": {"scales": [{"ref": "rast", "weight": 0.8}]},
+                "harmony": {"progressions": [{"ref": "I_IV_V", "weight": 0.4}], "chord_vocabulary": ["maj"]},
+            }),
+            self.record("rhythms.arabic.yaml", "rhythms.arabic", "maqsum", {"name": {"en": "Maqsum"}}),
+            self.record("maqamat.yaml", "maqamat", "rast", {"name": {"en": "Rast"}}),
+            self.record("harmony.yaml", "harmony", None, {
+                "chords": {"maj": {"intervals": [0, 4, 7]}},
+                "progressions": {"I_IV_V": {"degrees": [1, 4, 5]}},
+            }),
+        ]
+        index = KnowledgeIndex(records)
+        blocked = index.resolve_genre_profile("pop")
+        self.assertEqual(blocked.genre.status, "blocked")
+        self.assertEqual(blocked.references, ())
+        research = index.resolve_genre_profile("pop", include_research=True)
+        self.assertEqual(research.genre.status, "research_only")
+        self.assertEqual(len(research.references), 4)
+        self.assertTrue(all(item.resolution.status == "research_only" for item in research.references))
+        rhythm_link = next(item for item in research.references if item.field == "rhythm_refs")
+        self.assertEqual(rhythm_link.weight, 0.5)
+
+    def test_genre_reference_graph_reports_missing_source_links(self):
+        records = [self.record("styles/pop.yaml", "styles", "pop", {
+            "id": "pop", "names": {"en": "Pop"}, "taxonomy": {},
+            "rhythms": [{"ref": "missing_rhythm", "weight": 0.2}],
+        })]
+        result = KnowledgeIndex(records).resolve_genre_profile("pop", include_research=True)
+        self.assertEqual(result.references[0].resolution.status, "not_found")
+        self.assertTrue(result.warnings)
+
     def test_invalid_category_is_rejected(self):
         index = KnowledgeIndex([])
         with self.assertRaises(ValueError):
