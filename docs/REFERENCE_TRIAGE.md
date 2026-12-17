@@ -7,7 +7,7 @@
 ## A. Chord-quality descriptors — not canonical IDs
 
 | Value | Source field | Unresolved links | Triage |
-|---|---:|---|
+|---|---|---:|---|
 | major | `chord_vocabulary_refs` | 9 | Chord-quality descriptor candidate; model as a quality/property or reference a future canonical quality vocabulary, not a chord ID by assumption. |
 | minor | `chord_vocabulary_refs` | 9 | Chord-quality descriptor candidate; same treatment as major. |
 
@@ -16,7 +16,7 @@ Subtotal: 18 links.
 ## B. Inline progression formulas — not aliases
 
 | Value | Source field | Unresolved links | Triage |
-|---|---:|---|
+|---|---|---:|---|
 | i-bVII-bVI-V | `progression_refs` | 5 | Roman-numeral progression formula candidate. |
 | i-iv-V | `progression_refs` | 5 | Roman-numeral progression formula candidate. |
 | i-bVI-bIII-bVII | `progression_refs` | 4 | Roman-numeral progression formula candidate. |
@@ -34,7 +34,7 @@ Subtotal: 23 links. These should eventually enter a typed progression grammar wi
 ## C. Harmonic/arrangement technique descriptors
 
 | Value | Source field | Unresolved links | Triage |
-|---|---:|---|
+|---|---|---:|---|
 | modal_vamp | `progression_refs` | 1 | Harmonic behavior/arrangement descriptor, not necessarily a named progression. |
 | pedal_point | `progression_refs` | 1 | Bass/harmonic technique descriptor, not a chord or progression ID. |
 | power_chords | `progression_refs` | 1 | Chord voicing/texture descriptor, not a progression ID. |
@@ -44,7 +44,7 @@ Subtotal: 3 links. These likely belong in typed harmony/arrangement traits rathe
 ## D. Missing rhythm-pattern candidates
 
 | Value | Source field | Unresolved links | Triage |
-|---|---:|---|
+|---|---|---:|---|
 | boom_bap_basic | `rhythm_refs` | 2 | Candidate named rhythm pattern; source record/provenance needed. |
 | nu_jazz_break | `rhythm_refs` | 1 | Candidate named rhythm pattern; source record/provenance needed. |
 | nubian_clap | `rhythm_refs` | 1 | Candidate regional rhythm pattern; source/expert review needed. |
