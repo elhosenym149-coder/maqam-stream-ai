@@ -13,11 +13,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install package
-        run: python -m pip install -e .
+      - name: Install package and knowledge extras
+        run: python -m pip install -e ".[knowledge]"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Generate example MIDI
         run: maqam-stream generate --input examples/arab_pop_nahawand.json --output /tmp/maqam-stream-smoke.mid
       - name: Verify MIDI header
-        run: python -c "from pathlib import Path; p=Path('/tmp/maqam-stream-smoke.mid'); d=p.read_bytes(); assert d[:4] == b'MThd' and d[8:10] == b'\x00\x01'"
+        run: python -c "from pathlib import Path; p=Path('/tmp/maqam-stream-smoke.mid'); d=p.read_bytes(); assert d[:4] == b'MThd' and d[8:10] == b'\\x00\\x01'"
