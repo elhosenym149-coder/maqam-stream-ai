@@ -36,3 +36,8 @@ The adapter does not yet translate every archive-specific rhythm, maqam, chord, 
 ## Classification precedence
 
 Explicit source IDs, collection names, and file-family paths take priority over generic nested fields. This matters because a genre/style card may contain arrangement sections; the presence of a `sections` field alone must not turn the whole genre card into an arrangement record. The archive CI reports per-family counts so classification errors are visible during review.
+
+
+## Nested harmony expansion
+
+The source `harmony.yaml` file stores its vocabulary as keyed dictionaries. The adapter keeps the complete parent container and also creates individually addressable child envelopes for every chord and progression. Each child keeps the source key as its stable ID, retains its original payload, and points back to the parent envelope. The current audited source contains 24 chord definitions and 33 progression definitions.
