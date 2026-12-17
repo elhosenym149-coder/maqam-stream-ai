@@ -12,7 +12,7 @@ VALID = {
     ],
     "ajnas": [{"id": "lower-example", "degrees": [0, 1, 2, 3]}],
     "sayr": [{"id": "path-a", "degrees": [0, 1, 2, 3, 2, 1, 0]}],
-    "ghamm az_degree": 4,
+    "ghammaz_degree": 4,
     "cadences": [{"id": "cadence-a", "degrees": [2, 1, 0]}],
     "ornaments": [{"id": "ornament-placeholder", "description": "Unspecified placeholder"}],
     "provenance": [
@@ -55,8 +55,8 @@ class MaqamSchemaTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_maqam_record(bad)
 
-    def test_ghamm az_degree_must_exist(self):
-        bad = {**VALID, "ghamm az_degree": 9}
+    def test_ghammaz_degree_must_exist(self):
+        bad = {**VALID, "ghammaz_degree": 9}
         with self.assertRaises(ValueError):
             validate_maqam_record(bad)
 
