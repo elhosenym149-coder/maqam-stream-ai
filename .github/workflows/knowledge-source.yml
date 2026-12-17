@@ -72,6 +72,21 @@ jobs:
           print(f"Genre reference graph: {len(genre_graph.references)} weighted links; resolution statuses={link_statuses}")
           assert genre_graph.genre.status == "research_only"
           assert genre_graph.references, "Expected the source genre profile to expose rhythm/maqam/harmony links"
+          all_genres = [item for item in index.research_records if item.normalized_fields and item.normalized_fields.get("record_type") == "genre_style_card"]
+          all_link_statuses = {}
+          missing_links = {}
+          total_links = 0
+          for genre_item in all_genres:
+              graph = index.resolve_genre_profile(genre_item.source_stable_id, include_research=True)
+              for link in graph.references:
+                  total_links += 1
+                  all_link_statuses[link.resolution.status] = all_link_statuses.get(link.resolution.status, 0) + 1
+                  if link.resolution.status == "not_found":
+                      key = (link.category, link.source_ref)
+                      missing_links[key] = missing_links.get(key, 0) + 1
+          print(f"All genre reference graph: {len(all_genres)} cards; {total_links} weighted links; statuses={all_link_statuses}")
+          print(f"Top unresolved references: {sorted(missing_links.items(), key=lambda item: (-item[1], item[0]))[:20]}")
+          assert len(all_genres) == 206
           resolved_rast = resolve_maqam("rast", index)
           print(f"Generator maqam resolver: {resolved_rast.source}; warnings={len(resolved_rast.warnings)}")
           assert resolved_rast.source == "starter_seed"
