@@ -76,7 +76,7 @@ def validate_maqam_record(record: Any) -> dict[str, Any]:
                  "each sayr pathway needs a non-empty id")
         _degree_list(pathway.get("degrees"), degree_count, "sayr.degrees", minimum=2)
 
-    ghamm az = record["ghammaz_degree"]
+    ghammaz = record["ghammaz_degree"]
     _require(ghammaz is None or (type(ghammaz) is int and 0 <= ghammaz < degree_count),
              "ghamm az_degree must be null or a valid degree index")
 
