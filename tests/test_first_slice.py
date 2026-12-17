@@ -79,6 +79,32 @@ class MidiGenerationTests(unittest.TestCase):
             generate_arrangement(brief, str(b))
             self.assertEqual(a.read_bytes(), b.read_bytes())
 
+from maqam_stream.rhythm import build_bar_hits
+
+
+class RhythmEngineTests(unittest.TestCase):
+    def test_4_4_pattern_uses_quarter_note_pulse(self):
+        hits = build_bar_hits(0, 4, 4, 0.5)
+        self.assertIn((0, 36), [(hit.tick, hit.note) for hit in hits])
+        self.assertIn((960, 38), [(hit.tick, hit.note) for hit in hits])
+        self.assertEqual(sum(hit.note == 42 for hit in hits), 4)
+
+    def test_5_8_pattern_uses_eighth_note_pulse(self):
+        hits = build_bar_hits(100, 5, 8, 0.4)
+        hat_ticks = [hit.tick for hit in hits if hit.note == 42]
+        self.assertEqual(hat_ticks, [100, 340, 580, 820, 1060])
+        self.assertIn((580, 38), [(hit.tick, hit.note) for hit in hits])
+
+    def test_high_energy_adds_offbeat_hats(self):
+        low = build_bar_hits(0, 4, 4, 0.3)
+        high = build_bar_hits(0, 4, 4, 0.9)
+        self.assertEqual(sum(hit.note == 42 for hit in low), 4)
+        self.assertEqual(sum(hit.note == 42 for hit in high), 8)
+
+    def test_invalid_energy_rejected(self):
+        with self.assertRaises(ValueError):
+            build_bar_hits(0, 4, 4, 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()
