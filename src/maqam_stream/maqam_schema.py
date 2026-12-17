@@ -26,7 +26,7 @@ def validate_maqam_record(record: Any) -> dict[str, Any]:
     _require(isinstance(record, dict), "maqam record must be an object")
     required = {
         "schema_version", "maqam_id", "name", "tuning_variants", "ajnas",
-        "sayr", "ghamm az_degree", "cadences", "ornaments",
+        "sayr", "ghammaz_degree", "cadences", "ornaments",
         "provenance", "confidence", "review_status",
     }
     missing = required.difference(record)
@@ -76,8 +76,8 @@ def validate_maqam_record(record: Any) -> dict[str, Any]:
                  "each sayr pathway needs a non-empty id")
         _degree_list(pathway.get("degrees"), degree_count, "sayr.degrees", minimum=2)
 
-    ghamm az = record["ghamm az_degree"]
-    _require(ghamm az is None or (type(ghamm az) is int and 0 <= ghamm az < degree_count),
+    ghamm az = record["ghammaz_degree"]
+    _require(ghammaz is None or (type(ghammaz) is int and 0 <= ghammaz < degree_count),
              "ghamm az_degree must be null or a valid degree index")
 
     _require(isinstance(record["cadences"], list), "cadences must be an array")
