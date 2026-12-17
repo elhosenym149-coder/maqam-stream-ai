@@ -1,7 +1,7 @@
 """Loss-preserving loader for external MAQAM knowledge files.
 
-The importer deliberately does not flatten or rename source fields. It wraps each
-record with provenance so adapters can be written after the real source schema is audited.
+Supports JSON, YAML single/multi-document streams, and keyed rhythm/maqam maps.
+Source payloads are never renamed, flattened, or modified.
 """
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from typing import Any
 
 SUPPORTED_SUFFIXES = {".json", ".yaml", ".yml"}
 ID_FIELDS = ("id", "genre_id", "rhythm_id", "maqam_id", "pattern_id", "instrument_id")
+KEYED_RECORD_FILES = {"maqamat.yaml"}
 
 
 @dataclass(frozen=True)
@@ -30,45 +31,74 @@ class ImportReport:
     warnings: tuple[str, ...]
 
 
-def _read_source(path: Path) -> Any:
+def _read_documents(path: Path) -> list[Any]:
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".json":
-        return json.loads(text)
+        return [json.loads(text)]
     try:
         import yaml  # type: ignore
     except ImportError as exc:
-        raise RuntimeError("YAML import requires the optional dependency: pip install maqam-stream-ai[knowledge]") from exc
-    return yaml.safe_load(text)
+        raise RuntimeError(
+            "YAML import requires the optional dependency: "
+            'pip install -e ".[knowledge]"'
+        ) from exc
+    return list(yaml.safe_load_all(text))
 
 
-def _records_from_document(document: Any, path: Path) -> list[KnowledgeRecord]:
+def _records_from_document(
+    document: Any, path: Path, index_offset: int = 0
+) -> list[KnowledgeRecord]:
     if isinstance(document, list):
         collection, items = path.stem, document
+        keyed_items = False
     elif isinstance(document, dict):
-        collection = str(document.get("collection") or document.get("type") or path.stem)
-        items = None
-        for key in ("items", "records", "cards", "genres", "rhythms", "maqamat", "instruments", "patterns"):
-            if isinstance(document.get(key), list):
-                items = document[key]
-                collection = key
-                break
-        if items is None:
-            # A single record is a valid source document. Preserve it unchanged.
-            items = [document]
+        # MAQAM DAW stores rhythm and maqam libraries as {stable_key: record}.
+        # Preserve each value as-is and keep the key as importer metadata.
+        if path.name.startswith("rhythms.") or path.name in KEYED_RECORD_FILES:
+            collection = path.stem
+            items = list(document.items())
+            keyed_items = True
+        elif any(document.get(key) not in (None, "") for key in ID_FIELDS) or (
+            "names" in document and "taxonomy" in document
+        ):
+            # A genre card may itself contain nested rhythms/instruments lists.
+            # Recognized record IDs take precedence over envelope-field detection.
+            collection, items, keyed_items = path.stem, [document], False
+        else:
+            collection = str(document.get("collection") or document.get("type") or path.stem)
+            items = None
+            for key in ("items", "records", "cards", "genres", "rhythms", "maqamat", "instruments", "patterns"):
+                if isinstance(document.get(key), list):
+                    items = document[key]
+                    collection = key
+                    break
+            if items is None:
+                items = [document]
+            keyed_items = False
     else:
         raise ValueError("Top-level knowledge document must be an object or a list")
 
     output: list[KnowledgeRecord] = []
-    for index, item in enumerate(items):
-        if not isinstance(item, dict):
-            raise ValueError(f"Record {index} must be an object")
-        stable_id = next((str(item[key]) for key in ID_FIELDS if item.get(key) not in (None, "")), None)
+    for local_index, item in enumerate(items):
+        if keyed_items:
+            source_key, payload = item
+            if not isinstance(payload, dict):
+                raise ValueError(f"Record {source_key!r} must be an object")
+            stable_id = str(source_key)
+        else:
+            payload = item
+            if not isinstance(payload, dict):
+                raise ValueError(f"Record {local_index} must be an object")
+            stable_id = next(
+                (str(payload[key]) for key in ID_FIELDS if payload.get(key) not in (None, "")),
+                None,
+            )
         output.append(KnowledgeRecord(
             source_path=path.as_posix(),
             collection=collection,
-            index=index,
+            index=index_offset + local_index,
             stable_id=stable_id,
-            payload=item,
+            payload=payload,
         ))
     return output
 
@@ -77,14 +107,20 @@ def load_knowledge_file(path: str | Path) -> ImportReport:
     source = Path(path)
     if source.suffix.lower() not in SUPPORTED_SUFFIXES:
         raise ValueError(f"Unsupported knowledge file type: {source.suffix}")
-    document = _read_source(source)
-    records = _records_from_document(document, source)
-    warnings = []
+    records: list[KnowledgeRecord] = []
+    warnings: list[str] = []
+    documents = _read_documents(source)
+    for document in documents:
+        if document is None:
+            continue
+        records.extend(_records_from_document(document, source, len(records)))
     if not records:
         warnings.append(f"{source}: document contains no records")
     missing_ids = sum(record.stable_id is None for record in records)
     if missing_ids:
-        warnings.append(f"{source}: {missing_ids} record(s) have no recognized stable ID; source data was preserved")
+        warnings.append(
+            f"{source}: {missing_ids} record(s) have no recognized stable ID; source data was preserved"
+        )
     return ImportReport(tuple(records), tuple(warnings))
 
 
@@ -94,7 +130,10 @@ def load_knowledge_directory(path: str | Path) -> ImportReport:
         raise NotADirectoryError(root)
     records: list[KnowledgeRecord] = []
     warnings: list[str] = []
-    for source in sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED_SUFFIXES):
+    for source in sorted(
+        p for p in root.rglob("*")
+        if p.is_file() and p.suffix.lower() in SUPPORTED_SUFFIXES
+    ):
         try:
             report = load_knowledge_file(source)
             records.extend(report.records)
@@ -107,6 +146,8 @@ def load_knowledge_directory(path: str | Path) -> ImportReport:
             continue
         key = (record.collection, record.stable_id)
         if key in seen:
-            warnings.append(f"Duplicate stable ID '{record.stable_id}' in collection '{record.collection}'")
+            warnings.append(
+                f"Duplicate stable ID '{record.stable_id}' in collection '{record.collection}'"
+            )
         seen.add(key)
     return ImportReport(tuple(records), tuple(warnings))
