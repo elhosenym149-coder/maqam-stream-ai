@@ -31,6 +31,7 @@ jobs:
           python - <<'PY'
           from maqam_stream.knowledge_import import load_knowledge_directory
           from maqam_stream.source_adapters import CATEGORIES, adapt_records, group_by_category
+          from maqam_stream.knowledge_index import KnowledgeIndex
           report = load_knowledge_directory("knowledge/source/extracted/maqam-daw")
           adapted = adapt_records(report.records)
           grouped = group_by_category(report.records)
@@ -53,5 +54,14 @@ jobs:
           assert all(isinstance(item.source_payload, dict) for item in adapted), "Adapter payload is not a preserved object"
           assert all(item.knowledge_id for item in adapted), "Adapter emitted an empty envelope ID"
           assert all(item.parent_knowledge_id for item in adapted if item.source_collection.startswith("harmony.")), "Nested harmony child lost its parent link"
+          index = KnowledgeIndex(report.records)
+          sample = next(item for item in index.research_records if item.source_stable_id is not None)
+          blocked = index.lookup(sample.category, sample.source_stable_id)
+          research = index.lookup(sample.category, sample.source_stable_id, include_research=True)
           print(f"Adapted source items: {len(adapted)}; production eligible: {sum(item.production_eligible for item in adapted)}")
+          print(f"Knowledge index: {len(index.research_records)} research records; {len(index.records)} production records; sample lookup={blocked.status}/{research.status}")
+          assert len(index.research_records) == 468
+          assert len(index.records) == 0
+          assert blocked.status == "blocked" and blocked.record is None
+          assert research.status == "research_only" and research.record is not None
           PY
