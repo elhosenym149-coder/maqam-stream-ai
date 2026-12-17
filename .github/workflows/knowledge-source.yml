@@ -37,7 +37,7 @@ jobs:
           print(f"Adapter category counts: {counts}")
           assert set(grouped) == set(CATEGORIES)
           assert sum(counts.values()) == len(report.records), "Adapters dropped or duplicated source records"
-          assert all(item.source_payload for items in grouped.values() for item in items), "Adapter lost source payload"
+          assert all(isinstance(item.source_payload, dict) for items in grouped.values() for item in items), "Adapter payload is not a preserved object"
           assert all(item.knowledge_id for items in grouped.values() for item in items), "Adapter emitted an empty envelope ID"
           print(f"Adapted source items: {sum(counts.values())}; production eligible: {sum(item.production_eligible for items in grouped.values() for item in items)}")
           PY
