@@ -1,11 +1,15 @@
 # MAQAM DAW original source archive
 
-Upload the original user-provided ZIP here as `maqam-daw-knowledge.zip` before merging the source-import pull request. The importer, audit report, and restore utility are already prepared on the `knowledge/import-maqam-daw-source` branch.
+The original user-provided ZIP is preserved unchanged at:
 
-After the ZIP is present, restore it with:
+`knowledge/source/maqam-daw-knowledge.zip`
+
+The archive is validated and extracted by the `MAQAM DAW source archive validation` GitHub Actions workflow.
+
+To restore it locally:
 
 ```bash
 python tools/restore_maqam_daw_archive.py knowledge/source/maqam-daw-knowledge.zip
 ```
 
-Keep this archive unchanged. Work from the extracted copy; do not edit or overwrite the original source.
+The script validates ZIP integrity, rejects unsafe archive paths, and extracts the original files to `knowledge/source/extracted/`. Work from the extracted copy; do not edit or overwrite the original source.
