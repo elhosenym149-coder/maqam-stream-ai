@@ -113,7 +113,7 @@ class MidiGenerationTests(unittest.TestCase):
     def test_generator_blocks_unreviewed_genre_profile(self):
         brief = replace(parse_brief(EXAMPLE), style=("arabic.classical_forms.muwashshah",))
         source = KnowledgeRecord(
-            "styles/muwashshah.yaml", "styles", "arabic.classical_forms.muwashshah",
+            "styles/muwashshah.yaml", "styles", 0, "arabic.classical_forms.muwashshah",
             {"names": {"ar": "موشح", "en": "Muwashshah"}, "taxonomy": {"level": "subgenre"},
              "tempo": {"bpm": {"min": 50, "max": 140, "typical": 90}}, "meter": ["10/8"]},
         )
@@ -126,7 +126,7 @@ class MidiGenerationTests(unittest.TestCase):
     def test_generator_uses_approved_genre_profile_as_constraints_only(self):
         brief = replace(parse_brief(EXAMPLE), tempo_bpm=130, style=("pop",))
         source = KnowledgeRecord(
-            "styles/pop.yaml", "styles", "pop",
+            "styles/pop.yaml", "styles", 0, "pop",
             {"names": {"en": "Pop"}, "taxonomy": {"level": "genre"},
              "tempo": {"bpm": {"min": 60, "max": 100, "typical": 90}},
              "meter": ["4/4"], "review_status": "approved",
