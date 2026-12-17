@@ -1,0 +1,28 @@
+name: MAQAM DAW source archive validation
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  validate-source-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package and YAML support
+        run: python -m pip install -e ".[knowledge]"
+      - name: Verify original ZIP and extract safely
+        run: python tools/restore_maqam_daw_archive.py knowledge/source/maqam-daw-knowledge.zip
+      - name: Verify imported source inventory
+        run: |
+          python - <<'PY'
+          from maqam_stream.knowledge_import import load_knowledge_directory
+          report = load_knowledge_directory("knowledge/source/extracted/maqam-daw")
+          print(f"Imported source items: {len(report.records)}")
+          for warning in report.warnings:
+              print(f"WARNING: {warning}")
+          assert len(report.records) == 411, f"Expected 411 source items, got {len(report.records)}"
+          assert len(report.warnings) == 4, f"Expected 4 structural no-ID warnings, got {len(report.warnings)}"
+          PY
