@@ -94,4 +94,13 @@ def compile_reviewed_rhythm(record: dict[str, Any], *, ppq: int = 480,
             raise ValueError(f"accent {stroke['accent']!r} requires a velocity from 1 to 127")
         events.append(RhythmMidiEvent(position * slot_ticks, note, velocity, duration,
                                       Fraction(position, subdivisions), sound))
-    return tuple(sorted(events, key=lambda e: (e.tick, e.note, e.sound)))
+    ordered = tuple(sorted(events, key=lambda e: (e.tick, e.note, e.sound)))
+    previous_end_by_note: dict[int, int] = {}
+    for event in ordered:
+        previous_end = previous_end_by_note.get(event.note)
+        if previous_end is not None and event.tick < previous_end:
+            raise ValueError(
+                f"overlapping MIDI events for note {event.note} at tick {event.tick}"
+            )
+        previous_end_by_note[event.note] = event.tick + event.duration
+    return ordered
