@@ -17,10 +17,11 @@
 - GitHub Actions run #26 passed after rhythm-engine integration: all 20 tests passed, example MIDI generation passed, and MIDI header verification passed.
 - [x] Versioned maqam knowledge-record validator and registry; only reviewed/approved records are production-usable. Structural validation does not supply music-theory facts.
 - [x] Deterministic phrase-contour engine integrated into the MIDI lead generator.
+- [x] Versioned rhythmic-cycle record validator and review-gated JSON registry, with focused schema/registry tests.
 - [x] CI run #45 passed: unit tests, example MIDI generation, MIDI header verification and job cleanup all succeeded.
 - [x] CI run #46 passed after phrase-engine integration: unit tests, example MIDI generation, MIDI header verification and job cleanup all succeeded.
 - Phrase generation currently uses a generic contour grammar (two-bar phrase units, energy-scaled movement, tonic return and seeded variation); it is not yet based on sourced maqam sayr/cadence rules.
-- The rhythm engine remains a generic starter groove, not a named or expert-validated iqa' library.
+- The rhythm engine remains a generic starter groove, not a named or expert-validated iqa' library. The new rhythm schema/registry defines how future source-backed cycles are stored and gated; no named cycle has been added or approved.
 - No DAW import/audio audition has been performed.
 - No trained AI model has been selected or integrated.
 
@@ -28,8 +29,8 @@
 1. Obtain and audit the actual MAQAM DAW Knowledge archive before writing its source-specific adapter.
 2. Populate versioned, region/tuning-aware maqam records from traceable sources and expert review.
 3. Connect validated maqam records to the knowledge resolver and phrase generator.
-4. Define and implement a validated rhythm-record schema/registry before populating named iqa'at.
-5. Expand the rhythm starter into a provenance-backed library of named rhythmic cycles and accent maps.
+4. Populate the rhythm registry only with source-backed, variant-aware named iqa'at after expert review.
+5. Connect reviewed rhythm records to a pattern renderer; retain the generic starter as fallback.
 6. Upgrade melody generation with ajnas, sayr, ghammāz, cadences, maqam-specific contour and ornaments.
 6. Add MPE/channel allocation for simultaneous independent microtonal notes.
 7. Define measurable benchmarks and licensing checks before selecting any AI model or training data.
