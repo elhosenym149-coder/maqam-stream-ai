@@ -8,7 +8,7 @@ This roadmap is the project control document. A phase is not complete merely bec
 |---|---|---|
 | 0. Repository foundation | Implemented; verification pending | Charter, architecture, contract, decision log, research and CI workflow are committed. |
 | 1. First vertical slice | Code implemented; verification and DAW audition pending | CLI, deterministic multi-track MIDI generator, local HTTP API and tests are committed. |
-| 2. Knowledge ingestion | Uploaded source audited; repository ZIP upload and source-specific adapters pending | Uploaded archive contains 206 genre cards, 157 rhythm records, 36 maqam/scale records, harmony vocabulary and open review notes. Importer handles multi-document YAML and keyed rhythm/maqam maps. |
+| 2. Knowledge ingestion | Source archive committed, restored, and CI-verified; source adapters pending | 411 source items are loaded loss-preservingly; 4 expected structural no-ID warnings remain. |
 | 3. Musical event contract | Draft v0.1 | Cents and ticks are specified; richer event types and round-trip tests remain. |
 | 4. Rhythm engine | Generic starter plus record schema/registry implemented; source adaptation pending | 157 source rhythm records are available but not yet mapped/reviewed into the production registry. |
 | 5. Maqam knowledge and melody | Record validator/registry and generic phrase contour implemented; source adaptation pending | 36 source maqam/scale entries are available but regional tuning/provenance and expert review remain. |
