@@ -17,29 +17,33 @@
 **Provenance minimum:** source ID, title, locator and license for every source entry. Confidence is bounded from 0 to 1. Degree references are checked against the tuning variant's degree count.  
 **Important boundary:** this is a structural contract, not an authority on Arabic music theory. It does not infer tuning, jins boundaries, sayr, ghammāz, cadences or ornaments. Real records must be populated from inspectable sources and expert review. Regional and performance variants should remain separate records/variants rather than being flattened.
 
-## 4. Rhythm Engine
+## 4. Rhythm Knowledge Contract and Registry
+**Modules:** `maqam_stream.rhythm_schema`, `maqam_stream.rhythm_registry`.  
+The versioned record contract captures rhythm ID/names, meter, subdivisions per beat, ordered stroke positions with sound (`dum`, `tak`, `other`, `rest`) and accent, variant labels, optional sourced tempo range, provenance, confidence and review status. The registry validates JSON records, rejects duplicate IDs, and exposes only `reviewed`/`approved` records as production-usable. This is structural validation only; it does not certify an iqa' or populate any named rhythm.
+
+## 5. Rhythm Engine
 **Module:** `maqam_stream.rhythm`.  
 **Input:** bar start tick, meter numerator/denominator, section energy, PPQ.  
 **Output:** immutable drum-hit events with absolute tick, General MIDI drum note, velocity and duration.  
 **Current starter rule:** kick on the bar start; a snare anchor at the middle beat for meters with at least three denominator-note beats; closed hi-hat on every beat; additional offbeat hats at energy >= 0.6. Beat duration is derived from the denominator, not assumed to be a quarter note.  
 **Limitations:** generic starter groove only. It does not claim to represent named iqa'at, regional performance practice, swing, fills, or expert-validated accents.
 
-## 5. Melody Engine
+## 6. Melody Engine
 **Module:** `maqam_stream.melody`.  
 **Current phrase layer:** `build_section_phrases` creates deterministic two-bar phrase units with a broad arc (stability, exploration, rise, return to tonic), energy-scaled movement density, seeded variation and phrase anchors. The MIDI generator now consumes these phrase events for the monophonic lead.  
 **Boundary:** this is a generic contour grammar, not source-backed maqam sayr, jins behavior, ghammāz handling, cadence grammar or ornament interpretation. It must not be described as expert maqam phrasing. The maqam record schema/registry is not yet connected to this engine.
 
-## 6. Bass and Harmony Engines
+## 7. Bass and Harmony Engines
 Generate role-aware accompaniment while respecting tonal and section constraints. First slice uses conservative scale-tone accompaniment; advanced maqam harmony requires expert-reviewed rules.
 
-## 7. Arrangement Engine
+## 8. Arrangement Engine
 Maps sections to energy/density/role changes. First slice creates section-aware variations using the energy value.
 
-## 8. MIDI Exporter
+## 9. MIDI Exporter
 Writes Standard MIDI File Type 1 with tempo, time signature, track names, note events, and pitch bends. The initial implementation supports a monophonic microtonal lead track and equal-tempered accompaniment.
 
-## 9. Validation and QA
+## 10. Validation and QA
 Checks event ranges, durations, note overlaps where unsupported, MIDI structure, and deterministic output. Later stages add music-theory and human evaluation.
 
-## 10. Optional AI Proposal Engine
+## 11. Optional AI Proposal Engine
 A model may propose melodies, rhythms, or arrangement candidates. It must return the same event/brief contracts, expose model/version/license, and pass deterministic validators. If unavailable, the deterministic engine remains functional.
