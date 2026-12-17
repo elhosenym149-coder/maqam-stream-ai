@@ -40,4 +40,12 @@ jobs:
           assert all(isinstance(item.source_payload, dict) for items in grouped.values() for item in items), "Adapter payload is not a preserved object"
           assert all(item.knowledge_id for items in grouped.values() for item in items), "Adapter emitted an empty envelope ID"
           print(f"Adapted source items: {sum(counts.values())}; production eligible: {sum(item.production_eligible for items in grouped.values() for item in items)}")
+          for record in report.records:
+              if "harmony" in record.source_path.casefold():
+                  print(f"HARMONY SOURCE SHAPE: {record.source_path}; top-level keys={list(record.payload)}")
+                  for key, value in record.payload.items():
+                      if isinstance(value, (dict, list)):
+                          sample = value[0] if isinstance(value, list) and value else value
+                          sample_keys = list(sample) if isinstance(sample, dict) else None
+                          print(f"  {key}: {type(value).__name__}; count={len(value)}; sample_keys={sample_keys}")
           PY
