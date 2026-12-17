@@ -232,7 +232,7 @@ def _adapt_one(record: KnowledgeRecord, parent_id: str | None = None) -> Adapted
     category = _classify(record)
     payload = record.payload
     normalized = _normalize_fields(record, category)
-    display_name = next((str(payload[key]).strip() for key in ("name", "name_en", "name_ar", "title", "label") if payload.get(key) not in (None, "")), record.stable_id or f"{record.collection} item {record.index + 1})
+    display_name = next((str(payload[key]).strip() for key in ("name", "name_en", "name_ar", "title", "label") if payload.get(key) not in (None, "")), record.stable_id or f"{record.collection} item {record.index + 1}")
     if category == "genre" and normalized.get("name_en"):
         display_name = str(normalized["name_en"])
     elif category in {"rhythm", "maqam"} and normalized.get("name_en"):
