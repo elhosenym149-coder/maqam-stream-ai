@@ -23,50 +23,72 @@ BRIEF = {
 
 
 class ApiTests(unittest.TestCase):
-    def test_health_and_generate(self):
+    def with_server(self, callback):
         with tempfile.TemporaryDirectory() as tmp:
             server = create_server("127.0.0.1", 0, tmp)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
-            base = f"http://127.0.0.1:{server.server_port}"
             try:
-                with urlopen(base + "/health") as response:
-                    self.assertEqual(json.loads(response.read())["status"], "ok")
-                request = Request(
-                    base + "/v1/generate",
-                    data=json.dumps(BRIEF).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-                with urlopen(request) as response:
-                    result = json.loads(response.read())
-                    self.assertEqual(result["status"], "generated")
-                    self.assertTrue(Path(result["output"]).exists())
+                callback(f"http://127.0.0.1:{server.server_port}")
             finally:
                 server.shutdown()
                 server.server_close()
                 thread.join(timeout=2)
 
+    def test_health_and_generate(self):
+        def check(base):
+            with urlopen(base + "/health") as response:
+                self.assertEqual(json.loads(response.read())["status"], "ok")
+            request = Request(
+                base + "/v1/generate",
+                data=json.dumps(BRIEF).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urlopen(request) as response:
+                result = json.loads(response.read())
+                self.assertEqual(result["status"], "generated")
+                self.assertTrue(Path(result["output"]).exists())
+        self.with_server(check)
+
     def test_invalid_brief_returns_400(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            server = create_server("127.0.0.1", 0, tmp)
-            thread = threading.Thread(target=server.serve_forever, daemon=True)
-            thread.start()
-            base = f"http://127.0.0.1:{server.server_port}"
-            try:
-                request = Request(
-                    base + "/v1/generate",
-                    data=b'{"tempo_bpm":999}',
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-                with self.assertRaises(HTTPError) as caught:
-                    urlopen(request)
-                self.assertEqual(caught.exception.code, 400)
-            finally:
-                server.shutdown()
-                server.server_close()
-                thread.join(timeout=2)
+        def check(base):
+            request = Request(
+                base + "/v1/generate",
+                data=b'{"tempo_bpm":999}',
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(HTTPError) as caught:
+                urlopen(request)
+            self.assertEqual(caught.exception.code, 400)
+        self.with_server(check)
+
+    def test_cross_origin_request_is_blocked(self):
+        def check(base):
+            request = Request(
+                base + "/v1/generate",
+                data=json.dumps(BRIEF).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Origin": "http://evil.example"},
+                method="POST",
+            )
+            with self.assertRaises(HTTPError) as caught:
+                urlopen(request)
+            self.assertEqual(caught.exception.code, 403)
+        self.with_server(check)
+
+    def test_non_json_content_type_is_rejected(self):
+        def check(base):
+            request = Request(
+                base + "/v1/generate",
+                data=b'{}',
+                headers={"Content-Type": "text/plain"},
+                method="POST",
+            )
+            with self.assertRaises(HTTPError) as caught:
+                urlopen(request)
+            self.assertEqual(caught.exception.code, 415)
+        self.with_server(check)
 
 
 if __name__ == "__main__":
