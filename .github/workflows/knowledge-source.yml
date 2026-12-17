@@ -26,7 +26,7 @@ jobs:
           assert len(report.records) == 411, f"Expected 411 source items, got {len(report.records)}"
           assert len(report.warnings) == 4, f"Expected 4 structural no-ID warnings, got {len(report.warnings)}"
           PY
-      - name: Verify adapter coverage without source loss
+      - name: Verify source-specific adapter coverage
         run: |
           python - <<'PY'
           from maqam_stream.knowledge_import import load_knowledge_directory
@@ -37,41 +37,21 @@ jobs:
           counts = {category: len(items) for category, items in grouped.items()}
           chord_count = sum(item.source_collection == "harmony.chords" for item in adapted)
           progression_count = sum(item.source_collection == "harmony.progressions" for item in adapted)
+          profile_counts = {
+              "genre": sum(item.normalized_fields.get("record_type") == "genre_style_card" for item in adapted if item.normalized_fields),
+              "rhythm": sum(item.normalized_fields.get("record_type") == "rhythm_pattern" for item in adapted if item.normalized_fields),
+              "maqam": sum(item.normalized_fields.get("record_type") == "maqam_scale_source" for item in adapted if item.normalized_fields),
+          }
           print(f"Adapter category counts: {counts}")
+          print(f"Normalized source profiles: {profile_counts}")
           print(f"Nested harmony records: {chord_count} chords; {progression_count} progressions")
           assert set(grouped) == set(CATEGORIES)
           assert len(adapted) == len(report.records) + 57, "Expected 57 keyed harmony children in addition to all parent records"
           assert sum(counts.values()) == len(adapted), "Adapters dropped or duplicated source records"
           assert chord_count == 24 and progression_count == 33, "Harmony vocabulary was not expanded completely"
+          assert profile_counts == {"genre": 206, "rhythm": 157, "maqam": 36}, f"Unexpected source profile coverage: {profile_counts}"
           assert all(isinstance(item.source_payload, dict) for item in adapted), "Adapter payload is not a preserved object"
           assert all(item.knowledge_id for item in adapted), "Adapter emitted an empty envelope ID"
           assert all(item.parent_knowledge_id for item in adapted if item.source_collection.startswith("harmony.")), "Nested harmony child lost its parent link"
           print(f"Adapted source items: {len(adapted)}; production eligible: {sum(item.production_eligible for item in adapted)}")
-          for record in report.records:
-              if "harmony" in record.source_path.casefold():
-                  print(f"HARMONY SOURCE SHAPE: {record.source_path}; top-level keys={list(record.payload)}")
-                  for key, value in record.payload.items():
-                      if isinstance(value, (dict, list)):
-                          sample = value[0] if isinstance(value, list) and value else value
-                          sample_keys = list(sample) if isinstance(sample, dict) else None
-                          print(f"  {key}: {type(value).__name__}; count={len(value)}; sample_keys={sample_keys}")
-          for record in report.records:
-              if record.stable_id is not None and "names" in record.payload and "taxonomy" in record.payload:
-                  print(f"GENRE SOURCE SHAPE: {record.source_path}; collection={record.collection}; id={record.stable_id}; keys={list(record.payload)}")
-                  for key, value in record.payload.items():
-                      preview = repr(value)[:180]
-                      print(f"  {key}: {type(value).__name__}; preview={preview}")
-                  break
-          for record in report.records:
-              if record.source_path.casefold().split("/")[-1].startswith("rhythms."):
-                  print(f"RHYTHM SOURCE SHAPE: {record.source_path}; keys={list(record.payload)}")
-                  for key, value in record.payload.items():
-                      print(f"  {key}: {type(value).__name__}; preview={repr(value)[:180]}")
-                  break
-          for record in report.records:
-              if "maqam_id" in record.payload or record.source_path.casefold().endswith("maqamat.yaml"):
-                  print(f"MAQAM SOURCE SHAPE: {record.source_path}; collection={record.collection}; id={record.stable_id}; keys={list(record.payload)}")
-                  for key, value in record.payload.items():
-                      print(f"  {key}: {type(value).__name__}; preview={repr(value)[:180]}")
-                  break
           PY
