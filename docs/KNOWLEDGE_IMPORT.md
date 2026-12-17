@@ -58,4 +58,4 @@ A common lossless adapter layer is implemented in `maqam_stream.source_adapters`
 - Blocks production eligibility unless review status and structured non-placeholder provenance (source ID, locator, license) are present.
 - Runs a full-inventory CI audit to ensure every imported record appears exactly once in an adapter group.
 
-The adapter is a staging/index layer, not yet a complete source-specific translation into executable engine schemas. Next work is to map each source family's actual nested structures and variants into versioned contracts, then perform musical and licensing review before any production promotion.
+The adapter keeps the full harmony parent container and expands its 24 keyed chord definitions and 33 keyed progression definitions into individually addressable child envelopes with parent links. It is a staging/index layer, not yet a complete source-specific translation into executable engine schemas. Next work is to map each source family's actual nested structures and variants into versioned contracts, then perform musical and licensing review before any production promotion.
