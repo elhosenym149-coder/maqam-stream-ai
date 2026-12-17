@@ -4,29 +4,25 @@
 **Default branch:** main
 
 ## Repository foundation
-- [x] Project charter and scope boundaries
-- [x] Master architecture and engine boundaries
-- [x] Musical data contract v0.1
-- [x] Execution roadmap and decision log
+- [x] Project charter, master architecture, data contract, roadmap and decision log
 - [x] Open-source research shortlist
-- [x] Source-preserving JSON/YAML knowledge importer (generic collection-list handling fixed; CI recheck pending)
-- [x] Deterministic MIDI Type 1 generation prototype
-- [x] Loopback-first HTTP API
-- [x] Meter-aware starter rhythm engine (denominator-aware pulse, backbeat anchor, energy-based offbeat hats)
-- [x] Unit and API integration tests authored, including rhythm-meter tests
-- [x] GitHub Actions test workflow authored
+- [x] Source-preserving JSON/YAML knowledge importer
+- [x] Deterministic MIDI Type 1 generator and loopback-first HTTP API
+- [x] Meter-aware starter rhythm engine integrated into the drum track
+- [x] Unit/API tests and GitHub Actions workflow
 
 ## Verification state
-- The previous CI run failed 2 knowledge-importer tests (16 total): collection list variable was not assigned after discovery.
-- The importer fix was committed as `9c4b832`. A new CI run was observed in progress at the time of this update; its final result must be checked before claiming success.
-- Rhythm engine integration and tests were committed after that fix; the latest commit's CI result must also be checked.
+- GitHub Actions run #23 passed after the knowledge-importer fix: all 20 tests passed, the example MIDI was generated, and the MIDI header verification passed.
+- GitHub Actions run #26 passed after rhythm-engine integration: all 20 tests passed, example MIDI generation passed, and MIDI header verification passed.
+- The tested rhythm engine supports denominator-aware beat timing, kick/backbeat/closed-hat events, and energy-based offbeat hats. It remains a generic starter groove, not a named or expert-validated iqa' library.
 - No DAW import/audio audition has been performed.
 - No trained AI model has been selected or integrated.
 
 ## Current engineering blockers
-1. Verify the importer fix and all rhythm-engine tests in GitHub Actions; repair any failures.
-2. Obtain the actual MAQAM DAW Knowledge archive for schema audit and import fixtures.
-3. Review maqam intervals/tuning metadata with an expert and real references.
-4. Replace the starter melody/rhythm scaffolds with validated engines and named rhythmic-cycle knowledge.
+1. Obtain and audit the actual MAQAM DAW Knowledge archive before writing its source-specific adapter.
+2. Replace starter maqam intervals with versioned, region/tuning-aware records backed by sources and expert review.
+3. Expand the rhythm starter into a provenance-backed library of named rhythmic cycles and accent maps.
+4. Upgrade melody generation with ajnas, sayr, ghammāz, cadences, contour and ornaments.
 5. Add MPE/channel allocation for simultaneous independent microtonal notes.
-6. Design model evaluation before selecting a model or training data.
+6. Define measurable benchmarks and licensing checks before selecting any AI model or training data.
+7. Import and audition generated MIDI in the target DAW before calling the first slice user-verified.
