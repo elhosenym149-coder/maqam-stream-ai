@@ -68,4 +68,4 @@ The importer reports 411 source items when the complete directory is loaded: 206
 
 ## 6. Repository packaging status
 
-The uploaded ZIP was inspected and validated in this conversation. The GitHub connector available in this session can create UTF-8 text files but does not expose a binary-file upload operation or accept the mounted local file path. Therefore the archive itself still needs to be added to the planned repository path; the source-aware importer, tests, audit, and safe restore utility can be committed independently. No claim is made that the ZIP binary is already in GitHub.
+The original ZIP is committed unchanged at `knowledge/source/maqam-daw-knowledge.zip` on the `knowledge/import-maqam-daw-source` branch. The source archive validation workflow safely restores it and checks the expected 411 imported source items and four structural no-ID warnings. The PR remains open and has not been merged.
