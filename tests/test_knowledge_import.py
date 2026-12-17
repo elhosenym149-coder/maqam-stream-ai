@@ -36,6 +36,49 @@ class KnowledgeImportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_knowledge_file(path)
 
+    def test_yaml_multi_document_stream_is_loaded(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML optional dependency is not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "genres.yaml"
+            path.write_text(
+                "id: genre.one\nname: One\n---\nid: genre.two\nname: Two\n",
+                encoding="utf-8",
+            )
+            report = load_knowledge_file(path)
+            self.assertEqual([r.stable_id for r in report.records], ["genre.one", "genre.two"])
+            self.assertEqual([r.index for r in report.records], [0, 1])
+
+    def test_keyed_rhythm_map_uses_keys_as_ids_without_mutating_payload(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML optional dependency is not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rhythms.arabic.yaml"
+            path.write_text(
+                "maqsum:\n  steps_per_bar: 8\n  skeleton: D---T-D-\n"
+                "baladi:\n  steps_per_bar: 8\n  skeleton: D-T-D-T-\n",
+                encoding="utf-8",
+            )
+            report = load_knowledge_file(path)
+            self.assertEqual([r.stable_id for r in report.records], ["maqsum", "baladi"])
+            self.assertEqual(report.records[0].payload, {"steps_per_bar": 8, "skeleton": "D---T-D-"})
+
+    def test_keyed_maqam_map_uses_keys_as_ids(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML optional dependency is not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "maqamat.yaml"
+            path.write_text("rast:\n  intervals: [0, 200, 400]\n", encoding="utf-8")
+            report = load_knowledge_file(path)
+            self.assertEqual(report.records[0].stable_id, "rast")
+            self.assertEqual(report.records[0].collection, "maqamat")
+
 
 if __name__ == "__main__":
     unittest.main()
