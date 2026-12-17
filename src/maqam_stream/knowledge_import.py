@@ -46,18 +46,19 @@ def _records_from_document(document: Any, path: Path) -> list[KnowledgeRecord]:
         collection, items = path.stem, document
     elif isinstance(document, dict):
         collection = str(document.get("collection") or document.get("type") or path.stem)
-        candidates = None
+        items = None
         for key in ("items", "records", "cards", "genres", "rhythms", "maqamat", "instruments", "patterns"):
             if isinstance(document.get(key), list):
-                candidates = document[key]
+                items = document[key]
                 collection = key
                 break
-        if candidates is None:
-            candidates = [document]
+        if items is None:
+            # A single record is a valid source document. Preserve it unchanged.
+            items = [document]
     else:
         raise ValueError("Top-level knowledge document must be an object or a list")
 
-    output = []
+    output: list[KnowledgeRecord] = []
     for index, item in enumerate(items):
         if not isinstance(item, dict):
             raise ValueError(f"Record {index} must be an object")
