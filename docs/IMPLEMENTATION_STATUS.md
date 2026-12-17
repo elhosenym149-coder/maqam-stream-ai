@@ -35,12 +35,13 @@ The archive validator's declared structural/cross-reference checks passed. This 
 - Full-inventory adapter CI passed on commit `40449b6c75aae4d794342b0aadb18e68fd2303b8`: 411 parent/source records plus 57 nested harmony children = 468 envelopes; 24 chords and 33 progressions verified.
 - Source-profile mapping and full-inventory CI passed on commit `ffe9146f5744ef6c63f6b72351a1730ab4aabbc8`: unit/MIDI run `50178913611` and source archive/profile run `50178913513`. The archive job verified exactly 206 genre profiles, 157 rhythm profiles, 36 maqam profiles, 24 chord children, 33 progression children, and 468 total envelopes.
 - Review-gated knowledge index CI passed on commit `d830622cbc27d6f94d1cdeb2a70ea075f8a68a45`: unit/MIDI run `50179454684` and full archive/index run `50179455269`. It verified 468 research records, zero production records, and explicit `blocked` versus `research_only` lookup behavior.
+- Weighted genre reference graph CI passed on commit `8e2c7a1ab1a297721ade8a594144c801200a7e47`: archive run `50179820680` resolved 14 weighted Muwashshah rhythm/maqam/harmony links, all correctly marked `research_only`; unit/MIDI run `50179820686` passed.
 
 ## Adapter boundary
 The adapter creates lossless source-linked envelopes, genre/rhythm/maqam staging profiles, and individually expands keyed harmony definitions; it does not yet translate these staging profiles into executable engine events. Production eligibility is deliberately conservative: a record must explicitly be reviewed/approved and have non-placeholder structured provenance including source ID, locator and license. This software gate does not certify musical correctness or legal rights.
 
 ## Remaining engineering work
-1. Connect the review-gated knowledge index to the generator's resolver; keep production access closed until expert review and provenance/license checks pass.
+1. Connect the review-gated knowledge index and weighted reference graph to the generator's resolver; keep production access closed until expert review and provenance/license checks pass.
 2. Convert reviewed genre profiles into style/arrangement constraints without flattening nested information.
 3. Translate rhythm skeletons into executable stroke grids only after D/T/k/dot semantics and meter units are validated.
 4. Convert maqam source profiles into tuning variants, ajnas, sayr, ghammāz and cadences only when source data supports each field.
