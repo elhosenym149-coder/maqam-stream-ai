@@ -83,5 +83,5 @@ jobs:
           print(f"Rhythm source symbol alphabet: {rhythm_symbols}")
           for note in report.records:
               if note.source_path.casefold().endswith("notes.manual.yaml"):
-                  print(f"MANUAL SOURCE NOTE {note.source_stable_id or note.index}: {repr(note.payload)[:320]}")
+                  print(f"MANUAL SOURCE NOTE {note.stable_id or note.index}: {repr(note.payload)[:320]}")
           PY
