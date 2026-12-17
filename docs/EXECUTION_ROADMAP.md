@@ -41,7 +41,7 @@ This roadmap is the project control document. A phase is not complete merely bec
 ## Immediate next work
 
 1. Connect the validated maqam-record registry to the knowledge resolver and phrase generator without promoting unreviewed data.
-2. Refine and validate the source-linked adapters for 206 genre cards, 157 rhythm records, 36 maqam/scale entries, and harmony references; keep source-specific executable mapping as a separate gate.
+2. Validate normalized source profiles and build executable renderers only after review: genre constraints, rhythm stroke grids, maqam tuning/sayr, and harmony voicings.
 3. Resolve the 54 taxonomy leaves without corresponding genre cards; retain all existing TODO/verify/reference notes.
 4. Populate genuinely sourced maqam records only after tuning/region/source are established.
 5. Populate the rhythm registry only from traceable sources; retain regional variants and require review before production use.

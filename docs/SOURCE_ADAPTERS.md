@@ -41,3 +41,15 @@ Explicit source IDs, collection names, and file-family paths take priority over 
 ## Nested harmony expansion
 
 The source `harmony.yaml` file stores its vocabulary as keyed dictionaries. The adapter keeps the complete parent container and also creates individually addressable child envelopes for every chord and progression. Each child keeps the source key as its stable ID, retains its original payload, and points back to the parent envelope. The current audited source contains 24 chord definitions and 33 progression definitions.
+
+
+## Source-specific profile mappings
+
+The current adapter also builds conservative normalized profiles while retaining the full original payload:
+
+- **Genre/style cards (206):** bilingual names and aliases, taxonomy links, BPM range/typical tempo, feel/swing, meter choices, weighted rhythm and maqam references, harmony vocabulary references, instrument roles/techniques, form sections, arrangement rules, conditionals, production, blend constraints, references, and TODO fields.
+- **Rhythm patterns (157):** bilingual names, parsed meter numerator/denominator when the source meter is parseable, steps per bar, original skeleton, fill variants, and tempo bounds. The D/T/k/dot skeleton is not converted into executable strokes because its full alphabet semantics have not been validated.
+- **Maqam/scale records (36):** bilingual names, original cent list, octave-endpoint flag, ajnas and alternate upper ajnas, default tonic, and microtonal flag. Source degree numbering is preserved and flagged for review rather than guessed.
+- **Harmony:** the original parent library plus 24 chord and 33 progression child definitions with parent links.
+
+These profiles are versioned staging contracts, not production registries. All 468 envelopes remain blocked from production until review status and traceable non-placeholder provenance are present.

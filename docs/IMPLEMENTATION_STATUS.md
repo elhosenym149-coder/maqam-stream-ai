@@ -14,7 +14,8 @@
 - [x] Original MAQAM DAW archive stored unchanged at `knowledge/source/maqam-daw-knowledge.zip`
 - [x] Source-linked common adapter envelope for genre, rhythm, maqam, harmony, arrangement, and unknown records
 - [x] Keyed harmony expansion: 24 chord and 33 progression child records linked to the preserved harmony parent
-- [x] Adapter unit tests for classification, source preservation, deterministic IDs, nested harmony links, grouping, and production gating
+- [x] Source-specific normalized profiles for 206 genre cards, 157 rhythm patterns, and 36 maqam/scale records
+- [x] Adapter unit tests for classification, source preservation, deterministic IDs, nested harmony links, profile mapping, grouping, and production gating
 
 ## Audited source inventory
 - 206 genre/style cards
@@ -30,15 +31,16 @@ The archive validator's declared structural/cross-reference checks passed. This 
 - Source archive workflow run `50176540688`: success. ZIP integrity, safe extraction, 411-item inventory and 4-warning assertions all passed.
 - Unit/MIDI workflow run `50176540716`: success. Unit tests, example MIDI generation and MIDI header verification all passed.
 - Adapter classification and full-inventory coverage passed on commit `c32683b14148f1ed8d95141796a9248480999aa0`: 411/411 source items retained; categories were 208 genre, 157 rhythm, 36 maqam, 1 harmony container, and 9 unknown manual notes. Production-eligible count was 0.
-- Nested harmony expansion adds 24 chord and 33 progression child envelopes while retaining the original parent container; final 468-record CI assertion is pending.
+- Full-inventory adapter CI passed on commit `40449b6c75aae4d794342b0aadb18e68fd2303b8`: 411 parent/source records plus 57 nested harmony children = 468 envelopes; 24 chords and 33 progressions verified.
+- Source-profile mapping code is implemented and unit/MIDI CI passed on commit `ffe9146f5744ef6c63f6b72351a1730ab4aabbc8` (run `50178913611`). Full profile-count CI assertion is running on that commit (run `50178913513`).
 
 ## Adapter boundary
-The adapter creates lossless source-linked envelopes and individually expands keyed harmony definitions; it does not yet translate every source-specific rhythm, maqam, chord, progression, genre or arrangement shape into executable engine events. Production eligibility is deliberately conservative: a record must explicitly be reviewed/approved and have non-placeholder structured provenance including source ID, locator and license. This software gate does not certify musical correctness or legal rights.
+The adapter creates lossless source-linked envelopes, genre/rhythm/maqam staging profiles, and individually expands keyed harmony definitions; it does not yet translate these staging profiles into executable engine events. Production eligibility is deliberately conservative: a record must explicitly be reviewed/approved and have non-placeholder structured provenance including source ID, locator and license. This software gate does not certify musical correctness or legal rights.
 
 ## Remaining engineering work
-1. Map source-specific genre cards into style/arrangement constraints without flattening nested information.
-2. Map rhythm variants into executable stroke grids only after source semantics and meter units are understood.
-3. Map maqam/scale records into tuning variants, ajnas, sayr, ghammāz and cadences only when source data supports each field.
+1. Convert reviewed genre profiles into style/arrangement constraints without flattening nested information.
+2. Translate rhythm skeletons into executable stroke grids only after D/T/k/dot semantics and meter units are validated.
+3. Convert maqam source profiles into tuning variants, ajnas, sayr, ghammāz and cadences only when source data supports each field.
 4. Map chord and progression vocabularies into a harmony contract while retaining voicing/inversion/region ambiguity.
 5. Map arrangement patterns into section/role/instrumentation plans, preserving unknown fields.
 6. Build source-specific validation reports and expert-review queues; do not auto-promote records.

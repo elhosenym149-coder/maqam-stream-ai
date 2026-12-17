@@ -5,7 +5,7 @@
 MAQAM Stream AI turns a structured musical brief into an editable, multi-track MIDI arrangement. It is not a DAW and does not replace the user's DAW. Its responsibility is musical understanding, knowledge retrieval, composition decisions, arrangement planning, and export.
 
 ## Current status
-**Foundation and first vertical slice implemented; source archive and baseline CI verified.** The repository contains the project charter, architecture, deterministic MIDI arrangement prototype, source-preserving knowledge importer, loopback-first HTTP API, starter melody/rhythm engines, and automated tests. A common source adapter classifies genre, rhythm, maqam, harmony, and arrangement records without rewriting source payloads. It is not represented as a trained AI model or finished professional arranger.
+**Foundation and first vertical slice implemented; source archive and baseline CI verified.** The repository contains the project charter, architecture, deterministic MIDI arrangement prototype, source-preserving knowledge importer, loopback-first HTTP API, starter melody/rhythm engines, and automated tests. A common source adapter classifies genre, rhythm, maqam, harmony, and arrangement records without rewriting source payloads, and builds normalized staging profiles for all 206 genre cards, 157 rhythm patterns, and 36 maqam/scale records. It is not represented as a trained AI model or finished professional arranger.
 
 ### First working capability
 - Accept a JSON brief with tempo, meter, maqam, root note, sections, and requested roles.
@@ -13,7 +13,7 @@ MAQAM Stream AI turns a structured musical brief into an editable, multi-track M
 - Export a Standard MIDI File Type 1.
 - Preserve microtonal melodic notes using MIDI pitch bend on a monophonic lead track.
 - Inspect JSON/YAML knowledge folders without modifying source files.
-- Adapt imported records into source-linked envelopes and group them by knowledge family, retaining unknown records; expand 24 keyed chords and 33 keyed progressions as parent-linked child records.
+- Adapt imported records into source-linked envelopes and group them by knowledge family, retaining unknown records; normalize genre/rhythm/maqam profile fields and expand 24 keyed chords and 33 keyed progressions as parent-linked child records.
 
 ## Quick start
 Requires Python 3.11+.
