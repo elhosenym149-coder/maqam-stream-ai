@@ -15,6 +15,22 @@ class KnowledgeResolution:
     warnings: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class ResolvedProfileReference:
+    field: str
+    category: str
+    source_ref: str
+    weight: float | None
+    resolution: KnowledgeResolution
+
+
+@dataclass(frozen=True)
+class GenreProfileResolution:
+    genre: KnowledgeResolution
+    references: tuple[ResolvedProfileReference, ...]
+    warnings: tuple[str, ...]
+
+
 class KnowledgeIndex:
     """Index adapted knowledge while keeping research and production access separate."""
 
@@ -114,6 +130,47 @@ class KnowledgeIndex:
         if candidate.production_eligible:
             return KnowledgeResolution(status="found", record=candidate, candidate=candidate, warnings=())
         return KnowledgeResolution(status="research_only", record=candidate, candidate=candidate, warnings=candidate.warnings)
+
+
+    def resolve_genre_profile(
+        self,
+        source_stable_id: str,
+        *,
+        include_research: bool = False,
+    ) -> GenreProfileResolution:
+        """Resolve weighted rhythm/maqam/harmony links from one genre profile."""
+        genre = self.lookup("genre", source_stable_id, include_research=include_research)
+        if genre.record is None:
+            return GenreProfileResolution(genre=genre, references=(), warnings=genre.warnings)
+        profile = genre.record.normalized_fields or {}
+        if profile.get("record_type") != "genre_style_card":
+            warning = f"{source_stable_id!r} is not a normalized genre style card"
+            return GenreProfileResolution(genre=genre, references=(), warnings=(warning,))
+        reference_fields = (
+            ("rhythm_refs", "rhythm"),
+            ("maqam_refs", "maqam"),
+            ("progression_refs", "harmony"),
+            ("chord_vocabulary_refs", "harmony"),
+        )
+        resolved: list[ResolvedProfileReference] = []
+        warnings: list[str] = []
+        for field, category in reference_fields:
+            for entry in profile.get(field, []):
+                if isinstance(entry, dict):
+                    source_ref = entry.get("ref") or entry.get("id")
+                    weight_value = entry.get("weight")
+                    weight = float(weight_value) if isinstance(weight_value, (int, float)) and not isinstance(weight_value, bool) else None
+                elif isinstance(entry, str):
+                    source_ref, weight = entry, None
+                else:
+                    continue
+                if not isinstance(source_ref, str) or not source_ref.strip():
+                    continue
+                resolution = self.lookup(category, source_ref, include_research=include_research)
+                resolved.append(ResolvedProfileReference(field, category, source_ref, weight, resolution))
+                if resolution.status in {"not_found", "blocked", "ambiguous"}:
+                    warnings.extend(resolution.warnings)
+        return GenreProfileResolution(genre=genre, references=tuple(resolved), warnings=tuple(warnings))
 
     def search(
         self,
