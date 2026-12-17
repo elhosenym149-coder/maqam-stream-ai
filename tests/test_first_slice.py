@@ -5,6 +5,8 @@ from pathlib import Path
 from maqam_stream.brief import parse_brief
 from maqam_stream.generator import generate_arrangement
 from maqam_stream.knowledge import get_maqam
+from maqam_stream.knowledge_import import KnowledgeRecord
+from maqam_stream.knowledge_index import KnowledgeIndex
 
 
 EXAMPLE = {
@@ -70,6 +72,21 @@ class MidiGenerationTests(unittest.TestCase):
             self.assertIn(b"\xb0\x65\x00", data)
             self.assertIn(b"\xb0\x06\x02", data)
             self.assertIn(b"\xe0", data)
+
+    def test_generator_blocks_unreviewed_source_maqam_and_reports_seed_fallback(self):
+        brief = parse_brief(EXAMPLE)
+        source = KnowledgeRecord(
+            "maqamat.yaml", "maqamat", 0, "rast",
+            {"name": {"en": "Rast"}, "cents": [0, 200, 350, 500, 700, 900, 1050, 1200],
+             "ajnas": [], "alt_upper": [], "tonic_default": "C", "microtonal": True},
+        )
+        index = KnowledgeIndex([source])
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "source-gated.mid"
+            result = generate_arrangement(brief, str(target), knowledge_index=index)
+            self.assertTrue(target.exists())
+            self.assertEqual(result["maqam_source"], "starter_seed")
+            self.assertTrue(any("research-only" in warning for warning in result["warnings"]))
 
     def test_generation_is_deterministic(self):
         brief = parse_brief(EXAMPLE)
