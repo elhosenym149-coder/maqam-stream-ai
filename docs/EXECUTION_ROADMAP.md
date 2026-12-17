@@ -11,7 +11,7 @@ This roadmap is the project control document. A phase is not complete merely bec
 | 2. Knowledge ingestion | Generic importer implemented; source-specific adapter pending | JSON/YAML importer preserves source records and provenance; actual MAQAM DAW Knowledge archive must be inspected before mapping its schema. |
 | 3. Musical event contract | Draft v0.1 | Cents and ticks are specified; richer event types and round-trip tests remain. |
 | 4. Rhythm engine | Starter engine implemented; musical validation pending | Denominator-aware meter pulse, kick/backbeat/hat map and energy-based offbeat hats are integrated. Named iqa'at, regional groove rules, swing and expert review remain. |
-| 5. Maqam knowledge and melody | Structural schema implemented; knowledge population and phrase engine pending | Versioned record validator now checks tuning variants, ajnas, sayr, ghammāz, cadences, ornaments, provenance and confidence. It does not yet feed the generator; records need sourced expert review. |
+| 5. Maqam knowledge and melody | Record validator/registry and generic phrase contour implemented; source-backed maqam integration pending | Registry gates production use to reviewed/approved records. Generic phrase contour is integrated and CI-verified; it is not yet maqam-sayr/cadence aware. |
 | 6. Harmony and bass | Prototype only | Current accompaniment is a scaffold, not validated maqam harmony. |
 | 7. Arrangement engine | Prototype only | Section energy changes are present; instrument roles, transitions, density and call/response remain. |
 | 8. Style intelligence | Not started | Genre traits, blend compatibility and explainable conflict resolution remain. |
@@ -40,14 +40,15 @@ This roadmap is the project control document. A phase is not complete merely bec
 
 ## Immediate next work
 
-1. Verify the maqam schema validator and all existing tests in GitHub Actions; fix any failures.
-2. Connect the validated knowledge-record contract to the knowledge resolver without silently promoting unreviewed starter values.
+1. CI runs #45 and #46 are verified successful, including unit tests, example MIDI generation and MIDI header verification.
+2. Connect the validated maqam-record registry to the knowledge resolver and phrase generator without promoting unreviewed data.
 3. Obtain and audit the actual MAQAM DAW Knowledge source archive before writing its source-specific adapter.
-4. Populate one genuinely sourced maqam record only after its tuning/region/source are established.
-5. Expand rhythm patterns into a versioned library of named cycles with source/provenance and accent maps.
-6. Upgrade melody generation to maqam-aware phrase construction (not scale-note roulette).
-7. Add MPE/channel-per-note MIDI export and test quarter tones in target instruments.
-8. Define an evaluation benchmark before integrating any generative model.
+4. Populate genuinely sourced maqam records only after tuning/region/source are established.
+5. Define a versioned rhythm-record schema and validator/registry before adding named iqa'at; preserve provenance, regional variants, confidence and review gates.
+6. Expand rhythm patterns into a provenance-backed library of named cycles and accent maps.
+7. Upgrade generic phrase contour to maqam-aware construction using reviewed ajnas, sayr, ghammāz, cadences and ornaments.
+8. Add MPE/channel-per-note MIDI export and test quarter tones in target instruments.
+9. Define an evaluation benchmark before integrating any generative model.
 
 ## Stop conditions
 
