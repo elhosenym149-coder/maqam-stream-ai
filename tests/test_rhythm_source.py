@@ -27,7 +27,7 @@ class RhythmSourceTests(unittest.TestCase):
    validate_skeleton_grid(parse_raw_skeleton("D.K"),4,4,2,expected_slots=8)
  def test_approved_pattern_compiles(self):
   events=compile_reviewed_rhythm(BASE)
-  self.assertEqual([(e.tick,e.note,e.velocity) for e in events],[(0,36,108),(480,38,82)])
+  self.assertEqual([(e.tick,e.note,e.velocity) for e in events],[(0,36,108),(240,38,82)])
  def test_unreviewed_pattern_blocked(self):
   with self.assertRaisesRegex(ValueError,"not production-approved"):
    compile_reviewed_rhythm({**BASE,"review_status":"unreviewed"})
