@@ -1,7 +1,7 @@
 # MAQAM DAW Knowledge — Source Audit
 
 **Source archive reviewed:** user-uploaded `maqam-daw-knowledge (1).zip`  
-**Planned repository path:** `knowledge/source/maqam-daw-knowledge.zip` (binary upload pending)  
+**Repository path:** `knowledge/source/maqam-daw-knowledge.zip` (original ZIP committed; CI validation added)  
 **Audit date:** 2026-12-18  
 **Status:** Uploaded source audited; repository ZIP copy pending; musical expert review remains open.
 
