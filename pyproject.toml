@@ -12,6 +12,9 @@ license = { text = "Proprietary - license decision pending" }
 authors = [{ name = "MAQAM Stream AI contributors" }]
 dependencies = []
 
+[project.optional-dependencies]
+knowledge = ["PyYAML>=6.0"]
+
 [project.scripts]
 maqam-stream = "maqam_stream.cli:main"
 
