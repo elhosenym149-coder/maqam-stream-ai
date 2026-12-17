@@ -6,7 +6,9 @@ MAQAM Stream AI turns a structured musical brief into an editable, multi-track M
 
 ## Current status
 
-**Foundation / first vertical slice implemented; remote test execution not yet verified.** The repository started empty. It now contains the project charter, architecture, roadmap, data contract, a deterministic MIDI arrangement prototype, a source-preserving knowledge importer, a loopback-first HTTP API, and unit/integration tests. It is not represented as a trained AI model or a finished professional arranger.
+**Foundation and first vertical slice implemented; GitHub CI passes.** The repository contains the project charter, architecture, roadmap, data contract, deterministic MIDI arrangement prototype, source-preserving knowledge importer, loopback-first HTTP API, meter-aware starter rhythm engine, and automated tests. It is not represented as a trained AI model or a finished professional arranger.
+
+The importer fix and rhythm engine were verified by GitHub Actions: 20 unit/integration tests passed, the example MIDI was generated, and its MIDI header was verified. This does not replace an import/audio audition in a target DAW.
 
 ### First working capability
 - Accept a JSON brief with tempo, meter, maqam, root note, sections, and requested roles.
@@ -14,6 +16,7 @@ MAQAM Stream AI turns a structured musical brief into an editable, multi-track M
 - Generate separate melody, bass, harmony, and percussion MIDI tracks.
 - Export a Standard MIDI File Type 1.
 - Preserve microtonal melodic notes using MIDI pitch bend on a monophonic lead track, with explicit pitch-bend range setup.
+- Generate a meter-aware starter drum groove using the meter denominator and section energy.
 - Start a local API at `127.0.0.1:8765` for future UI/DAW integration.
 - Inspect JSON/YAML knowledge folders without modifying source files.
 
@@ -65,6 +68,7 @@ No cloud account, GPU, model download, or audio upload is required. The API is l
 ## Important limitations
 - Built-in maqam intervals are starter approximations and need expert review.
 - Melody generation is a simple deterministic prototype, not a complete sayr/ajnas/ghammāz-aware composer.
+- The drum engine is a generic meter-aware starter groove, not a library of named or expert-validated iqa'at.
 - Bass/harmony are scaffolds, not validated professional arrangements.
 - Microtonal pitch bend currently applies to the monophonic lead only; polyphonic microtonal output needs MPE or channel-per-note allocation.
 - No target-DAW audition has been recorded yet.
