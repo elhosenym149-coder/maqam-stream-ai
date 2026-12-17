@@ -13,7 +13,7 @@ class MaqamResolverTests(unittest.TestCase):
         resolved = resolve_maqam("rast")
         self.assertEqual(resolved.source, "starter_seed")
         self.assertEqual(resolved.definition.intervals_cents, (0, 200, 350, 500, 700, 900, 1050))
-        self.assertTrue(any("starter seed" in warning for warning in resolved.warnings))
+        self.assertTrue(any("starter maqam seed" in warning for warning in resolved.warnings))
 
     def test_unreviewed_source_is_blocked_and_seed_is_used(self):
         index = KnowledgeIndex([self.record("rast", {
