@@ -8,7 +8,7 @@ This roadmap is the project control document. A phase is not complete merely bec
 |---|---|---|
 | 0. Repository foundation | Implemented; verification pending | Charter, architecture, contract, decision log, research and CI workflow are committed. |
 | 1. First vertical slice | Code implemented; verification and DAW audition pending | CLI, deterministic multi-track MIDI generator, local HTTP API and tests are committed. |
-| 2. Knowledge ingestion | Source archive committed, restored, and CI-verified; source adapters pending | 411 source items are loaded loss-preservingly; 4 expected structural no-ID warnings remain. |
+| 2. Knowledge ingestion | Source archive and lossless source-family adapters implemented; final classification CI pending | 411 source items retained; 4 expected structural no-ID warnings remain; category mapping is being verified against the full archive. |
 | 3. Musical event contract | Draft v0.1 | Cents and ticks are specified; richer event types and round-trip tests remain. |
 | 4. Rhythm engine | Generic starter plus record schema/registry implemented; source adaptation pending | 157 source rhythm records are available but not yet mapped/reviewed into the production registry. |
 | 5. Maqam knowledge and melody | Record validator/registry and generic phrase contour implemented; source adaptation pending | 36 source maqam/scale entries are available but regional tuning/provenance and expert review remain. |
@@ -41,7 +41,7 @@ This roadmap is the project control document. A phase is not complete merely bec
 ## Immediate next work
 
 1. Connect the validated maqam-record registry to the knowledge resolver and phrase generator without promoting unreviewed data.
-2. Build source-linked adapters for the 206 genre cards, 157 rhythm records, 36 maqam/scale entries, and harmony references.
+2. Refine and validate the source-linked adapters for 206 genre cards, 157 rhythm records, 36 maqam/scale entries, and harmony references; keep source-specific executable mapping as a separate gate.
 3. Resolve the 54 taxonomy leaves without corresponding genre cards; retain all existing TODO/verify/reference notes.
 4. Populate genuinely sourced maqam records only after tuning/region/source are established.
 5. Populate the rhythm registry only from traceable sources; retain regional variants and require review before production use.
