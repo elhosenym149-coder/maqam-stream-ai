@@ -107,7 +107,11 @@ def generate_arrangement(brief: MusicalBrief, output_path: str, knowledge_index:
         "tracks": list(brief.roles),
         "warnings": [
             *maqam_resolution.warnings,
-            "Maqam intervals are starter approximations and require expert review.",
+            *(
+                ["Maqam intervals are starter approximations and require expert review."]
+                if maqam_resolution.source == "starter_seed"
+                else ["Source maqam intervals passed review/provenance and cents validation; ajnas/sayr semantics remain separately reviewable."]
+            ),
             "Melody uses generic phrase contour grammar, not source-backed maqam sayr or cadence rules.",
             "Microtonal pitch bend is implemented for the monophonic lead track only.",
             "Bass and harmony are a basic scaffold, not a validated professional arrangement.",
