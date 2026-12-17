@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import random
 from .brief import MusicalBrief
-from .knowledge import get_maqam
+from .knowledge_index import KnowledgeIndex
+from .knowledge_resolver import resolve_maqam
 from .melody import build_section_phrases
 from .midi import MidiTrack, write_midi
 from .rhythm import build_bar_hits
@@ -26,8 +27,9 @@ def _bend_value(cents_offset: int, bend_range_semitones: int = 2) -> int:
     return round(8192 + (cents_offset / (bend_range_semitones * 100)) * 8192)
 
 
-def generate_arrangement(brief: MusicalBrief, output_path: str) -> dict:
-    maqam = get_maqam(brief.maqam)
+def generate_arrangement(brief: MusicalBrief, output_path: str, knowledge_index: KnowledgeIndex | None = None) -> dict:
+    maqam_resolution = resolve_maqam(brief.maqam, knowledge_index)
+    maqam = maqam_resolution.definition
     rng = random.Random(brief.seed)
     bar_ticks = _bar_ticks(brief.numerator, brief.denominator)
     beat_ticks = PPQ * 4 // brief.denominator
@@ -99,9 +101,12 @@ def generate_arrangement(brief: MusicalBrief, output_path: str) -> dict:
         "tempo_bpm": brief.tempo_bpm,
         "meter": f"{brief.numerator}/{brief.denominator}",
         "maqam": maqam.name,
+        "maqam_source": maqam_resolution.source,
+        "maqam_knowledge_id": maqam_resolution.source_knowledge_id,
         "total_bars": total_bars,
         "tracks": list(brief.roles),
         "warnings": [
+            *maqam_resolution.warnings,
             "Maqam intervals are starter approximations and require expert review.",
             "Melody uses generic phrase contour grammar, not source-backed maqam sayr or cadence rules.",
             "Microtonal pitch bend is implemented for the monophonic lead track only.",
