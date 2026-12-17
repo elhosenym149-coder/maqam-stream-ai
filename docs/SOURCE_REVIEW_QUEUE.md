@@ -20,7 +20,7 @@
 | SR-10 | Historical era | The era field is empty in the Saidi and Nubian cards. | Research and cite the era or explicitly keep it unknown; never infer dates from genre labels. |
 | SR-11 | Taxonomy coverage | 54 of 260 taxonomy leaves have no corresponding genre card. | Review each leaf; create cards only with adequate source evidence or mark the leaf intentionally unpopulated. |
 
-## Promotion gates
+## Rhythm execution contract implementation\n\nA lossless raw-skeleton parser and separate review-gated normalized-event compiler now exist in `src/maqam_stream/rhythm_source.py`. Source symbols remain opaque (`semantic_status=unresolved`); meter/grid shape can be checked without assigning musical meaning. Only reviewed/approved normalized records can compile. Same-position/same-sound duplicates and overlapping note intervals on the same MIDI note are rejected. See `docs/RHYTHM_EXECUTION_CONTRACT.md`.\n\n## Promotion gates
 
 A record may enter production only after all applicable gates pass:
 

@@ -10,7 +10,7 @@ This roadmap is the project control document. A phase is not complete merely bec
 | 1. First vertical slice | Code implemented; verification and DAW audition pending | CLI, deterministic multi-track MIDI generator, local HTTP API and tests are committed. |
 | 2. Knowledge ingestion | Source archive and lossless source-family adapters implemented; final classification CI pending | 411 source items retained; 4 expected structural no-ID warnings remain; category mapping is being verified against the full archive. |
 | 3. Musical event contract | Draft v0.1 | Cents and ticks are specified; richer event types and round-trip tests remain. |
-| 4. Rhythm engine | Generic starter plus record schema/registry implemented; source adaptation pending | 157 source rhythm records are available but not yet mapped/reviewed into the production registry. |
+| 4. Rhythm engine | Generic starter plus guarded raw-skeleton parser and reviewed-event compiler contract implemented | 157 source rhythm records remain research-only; source symbols are preserved without semantic mapping; reviewed normalized records can compile through a separate gate. |
 | 5. Maqam knowledge and melody | Record validator/registry and generic phrase contour implemented; source adaptation pending | 36 source maqam/scale entries are available but regional tuning/provenance and expert review remain. |
 | 6. Harmony and bass | Prototype only | Source has 24 chords and 33 progressions; adapter and maqam-aware validation remain. |
 | 7. Arrangement engine | Prototype only | Genre cards contain arrangement and instrument-role material; adapter and executable arrangement rules remain. |
@@ -45,7 +45,7 @@ This roadmap is the project control document. A phase is not complete merely bec
 3. Resolve the 54 taxonomy leaves without corresponding genre cards; retain all existing TODO/verify/reference notes.
 4. Populate genuinely sourced maqam records only after tuning/region/source are established.
 5. Populate the rhythm registry only from traceable sources; retain regional variants and require review before production use.
-6. Connect reviewed rhythm records to a pattern renderer, keeping the generic groove as fallback.
+6. Guarded rhythm source parser/compiler contract is implemented; next obtain and review the notation key, then add sourced rhythm fixtures before any named-cycle integration. Keep generic groove as fallback.
 7. Upgrade generic phrase contour to maqam-aware construction using reviewed ajnas, sayr, ghammāz, cadences and ornaments.
 8. Add MPE/channel-per-note MIDI export and test quarter tones in target instruments.
 9. Define an evaluation benchmark before integrating any generative model.
