@@ -76,4 +76,12 @@ jobs:
           print(f"Generator maqam resolver: {resolved_rast.source}; warnings={len(resolved_rast.warnings)}")
           assert resolved_rast.source == "starter_seed"
           assert any("research-only" in warning for warning in resolved_rast.warnings)
+          rhythm_records = [item for item in report.records if item.source_path.casefold().split("/")[-1].startswith("rhythms.")]
+          rhythm_symbols = sorted({symbol for item in rhythm_records
+                                   for text_value in [item.payload.get("skeleton", ""), *item.payload.get("fill_variants", [])]
+                                   if isinstance(text_value, str) for symbol in text_value})
+          print(f"Rhythm source symbol alphabet: {rhythm_symbols}")
+          for note in report.records:
+              if note.source_path.casefold().endswith("notes.manual.yaml"):
+                  print(f"MANUAL SOURCE NOTE {note.source_stable_id or note.index}: {repr(note.payload)[:320]}")
           PY
