@@ -29,6 +29,13 @@ def create_server(host: str = "127.0.0.1", port: int = 8765, output_dir: str | P
             self.end_headers()
             self.wfile.write(body)
 
+        def _origin_is_local(self) -> bool:
+            origin = self.headers.get("Origin")
+            if not origin:
+                return True
+            expected = f"http://127.0.0.1:{self.server.server_port}"
+            return origin == expected
+
         def do_GET(self) -> None:
             if self.path == "/health":
                 self._send(200, {"status": "ok", "service": "maqam-stream-ai", "version": "0.1.0"})
@@ -38,6 +45,12 @@ def create_server(host: str = "127.0.0.1", port: int = 8765, output_dir: str | P
         def do_POST(self) -> None:
             if self.path != "/v1/generate":
                 self._send(404, {"error": "not_found"})
+                return
+            if not self._origin_is_local():
+                self._send(403, {"error": "cross_origin_request_blocked"})
+                return
+            if self.headers.get_content_type() != "application/json":
+                self._send(415, {"error": "content_type_must_be_application_json"})
                 return
             try:
                 length = int(self.headers.get("Content-Length", "0"))
