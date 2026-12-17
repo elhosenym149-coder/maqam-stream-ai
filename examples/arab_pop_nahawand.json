@@ -1,0 +1,17 @@
+{
+  "schema_version": "0.1",
+  "title": "Arab Pop / Nahawand — arrangement prototype",
+  "tempo_bpm": 105,
+  "meter": {"numerator": 4, "denominator": 4},
+  "tonal_center": {"midi_note": 60, "label": "C"},
+  "maqam": "nahawand",
+  "style": ["arab_pop", "trap"],
+  "sections": [
+    {"name": "intro", "bars": 4, "energy": 0.25},
+    {"name": "verse", "bars": 8, "energy": 0.45},
+    {"name": "chorus", "bars": 8, "energy": 0.9},
+    {"name": "outro", "bars": 4, "energy": 0.2}
+  ],
+  "roles": ["melody", "bass", "harmony", "drums"],
+  "seed": 17
+}
