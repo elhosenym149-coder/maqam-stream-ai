@@ -40,6 +40,20 @@ class BriefTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             get_maqam("unknown-maqam")
 
+    def test_non_object_brief_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_brief([])
+
+    def test_malformed_section_rejected(self):
+        bad = dict(EXAMPLE, sections=["verse"])
+        with self.assertRaises(ValueError):
+            parse_brief(bad)
+
+    def test_non_array_roles_rejected(self):
+        bad = dict(EXAMPLE, roles="melody")
+        with self.assertRaises(ValueError):
+            parse_brief(bad)
+
 
 class MidiGenerationTests(unittest.TestCase):
     def test_generates_type_one_midi_with_expected_tracks(self):
@@ -53,10 +67,8 @@ class MidiGenerationTests(unittest.TestCase):
             self.assertEqual(int.from_bytes(data[10:12], "big"), 5)
             self.assertEqual(result["tracks"], ["melody", "bass", "harmony", "drums"])
             self.assertGreater(len(data), 100)
-            # Pitch-bend range RPN setup is present in channel 0 track.
             self.assertIn(b"\xb0\x65\x00", data)
             self.assertIn(b"\xb0\x06\x02", data)
-            # At least one pitch bend event exists.
             self.assertIn(b"\xe0", data)
 
     def test_generation_is_deterministic(self):
