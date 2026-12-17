@@ -23,8 +23,21 @@ class SourceAdapterTests(unittest.TestCase):
         self.assertEqual(adapt_record(source).category, "genre")
 
     def test_harmony_source_file_is_classified_as_harmony(self):
-        source = self.record("harmony.yaml", "harmony", None, {"chords": [], "progressions": []})
+        source = self.record("harmony.yaml", "harmony", None, {"chords": {}, "progressions": {}})
         self.assertEqual(adapt_record(source).category, "harmony")
+
+    def test_keyed_harmony_maps_expand_to_linked_children(self):
+        source = self.record("harmony.yaml", "harmony", None, {
+            "chords": {"maj": {"intervals": [0, 4, 7]}, "min": {"intervals": [0, 3, 7]}},
+            "progressions": {"I_IV_V": {"degrees": [1, 4, 5]}},
+        })
+        adapted = adapt_records([source])
+        self.assertEqual(len(adapted), 4)
+        children = [item for item in adapted if item.parent_knowledge_id]
+        self.assertEqual({item.source_collection for item in children}, {"harmony.chords", "harmony.progressions"})
+        self.assertEqual({item.source_stable_id for item in children}, {"maj", "min", "I_IV_V"})
+        self.assertTrue(all(item.category == "harmony" for item in children))
+        self.assertEqual(len(group_by_category([source])["harmony"]), 4)
 
     def test_unreviewed_records_never_become_production_eligible(self):
         adapted = adapt_record(self.record("rhythms.x.yaml", "rhythms.x", "x", {"review_status": "todo"}))

@@ -1,7 +1,8 @@
 """Lossless adapters from imported source records to a common knowledge envelope.
 
-These adapters classify and index source knowledge; they do not assert musical
-truth or rewrite source-specific structures into production engine data.
+The adapter expands the source's keyed chord/progression dictionaries into
+individual linked child records while retaining the complete parent container.
+It does not assert musical truth or rewrite source-specific structures.
 """
 from __future__ import annotations
 from copy import deepcopy
@@ -12,6 +13,7 @@ from .knowledge_import import KnowledgeRecord
 CATEGORIES = frozenset({"genre", "rhythm", "maqam", "harmony", "arrangement", "unknown"})
 _REVIEWED = frozenset({"reviewed", "approved"})
 _PLACEHOLDER_VALUES = frozenset({"unknown", "tbd", "pending", "none", "n/a", "not specified"})
+_NESTED_HARMONY_MAPS = ("chords", "progressions")
 
 @dataclass(frozen=True)
 class AdaptedKnowledge:
@@ -27,6 +29,8 @@ class AdaptedKnowledge:
     production_eligible: bool
     warnings: tuple[str, ...]
     source_payload: dict[str, Any]
+    parent_knowledge_id: str | None = None
+
 
 def _tokens(value: Any) -> tuple[str, ...]:
     if isinstance(value, str):
@@ -35,14 +39,44 @@ def _tokens(value: Any) -> tuple[str, ...]:
         return tuple(str(item).strip() for item in value if str(item).strip())
     return ()
 
+
+def _knowledge_id(record: KnowledgeRecord) -> str:
+    stable_part = record.stable_id if record.stable_id is not None else f"index-{record.index}"
+    return f"{record.source_path}::{record.collection}::{stable_part}"
+
+
+def expand_nested_records(records: Iterable[KnowledgeRecord]) -> tuple[tuple[KnowledgeRecord, str | None], ...]:
+    """Keep every parent and add individually addressable keyed harmony children."""
+    expanded: list[tuple[KnowledgeRecord, str | None]] = []
+    for record in records:
+        expanded.append((record, None))
+        if record.source_path.casefold().endswith("harmony.yaml"):
+            parent_id = _knowledge_id(record)
+            for field in _NESTED_HARMONY_MAPS:
+                values = record.payload.get(field)
+                if not isinstance(values, dict):
+                    continue
+                for child_index, (stable_id, payload) in enumerate(values.items()):
+                    if not isinstance(payload, dict):
+                        continue
+                    child = KnowledgeRecord(
+                        source_path=record.source_path,
+                        collection=f"{record.collection}.{field}",
+                        index=child_index,
+                        stable_id=str(stable_id),
+                        payload=payload,
+                    )
+                    expanded.append((child, parent_id))
+    return tuple(expanded)
+
+
 def _classify(record: KnowledgeRecord) -> str:
     path = record.source_path.casefold().replace("\\", "/")
     collection = record.collection.casefold()
     payload = record.payload
     keys = {str(key).casefold() for key in payload}
 
-    # Specific identifiers and source-family paths take priority over generic
-    # nested fields such as "sections", which also occur inside genre cards.
+    # Specific IDs and source-family paths outrank generic nested fields.
     if "rhythm_id" in keys or collection.startswith("rhythms") or "/rhythms." in path:
         return "rhythm"
     if "maqam_id" in keys or collection in {"maqamat", "maqam", "scales"} or path.endswith("/maqamat.yaml"):
@@ -60,6 +94,7 @@ def _classify(record: KnowledgeRecord) -> str:
         or any(key in keys for key in ("arrangement", "sections", "orchestration"))):
         return "arrangement"
     return "unknown"
+
 
 def _review_gate(payload: dict[str, Any]) -> tuple[str, bool, tuple[str, ...]]:
     status = str(payload.get("review_status", payload.get("status", "unreviewed"))).strip().casefold() or "unreviewed"
@@ -82,7 +117,8 @@ def _review_gate(payload: dict[str, Any]) -> tuple[str, bool, tuple[str, ...]]:
             return status, True, ()
     return status, False, ("provenance must include non-placeholder source_id, locator, and license; production gate remains closed",)
 
-def adapt_record(record: KnowledgeRecord) -> AdaptedKnowledge:
+
+def _adapt_one(record: KnowledgeRecord, parent_id: str | None = None) -> AdaptedKnowledge:
     category = _classify(record)
     payload = record.payload
     display_name = next((str(payload[key]).strip() for key in ("name", "name_en", "name_ar", "title", "label") if payload.get(key) not in (None, "")), record.stable_id or f"{record.collection} item {record.index + 1}")
@@ -95,19 +131,27 @@ def adapt_record(record: KnowledgeRecord) -> AdaptedKnowledge:
         warnings.append("source category could not be classified; payload preserved unchanged")
     if record.stable_id is None:
         warnings.append("source record has no stable ID; generated envelope ID is path/index based")
-    stable_part = record.stable_id if record.stable_id is not None else f"index-{record.index}"
     return AdaptedKnowledge(
-        knowledge_id=f"{record.source_path}::{record.collection}::{stable_part}",
-        category=category, source_path=record.source_path, source_collection=record.collection,
-        source_index=record.index, source_stable_id=record.stable_id, display_name=display_name,
+        knowledge_id=_knowledge_id(record), category=category, source_path=record.source_path,
+        source_collection=record.collection, source_index=record.index,
+        source_stable_id=record.stable_id, display_name=display_name,
         tags=tuple(dict.fromkeys(tags)), review_status=status, production_eligible=eligible,
-        warnings=tuple(warnings), source_payload=deepcopy(payload),
+        warnings=tuple(warnings), source_payload=deepcopy(payload), parent_knowledge_id=parent_id,
     )
 
+
+def adapt_record(record: KnowledgeRecord) -> AdaptedKnowledge:
+    """Adapt one imported top-level record without dropping its original structure."""
+    return _adapt_one(record)
+
+
 def adapt_records(records: Iterable[KnowledgeRecord]) -> tuple[AdaptedKnowledge, ...]:
-    return tuple(adapt_record(record) for record in records)
+    """Adapt all parents and individually addressable nested chord/progression records."""
+    return tuple(_adapt_one(record, parent_id) for record, parent_id in expand_nested_records(records))
+
 
 def group_by_category(records: Iterable[KnowledgeRecord]) -> dict[str, tuple[AdaptedKnowledge, ...]]:
+    """Return all source and nested records grouped by category, including unknown."""
     grouped: dict[str, list[AdaptedKnowledge]] = {category: [] for category in sorted(CATEGORIES)}
     for adapted in adapt_records(records):
         grouped[adapted.category].append(adapted)
