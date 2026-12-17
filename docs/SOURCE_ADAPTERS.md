@@ -31,3 +31,8 @@ The adapter does not yet translate every archive-specific rhythm, maqam, chord, 
 - Unreviewed, placeholder-provenance, and incomplete-provenance records remain blocked from production.
 - Classification and grouping do not change the source archive or importer output.
 - Adapter behavior is covered by `tests/test_source_adapters.py`.
+
+
+## Classification precedence
+
+Explicit source IDs, collection names, and file-family paths take priority over generic nested fields. This matters because a genre/style card may contain arrangement sections; the presence of a `sections` field alone must not turn the whole genre card into an arrangement record. The archive CI reports per-family counts so classification errors are visible during review.
