@@ -63,3 +63,16 @@ These profiles are versioned staging contracts, not production registries. All 4
 - Harmony: complete parent library plus individually addressable chord/progression children linked to that parent.
 
 All profiles are staging data. They preserve the original payload and do not bypass the review/provenance/license production gate.
+
+
+## Review-gated knowledge index
+
+`maqam_stream.knowledge_index.KnowledgeIndex` indexes the 468 source-linked envelopes without making research records available to production by default.
+- `lookup(category, source_stable_id)` returns `blocked` for unreviewed or incomplete-provenance records.
+- `lookup(..., include_research=True)` explicitly returns a `research_only` result.
+- `records`, `list_records()`, and `search()` expose production-eligible records only by default.
+- `research_records`, `list_records(include_research=True)`, and `search(..., include_research=True)` are explicit research paths.
+- Exact envelope-ID lookup also enforces the same gate.
+- Duplicate source IDs within a category return an `ambiguous` result rather than choosing silently.
+
+The complete archive currently indexes 468 research records and zero production records. This is expected until human review and provenance/license checks are completed.

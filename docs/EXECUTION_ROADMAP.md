@@ -40,7 +40,7 @@ This roadmap is the project control document. A phase is not complete merely bec
 
 ## Immediate next work
 
-1. Connect the validated maqam-record registry to the knowledge resolver and phrase generator without promoting unreviewed data.
+1. Connect the review-gated knowledge index to the engine resolver and phrase generator; production lookups must remain blocked until records pass expert review and provenance/license checks.
 2. Validate normalized source profiles and build executable renderers only after review: genre constraints, rhythm stroke grids, maqam tuning/sayr, and harmony voicings.
 3. Resolve the 54 taxonomy leaves without corresponding genre cards; retain all existing TODO/verify/reference notes.
 4. Populate genuinely sourced maqam records only after tuning/region/source are established.
