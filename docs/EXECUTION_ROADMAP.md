@@ -8,10 +8,10 @@ This roadmap is the project control document. A phase is not complete merely bec
 |---|---|---|
 | 0. Repository foundation | Implemented; verification pending | Charter, architecture, contract, decision log, research and CI workflow are committed. |
 | 1. First vertical slice | Code implemented; verification and DAW audition pending | CLI, deterministic multi-track MIDI generator, local HTTP API and tests are committed. |
-| 2. Knowledge ingestion | Generic importer implemented; source-specific adapter pending | JSON/YAML importer preserves source records and provenance; collection-list bug fix is committed and awaits green CI. Actual MAQAM DAW Knowledge archive must be inspected before mapping its schema. |
+| 2. Knowledge ingestion | Generic importer implemented; source-specific adapter pending | JSON/YAML importer preserves source records and provenance; actual MAQAM DAW Knowledge archive must be inspected before mapping its schema. |
 | 3. Musical event contract | Draft v0.1 | Cents and ticks are specified; richer event types and round-trip tests remain. |
 | 4. Rhythm engine | Starter engine implemented; musical validation pending | Denominator-aware meter pulse, kick/backbeat/hat map and energy-based offbeat hats are integrated. Named iqa'at, regional groove rules, swing and expert review remain. |
-| 5. Maqam and melody engine | Prototype only | Starter scale approximations exist; ajnas, sayr, ghammāz, cadences, tuning variants and ornaments require expert-reviewed rules. |
+| 5. Maqam knowledge and melody | Structural schema implemented; knowledge population and phrase engine pending | Versioned record validator now checks tuning variants, ajnas, sayr, ghammāz, cadences, ornaments, provenance and confidence. It does not yet feed the generator; records need sourced expert review. |
 | 6. Harmony and bass | Prototype only | Current accompaniment is a scaffold, not validated maqam harmony. |
 | 7. Arrangement engine | Prototype only | Section energy changes are present; instrument roles, transitions, density and call/response remain. |
 | 8. Style intelligence | Not started | Genre traits, blend compatibility and explainable conflict resolution remain. |
@@ -29,7 +29,7 @@ This roadmap is the project control document. A phase is not complete merely bec
 | 2. Knowledge ingestion | Versioned YAML/JSON knowledge packs and validation reports | Import a real MAQAM knowledge pack without data loss |
 | 3. Musical event contract | Notes, rests, ornaments, rhythmic events, cents, provenance | Round-trip JSON tests and microtonal tests |
 | 4. Rhythm engine | Meter-aware rhythmic patterns, subdivisions, groove, swing | Pattern library tests across meters and expert-reviewed named cycles |
-| 5. Maqam and melody engine | Ajnas, sayr, ghammāz, cadences, melodic contour, ornament rules | Expert-reviewed maqam test suite |
+| 5. Maqam knowledge and melody | Source-backed tuning, ajnas, sayr, ghammāz, cadences, melodic contour, ornament rules | Expert-reviewed maqam test suite |
 | 6. Harmony and bass | Chord vocabulary, bass roles, maqam-aware harmonic constraints | No unsupported Western-chord assumptions |
 | 7. Arrangement engine | Section maps, role allocation, density/energy curves, transitions | Full arrangement fixture passes structural and musical checks |
 | 8. Style intelligence | Genre traits, blend compatibility, weighted constraints | Explainable style blend and conflict report |
@@ -40,13 +40,13 @@ This roadmap is the project control document. A phase is not complete merely bec
 
 ## Immediate next work
 
-1. Verify the importer fix and rhythm-engine tests in GitHub Actions; fix any failures.
-2. Obtain and audit the actual MAQAM DAW Knowledge source archive.
-3. Replace the starter maqam seed with versioned tuning-aware knowledge records.
-4. Expand rhythm patterns into a versioned library of named cycles with source/provenance and accent maps.
-5. Upgrade melody generation to maqam-aware phrase construction (not scale-note roulette).
-6. Add MPE/channel-per-note MIDI export and test quarter tones in target instruments.
-7. Add role-aware arrangement planning and style compatibility.
+1. Verify the maqam schema validator and all existing tests in GitHub Actions; fix any failures.
+2. Connect the validated knowledge-record contract to the knowledge resolver without silently promoting unreviewed starter values.
+3. Obtain and audit the actual MAQAM DAW Knowledge source archive before writing its source-specific adapter.
+4. Populate one genuinely sourced maqam record only after its tuning/region/source are established.
+5. Expand rhythm patterns into a versioned library of named cycles with source/provenance and accent maps.
+6. Upgrade melody generation to maqam-aware phrase construction (not scale-note roulette).
+7. Add MPE/channel-per-note MIDI export and test quarter tones in target instruments.
 8. Define an evaluation benchmark before integrating any generative model.
 
 ## Stop conditions
