@@ -5,6 +5,7 @@ import random
 from .brief import MusicalBrief
 from .knowledge import get_maqam
 from .midi import MidiTrack, write_midi
+from .rhythm import build_bar_hits
 
 PPQ = 480
 
@@ -42,10 +43,9 @@ def generate_arrangement(brief: MusicalBrief, output_path: str) -> dict:
             cursor = 0
             degree = 0
             for section in brief.sections:
-                beats_per_bar = brief.numerator
-                step = max(60, bar_ticks // beats_per_bar)
+                step = max(60, bar_ticks // brief.numerator)
                 for _bar in range(section.bars):
-                    for beat in range(beats_per_bar):
+                    for beat in range(brief.numerator):
                         if rng.random() > (0.55 + section.energy * 0.35):
                             continue
                         degree += rng.choice([-1, 0, 1, 2])
@@ -83,13 +83,8 @@ def generate_arrangement(brief: MusicalBrief, output_path: str) -> dict:
             for section in brief.sections:
                 for bar in range(section.bars):
                     base = cursor + bar * bar_ticks
-                    # General MIDI percussion: kick 36, snare 38, closed hi-hat 42.
-                    beat_ticks = PPQ * 4 // brief.denominator
-                    for beat in range(brief.numerator):
-                        tick = base + beat * beat_ticks
-                        track.note(tick, 60, 36 if beat == 0 else 38 if beat % 2 else 42, int(65 + section.energy * 48))
-                        if section.energy > 0.55:
-                            track.note(tick + beat_ticks // 2, 45, 42, 55)
+                    for hit in build_bar_hits(base, brief.numerator, brief.denominator, section.energy, ppq=PPQ):
+                        track.note(hit.tick, hit.duration, hit.note, hit.velocity)
                 cursor += section.bars * bar_ticks
         tracks.append(track)
 
@@ -107,7 +102,8 @@ def generate_arrangement(brief: MusicalBrief, output_path: str) -> dict:
             "Maqam intervals are starter approximations and require expert review.",
             "Microtonal pitch bend is implemented for the monophonic lead track only.",
             "Bass and harmony are a basic scaffold, not a validated professional arrangement.",
+            "Drums use a generic meter-aware starter groove, not a named or expert-validated iqa' pattern.",
         ],
-        "engine_version": "0.1.0",
+        "engine_version": "0.2.0",
         "seed": brief.seed,
     }
