@@ -13,7 +13,7 @@ MAQAM Stream AI turns a structured musical brief into an editable, multi-track M
 - Export a Standard MIDI File Type 1.
 - Preserve microtonal melodic notes using MIDI pitch bend on a monophonic lead track.
 - Inspect JSON/YAML knowledge folders without modifying source files.
-- Adapt imported records into source-linked envelopes and group them by knowledge family, retaining unknown records.
+- Adapt imported records into source-linked envelopes and group them by knowledge family, retaining unknown records; expand 24 keyed chords and 33 keyed progressions as parent-linked child records.
 
 ## Quick start
 Requires Python 3.11+.
