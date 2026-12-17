@@ -20,3 +20,14 @@ The adapter does not yet translate every archive-specific rhythm, maqam, chord, 
 - `adapt_record(KnowledgeRecord)` adapts one source record.
 - `adapt_records(iterable)` adapts all records without filtering.
 - `group_by_category(iterable)` returns all six groups, including `unknown`.
+
+
+## Acceptance checklist
+
+- Each imported record yields exactly one adapter envelope.
+- The envelope retains source path, collection, index, and original stable ID when present.
+- Nested source fields remain intact in the copied payload.
+- Unknown categories remain queryable in the unknown bucket.
+- Unreviewed, placeholder-provenance, and incomplete-provenance records remain blocked from production.
+- Classification and grouping do not change the source archive or importer output.
+- Adapter behavior is covered by `tests/test_source_adapters.py`.
