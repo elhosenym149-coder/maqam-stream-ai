@@ -88,6 +88,24 @@ class MidiGenerationTests(unittest.TestCase):
             self.assertEqual(result["maqam_source"], "starter_seed")
             self.assertTrue(any("research-only" in warning for warning in result["warnings"]))
 
+    def test_generator_uses_reviewed_source_maqam_when_gate_passes(self):
+        brief = parse_brief(EXAMPLE)
+        source = KnowledgeRecord(
+            "maqamat.yaml", "maqamat", 0, "rast",
+            {"name": {"en": "Rast Source"}, "cents": [0, 200, 350, 500, 700, 900, 1050, 1200],
+             "ajnas": [], "alt_upper": [], "tonic_default": "C", "microtonal": True,
+             "review_status": "approved",
+             "provenance": [{"source_id": "book", "locator": "page:12", "license": "permission"}]},
+        )
+        index = KnowledgeIndex([source])
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "reviewed-source.mid"
+            result = generate_arrangement(brief, str(target), knowledge_index=index)
+            self.assertTrue(target.exists())
+            self.assertEqual(result["maqam_source"], "reviewed_source")
+            self.assertEqual(result["maqam"], "Rast Source")
+            self.assertIsNotNone(result["maqam_knowledge_id"])
+
     def test_generation_is_deterministic(self):
         brief = parse_brief(EXAMPLE)
         with tempfile.TemporaryDirectory() as tmp:
