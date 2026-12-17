@@ -49,7 +49,9 @@ def build_section_phrases(
         final_beat = beat_index == total_beats - 1
 
         # Phrase arc: establish, explore, rise, then resolve.
-        if phrase_pos == 0:
+        if final_beat or phrase_end:
+            target = 0
+        elif phrase_pos == 0:
             target = 0
         elif phrase_pos < phrase_beats * 0.25:
             target = rng.choice([0, 1, 2])
@@ -57,8 +59,6 @@ def build_section_phrases(
             target = rng.choice([2, 3, min(4, degree_count - 1), current])
         elif phrase_pos < phrase_beats - 2:
             target = rng.choice([high_degree, max(1, high_degree - 1), current])
-        elif phrase_end or final_beat:
-            target = 0
         else:
             target = rng.choice([1, degree_count - 1, 2])
 
