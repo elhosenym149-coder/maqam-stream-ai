@@ -26,3 +26,18 @@ jobs:
           assert len(report.records) == 411, f"Expected 411 source items, got {len(report.records)}"
           assert len(report.warnings) == 4, f"Expected 4 structural no-ID warnings, got {len(report.warnings)}"
           PY
+      - name: Verify adapter coverage without source loss
+        run: |
+          python - <<'PY'
+          from maqam_stream.knowledge_import import load_knowledge_directory
+          from maqam_stream.source_adapters import CATEGORIES, group_by_category
+          report = load_knowledge_directory("knowledge/source/extracted/maqam-daw")
+          grouped = group_by_category(report.records)
+          counts = {category: len(items) for category, items in grouped.items()}
+          print(f"Adapter category counts: {counts}")
+          assert set(grouped) == set(CATEGORIES)
+          assert sum(counts.values()) == len(report.records), "Adapters dropped or duplicated source records"
+          assert all(item.source_payload for items in grouped.values() for item in items), "Adapter lost source payload"
+          assert all(item.knowledge_id for items in grouped.values() for item in items), "Adapter emitted an empty envelope ID"
+          print(f"Adapted source items: {sum(counts.values())}; production eligible: {sum(item.production_eligible for items in grouped.values() for item in items)}")
+          PY
