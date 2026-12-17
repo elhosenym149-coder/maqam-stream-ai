@@ -87,3 +87,15 @@ The complete archive currently indexes 468 research records and zero production 
 - chord vocabulary references.
 
 Each link retains its source field and optional weight, plus a normal `KnowledgeResolution` status (`found`, `research_only`, `blocked`, `ambiguous`, or `not_found`). A real source-card CI check resolves the Muwashshah profile's 14 weighted links; all 14 currently resolve as `research_only`, not production-ready. Missing or ambiguous references remain visible as warnings.
+
+
+## Generator-facing maqam resolver
+
+`resolve_maqam(maqam_id, knowledge_index)` is connected to the MIDI generator as an optional source-aware resolver:
+- A source maqam is used only when the knowledge index marks it production-eligible.
+- The source cent list must pass engine-safe checks (integer values, starts at zero, strictly ascending, below 1200 cents).
+- An explicit octave endpoint of 1200 cents is removed from the executable interval list only when the source profile marks that endpoint as present.
+- Unreviewed, incomplete-provenance, ambiguous, missing, or invalid source records fall back to the built-in starter seed with warnings; they are never silently promoted.
+- CLI generation accepts optional `--knowledge-path` pointing to an already extracted knowledge directory.
+
+The current archive has zero production-eligible maqam records, so it correctly uses starter seeds and reports the reason. Rhythm/genre renderers are still separate future work.

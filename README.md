@@ -13,7 +13,7 @@ MAQAM Stream AI turns a structured musical brief into an editable, multi-track M
 - Export a Standard MIDI File Type 1.
 - Preserve microtonal melodic notes using MIDI pitch bend on a monophonic lead track.
 - Inspect JSON/YAML knowledge folders without modifying source files.
-- Adapt imported records into source-linked envelopes and group them by knowledge family, retaining unknown records; normalize genre/rhythm/maqam profiles; expand 24 keyed chords and 33 keyed progressions; index all records with production/research access separation.
+- Adapt imported records into source-linked envelopes and group them by knowledge family, retaining unknown records; normalize genre/rhythm/maqam profiles; expand 24 keyed chords and 33 keyed progressions; index all records with production/research access separation; connect reviewed maqam resolution to MIDI generation with a warned starter-seed fallback.
 
 ## Quick start
 Requires Python 3.11+.
@@ -24,6 +24,8 @@ python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
 python -m pip install -e .
 maqam-stream generate --input examples/arab_pop_nahawand.json --output output/arab_pop_nahawand.mid
+# Optional: supply an extracted source folder; only reviewed/traceable source maqamat can override starter seeds
+maqam-stream generate --input examples/arab_pop_nahawand.json --output output/arab_pop_nahawand.mid --knowledge-path knowledge/source/extracted/maqam-daw
 python -m unittest discover -s tests -v
 ```
 
