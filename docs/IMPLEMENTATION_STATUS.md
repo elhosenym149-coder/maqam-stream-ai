@@ -32,7 +32,7 @@ The archive validator's declared structural/cross-reference checks passed. This 
 - Unit/MIDI workflow run `50176540716`: success. Unit tests, example MIDI generation and MIDI header verification all passed.
 - Adapter classification and full-inventory coverage passed on commit `c32683b14148f1ed8d95141796a9248480999aa0`: 411/411 source items retained; categories were 208 genre, 157 rhythm, 36 maqam, 1 harmony container, and 9 unknown manual notes. Production-eligible count was 0.
 - Full-inventory adapter CI passed on commit `40449b6c75aae4d794342b0aadb18e68fd2303b8`: 411 parent/source records plus 57 nested harmony children = 468 envelopes; 24 chords and 33 progressions verified.
-- Source-profile mapping code is implemented and unit/MIDI CI passed on commit `ffe9146f5744ef6c63f6b72351a1730ab4aabbc8` (run `50178913611`). Full profile-count CI assertion is running on that commit (run `50178913513`).
+- Source-profile mapping and full-inventory CI passed on commit `ffe9146f5744ef6c63f6b72351a1730ab4aabbc8`: unit/MIDI run `50178913611` and source archive/profile run `50178913513`. The archive job verified exactly 206 genre profiles, 157 rhythm profiles, 36 maqam profiles, 24 chord children, 33 progression children, and 468 total envelopes.
 
 ## Adapter boundary
 The adapter creates lossless source-linked envelopes, genre/rhythm/maqam staging profiles, and individually expands keyed harmony definitions; it does not yet translate these staging profiles into executable engine events. Production eligibility is deliberately conservative: a record must explicitly be reviewed/approved and have non-placeholder structured provenance including source ID, locator and license. This software gate does not certify musical correctness or legal rights.
