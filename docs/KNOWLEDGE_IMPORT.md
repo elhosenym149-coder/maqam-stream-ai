@@ -8,7 +8,7 @@ The original MAQAM DAW Knowledge archive belongs at:
 
 `knowledge/source/maqam-daw-knowledge.zip`
 
-After adding the original ZIP, restore its internal `maqam-daw/` directory:
+Restore the archive's internal `maqam-daw/` directory:
 
 ```bash
 python tools/restore_maqam_daw_archive.py knowledge/source/maqam-daw-knowledge.zip
