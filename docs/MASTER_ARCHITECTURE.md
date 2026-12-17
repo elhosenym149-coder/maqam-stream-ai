@@ -1,0 +1,109 @@
+# Master Architecture
+
+**Status:** Proposed architecture; the first deterministic MIDI slice is implemented separately from future AI/model layers.
+
+## System context
+
+```text
+User prompt / voice transcript / imported reference
+                    |
+                    v
+          Brief Understanding Layer
+                    |
+                    v
+        Musical Intent / Score Contract
+                    |
+          +---------+---------+
+          |                   |
+          v                   v
+   Knowledge Bridge     Constraint Resolver
+          |                   |
+          +---------+---------+
+                    |
+                    v
+          Composition Planner
+                    |
+          +---------+----------+-----------+
+          |                    |           |
+          v                    v           v
+    Rhythm Engine        Melody Engine  Harmony Engine
+          |                    |           |
+          +--------------------+-----------+
+                               |
+                               v
+                     Arrangement Engine
+                               |
+                               v
+                    Validation / QA Engine
+                               |
+                               v
+                    MIDI / MusicXML Export
+                               |
+                               v
+                     External DAW workflow
+```
+
+## Layers and responsibilities
+
+### A. Interface and orchestration
+Receives text, structured briefs, later voice and reference inputs. Creates jobs, reports progress, and never contains music-theory rules.
+
+### B. Musical intent contract
+A versioned, model-independent representation of tempo, meter, tonal center, maqam, section map, style traits, roles, constraints, and user overrides.
+
+### C. Knowledge Bridge
+Loads validated knowledge packs. Initial built-in seed is deliberately small. Later adapters will import the user's MAQAM DAW Knowledge files without making this repository dependent on their internal folder layout.
+
+### D. Musical intelligence
+Resolves constraints and plans composition. Initially deterministic rules and templates; later optional models can propose candidates. A validator remains authoritative for hard constraints.
+
+### E. Generators
+Independent engines for rhythm, melody, bass, harmony, ornamentation, and section variation. Each returns structured musical events rather than writing MIDI directly.
+
+### F. Arrangement engine
+Assigns roles to sections, manages density, register, energy, call/response, transitions, and instrument choices.
+
+### G. Export and integration
+Compiles events into MIDI Type 1 and later MusicXML/project interchange. DAW integration starts with reliable file export and import, not plugin hosting.
+
+### H. Evaluation
+Structural checks, music-theory checks, repeatability tests, and eventually human listening panels and reference comparisons.
+
+## Core engineering rules
+
+- Python is the first orchestration and symbolic-music implementation language for rapid iteration.
+- Core musical events use integer ticks plus pitch in cents; MIDI export is a projection of that representation.
+- Keep MIDI serialization behind an adapter so it can be replaced by Mido/MusPy if beneficial.
+- Use a deterministic seed for reproducible generation.
+- Knowledge packs and model manifests are versioned independently.
+- No audio processing is required for the first vertical slice.
+- Future model inference is an optional proposal source, not the sole authority for maqam correctness.
+
+## Proposed repository layout
+
+```text
+docs/
+  PROJECT_CHARTER.md
+  MASTER_ARCHITECTURE.md
+  MUSICAL_DATA_CONTRACT.md
+  ENGINE_SPECIFICATIONS.md
+  EXECUTION_ROADMAP.md
+  OPEN_SOURCE_RESEARCH.md
+  ACCEPTANCE_TESTS.md
+  DECISIONS_LOG.md
+knowledge/
+  seed/
+src/maqam_stream/
+  brief.py
+  knowledge.py
+  events.py
+  generators/
+  arrangement/
+  exporters/
+  api/
+tests/
+examples/
+models/
+```
+
+The initial code layout may be smaller; expand only when a real module boundary is needed.
