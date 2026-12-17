@@ -19,10 +19,10 @@ class KnowledgeIndex:
     """Index adapted knowledge while keeping research and production access separate."""
 
     def __init__(self, source_records: Iterable[KnowledgeRecord]):
-        self.records: tuple[AdaptedKnowledge, ...] = adapt_records(source_records)
+        self._all_records: tuple[AdaptedKnowledge, ...] = adapt_records(source_records)
         self._by_category_and_id: dict[tuple[str, str], list[AdaptedKnowledge]] = {}
         self._by_knowledge_id: dict[str, AdaptedKnowledge] = {}
-        for record in self.records:
+        for record in self._all_records:
             self._by_knowledge_id[record.knowledge_id] = record
             if record.source_stable_id is not None:
                 key = (record.category, record.source_stable_id)
@@ -30,7 +30,17 @@ class KnowledgeIndex:
 
     @property
     def production_record_count(self) -> int:
-        return sum(record.production_eligible for record in self.records)
+        return sum(record.production_eligible for record in self._all_records)
+
+    @property
+    def records(self) -> tuple[AdaptedKnowledge, ...]:
+        """Production-eligible records only; use research_records explicitly for unreviewed data."""
+        return self.list_records()
+
+    @property
+    def research_records(self) -> tuple[AdaptedKnowledge, ...]:
+        """All adapted records, including blocked research-only entries."""
+        return self.list_records(include_research=True)
 
     def list_records(
         self,
@@ -41,7 +51,7 @@ class KnowledgeIndex:
         if category is not None and category not in CATEGORIES:
             raise ValueError(f"Unknown knowledge category: {category}")
         return tuple(
-            record for record in self.records
+            record for record in self._all_records
             if (category is None or record.category == category)
             and (include_research or record.production_eligible)
         )
@@ -83,9 +93,27 @@ class KnowledgeIndex:
             warnings=candidate.warnings,
         )
 
-    def get_by_knowledge_id(self, knowledge_id: str) -> AdaptedKnowledge | None:
-        """Return an exact source envelope by its deterministic envelope ID."""
-        return self._by_knowledge_id.get(knowledge_id)
+    def get_by_knowledge_id(
+        self,
+        knowledge_id: str,
+        *,
+        include_research: bool = False,
+    ) -> KnowledgeResolution:
+        """Resolve an exact envelope ID without bypassing the production gate."""
+        candidate = self._by_knowledge_id.get(knowledge_id)
+        if candidate is None:
+            return KnowledgeResolution(
+                status="not_found", record=None, candidate=None,
+                warnings=(f"No knowledge envelope found for ID {knowledge_id!r}",),
+            )
+        if not candidate.production_eligible and not include_research:
+            return KnowledgeResolution(
+                status="blocked", record=None, candidate=candidate,
+                warnings=(f"{knowledge_id} is research-only; review/provenance gate is not satisfied", *candidate.warnings),
+            )
+        if candidate.production_eligible:
+            return KnowledgeResolution(status="found", record=candidate, candidate=candidate, warnings=())
+        return KnowledgeResolution(status="research_only", record=candidate, candidate=candidate, warnings=candidate.warnings)
 
     def search(
         self,
@@ -100,7 +128,7 @@ class KnowledgeIndex:
         if not needle:
             return ()
         matches = []
-        for record in self.records:
+        for record in self._all_records:
             if category is not None and record.category != category:
                 continue
             if not include_research and not record.production_eligible:
