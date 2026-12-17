@@ -24,7 +24,7 @@ The adapter does not yet translate every archive-specific rhythm, maqam, chord, 
 
 ## Acceptance checklist
 
-- Each imported record yields exactly one adapter envelope.
+- Every top-level source record remains represented once; the 57 nested harmony definitions are additional linked child envelopes.
 - The envelope retains source path, collection, index, and original stable ID when present.
 - Nested source fields remain intact in the copied payload.
 - Unknown categories remain queryable in the unknown bucket.
@@ -53,3 +53,13 @@ The current adapter also builds conservative normalized profiles while retaining
 - **Harmony:** the original parent library plus 24 chord and 33 progression child definitions with parent links.
 
 These profiles are versioned staging contracts, not production registries. All 468 envelopes remain blocked from production until review status and traceable non-placeholder provenance are present.
+
+
+## Normalized staging profiles
+
+- Genre/style: bilingual names, taxonomy, BPM bounds/typical tempo, feel/swing, meters, weighted rhythm and maqam references, harmony references, instruments, form, arrangement rules, conditionals, production, blend, references, and TODO fields.
+- Rhythm: bilingual names, parseable meter numerator/denominator, steps per bar, source skeleton, fill variants, and tempo bounds. The D/T/k/dot alphabet remains un-interpreted until validated.
+- Maqam: bilingual names, source cent array, octave-endpoint flag, ajnas/alternate upper ajnas, tonic and microtonal flag. Source degree numbering remains explicit and unconverted.
+- Harmony: complete parent library plus individually addressable chord/progression children linked to that parent.
+
+All profiles are staging data. They preserve the original payload and do not bypass the review/provenance/license production gate.
