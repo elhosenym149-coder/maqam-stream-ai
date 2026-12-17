@@ -64,4 +64,11 @@ jobs:
           assert len(index.records) == 0
           assert blocked.status == "blocked" and blocked.record is None
           assert research.status == "research_only" and research.record is not None
+          genre_graph = index.resolve_genre_profile("arabic.classical_forms.muwashshah", include_research=True)
+          link_statuses = {}
+          for link in genre_graph.references:
+              link_statuses[link.resolution.status] = link_statuses.get(link.resolution.status, 0) + 1
+          print(f"Genre reference graph: {len(genre_graph.references)} weighted links; resolution statuses={link_statuses}")
+          assert genre_graph.genre.status == "research_only"
+          assert genre_graph.references, "Expected the source genre profile to expose rhythm/maqam/harmony links"
           PY
