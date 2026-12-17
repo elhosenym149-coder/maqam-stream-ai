@@ -1,50 +1,53 @@
 # Implementation Status
 
 **Last updated:** 18 December 2026  
-**Default branch:** main
+**Working branch:** `knowledge/import-maqam-daw-source`  
+**Pull request:** #1 (draft, open; not merged)
 
-## Repository foundation
+## Implemented foundation
 - [x] Project charter, master architecture, data contract, roadmap and decision log
-- [x] Open-source research shortlist
-- [x] Source-preserving JSON/YAML knowledge importer
-- [x] Deterministic MIDI Type 1 generator and loopback-first HTTP API
-- [x] Meter-aware starter rhythm engine integrated into the drum track
-- [x] Versioned maqam knowledge-record structural validator
-- [x] Unit/API test suite and GitHub Actions workflow
+- [x] Deterministic multi-track MIDI prototype, local CLI and loopback-first HTTP API
+- [x] Starter melody contour and meter-aware generic drum groove
+- [x] Source-preserving JSON/YAML importer, including multi-document YAML and keyed rhythm/maqam maps
+- [x] Versioned maqam and rhythm structural schemas and review-gated JSON registries
+- [x] Safe ZIP restoration with path traversal and symbolic-link protections
+- [x] Original MAQAM DAW archive stored unchanged at `knowledge/source/maqam-daw-knowledge.zip`
+- [x] Source-linked common adapter envelope for genre, rhythm, maqam, harmony, arrangement, and unknown records
+- [x] Adapter unit tests for classification, source preservation, deterministic IDs, grouping, and production gating
 
-## Knowledge source import
-- [x] Uploaded MAQAM DAW Knowledge archive inspected and audited
-- [x] Original ZIP committed unchanged to `knowledge/source/maqam-daw-knowledge.zip`
-- [x] Safe archive restoration utility and source audit report
-- [x] Importer supports YAML multi-document genre cards and keyed rhythm/maqam maps
-- [x] Dedicated CI restores the ZIP and verifies 411 source items and 4 expected structural no-ID warnings
-- [x] Source validator executed successfully: 206 genre cards, 36 maqam/scale entries, 157 rhythms, 24 chords, 33 progressions; no declared cross-reference/structural problems
-- [ ] Source-specific adapters into the engine's genre, rhythm, maqam, harmony, and arrangement contracts
-- [ ] Expert review of musical claims, regional variants, tuning, and provenance
-- [ ] Resolve 54 taxonomy leaves without corresponding genre cards
+## Audited source inventory
+- 206 genre/style cards
+- 157 rhythm patterns
+- 36 maqam/scale records
+- 24 chords and 33 progressions
+- 20 taxonomy families and 260 leaf paths; 206 covered and 54 without cards
+- 411 imported source items and 4 expected structural no-ID warnings
 
-## Verification state
-- GitHub Actions run #23 passed after the knowledge-importer fix: all 20 tests passed, the example MIDI was generated, and the MIDI header verification passed.
-- GitHub Actions run #26 passed after rhythm-engine integration: all 20 tests passed, example MIDI generation passed, and MIDI header verification passed.
-- [x] Versioned maqam knowledge-record validator and registry; only reviewed/approved records are production-usable. Structural validation does not supply music-theory facts.
-- [x] Deterministic phrase-contour engine integrated into the MIDI lead generator.
-- [x] Versioned rhythmic-cycle record validator and review-gated JSON registry, with focused schema/registry tests.
-- [x] CI run #45 passed: unit tests, example MIDI generation, MIDI header verification and job cleanup all succeeded.
-- [x] CI run #46 passed after phrase-engine integration: unit tests, example MIDI generation, MIDI header verification and job cleanup all succeeded.
-- [x] CI run #57 passed: unit tests, example MIDI generation, MIDI header verification and cleanup all succeeded.
-- [x] Source archive workflow run #58 passed: ZIP integrity, safe extraction, source inventory count (411), and expected warning count (4) all succeeded.
-- Phrase generation currently uses a generic contour grammar (two-bar phrase units, energy-scaled movement, tonic return and seeded variation); it is not yet based on sourced maqam sayr/cadence rules.
-- The rhythm engine remains a generic starter groove, not a named or expert-validated iqa' library. The source archive contains 157 rhythm records, but they have not yet been adapted/reviewed into the production rhythm registry.
-- No DAW import/audio audition has been performed.
-- No trained AI model has been selected or integrated.
+The archive validator's declared structural/cross-reference checks passed. This is not expert musical verification. TODO, verification, missing-reference, incomplete-provenance and licensing flags remain meaningful and must not be erased.
 
-## Current engineering blockers
-1. Build lossless, source-linked adapters for genre, rhythm, maqam, harmony, and arrangement knowledge.
-2. Populate region/tuning-aware maqam records from traceable sources and expert review.
-3. Connect reviewed maqam records to the knowledge resolver and phrase generator.
-4. Populate the rhythm registry only with source-backed, variant-aware named iqa'at after expert review.
-5. Connect reviewed rhythm records to a pattern renderer; retain the generic starter as fallback.
-6. Upgrade melody generation with ajnas, sayr, ghammāz, cadences, maqam-specific contour and ornaments.
-7. Add MPE/channel allocation for simultaneous independent microtonal notes.
-8. Define measurable benchmarks and licensing checks before selecting any AI model or training data.
-9. Import and audition generated MIDI in the target DAW before calling the first slice user-verified.
+## Verified CI
+- Source archive workflow run `50176540688`: success. ZIP integrity, safe extraction, 411-item inventory and 4-warning assertions all passed.
+- Unit/MIDI workflow run `50176540716`: success. Unit tests, example MIDI generation and MIDI header verification all passed.
+- The new adapter changes are committed to the working branch; their CI result must be checked on the resulting commit before being marked verified.
+
+## Adapter boundary
+The adapter creates a lossless source-linked envelope; it does not yet translate every source-specific rhythm, maqam, chord, progression, genre or arrangement shape into executable engine events. Production eligibility is deliberately conservative: a record must explicitly be reviewed/approved and have non-placeholder structured provenance including source ID, locator and license. This software gate does not certify musical correctness or legal rights.
+
+## Remaining engineering work
+1. Map source-specific genre cards into style/arrangement constraints without flattening nested information.
+2. Map rhythm variants into executable stroke grids only after source semantics and meter units are understood.
+3. Map maqam/scale records into tuning variants, ajnas, sayr, ghammāz and cadences only when source data supports each field.
+4. Map chord and progression vocabularies into a harmony contract while retaining voicing/inversion/region ambiguity.
+5. Map arrangement patterns into section/role/instrumentation plans, preserving unknown fields.
+6. Build source-specific validation reports and expert-review queues; do not auto-promote records.
+7. Connect only reviewed, licensed and schema-valid records to generation resolvers.
+8. Add MPE/channel-per-note allocation and real DAW import/audio audition.
+9. Select/train AI components only after measurable benchmarks and dataset/license review.
+
+## Explicit limitations
+- The current generator is deterministic/rules-based, not a trained AI model.
+- Built-in maqam seeds are starter approximations; the phrase grammar is generic, not sourced maqam sayr.
+- The drum groove is generic, not an expert-validated named iqa'.
+- Bass/harmony remain scaffolds.
+- Microtonal pitch bend currently targets a monophonic lead.
+- No DAW audition has been performed or claimed.

@@ -1,0 +1,54 @@
+import unittest
+from maqam_stream.knowledge_import import KnowledgeRecord
+from maqam_stream.source_adapters import adapt_record, adapt_records, group_by_category
+
+class SourceAdapterTests(unittest.TestCase):
+    def record(self, path, collection, stable_id, payload, index=0):
+        return KnowledgeRecord(path, collection, index, stable_id, payload)
+
+    def test_classifies_five_knowledge_families(self):
+        examples = [
+            (self.record("genres/pop.yaml", "genres", "pop", {"genre_id": "pop", "name": "Pop"}), "genre"),
+            (self.record("rhythms.arabic.yaml", "rhythms.arabic", "maqsum", {"steps": 8}), "rhythm"),
+            (self.record("maqamat.yaml", "maqamat", "rast", {"intervals": [0, 200, 350]}), "maqam"),
+            (self.record("harmony/progressions.yaml", "progressions", "p1", {"degrees": [1, 5, 6, 4]}), "harmony"),
+            (self.record("arrangements/pop.yaml", "arrangements", "a1", {"sections": []}), "arrangement"),
+        ]
+        for source, expected in examples:
+            with self.subTest(expected=expected):
+                self.assertEqual(adapt_record(source).category, expected)
+
+    def test_unreviewed_records_never_become_production_eligible(self):
+        adapted = adapt_record(self.record("rhythms.x.yaml", "rhythms.x", "x", {"review_status": "todo"}))
+        self.assertFalse(adapted.production_eligible)
+        self.assertTrue(adapted.warnings)
+
+    def test_reviewed_requires_traceable_license_provenance(self):
+        payload = {"review_status": "approved", "provenance": [{"source_id": "book", "locator": "page:12", "license": "permission"}]}
+        self.assertTrue(adapt_record(self.record("maqamat.yaml", "maqamat", "rast", payload)).production_eligible)
+        payload["provenance"][0]["license"] = "unknown"
+        self.assertFalse(adapt_record(self.record("maqamat.yaml", "maqamat", "rast", payload)).production_eligible)
+
+    def test_payload_is_preserved_and_defensively_copied(self):
+        payload = {"genre_id": "arab_pop", "nested": {"tempo": [90, 120]}, "custom_field": "keep"}
+        adapted = adapt_record(self.record("genres/pop.yaml", "genres", "arab_pop", payload))
+        adapted.source_payload["nested"]["tempo"].append(130)
+        self.assertEqual(payload["nested"]["tempo"], [90, 120])
+        self.assertEqual(adapted.source_payload["custom_field"], "keep")
+
+    def test_missing_id_uses_stable_path_index_envelope_id(self):
+        adapted = adapt_record(self.record("notes/manual.yaml", "manual", None, {"note": "keep"}, 3))
+        self.assertIn("index-3", adapted.knowledge_id)
+        self.assertEqual(adapted.category, "unknown")
+        self.assertFalse(adapted.production_eligible)
+
+    def test_grouping_keeps_unknown_records(self):
+        records = [self.record("genres/a.yaml", "genres", "a", {"name": "A"}), self.record("misc/a.yaml", "misc", None, {"note": "B"})]
+        grouped = group_by_category(records)
+        self.assertEqual(len(grouped["genre"]), 1)
+        self.assertEqual(len(grouped["unknown"]), 1)
+        self.assertEqual(sum(map(len, grouped.values())), 2)
+        self.assertEqual(len(adapt_records(records)), 2)
+
+if __name__ == "__main__":
+    unittest.main()

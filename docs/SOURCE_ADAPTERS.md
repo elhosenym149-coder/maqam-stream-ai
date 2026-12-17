@@ -1,0 +1,22 @@
+# Source Knowledge Adapters
+
+## Purpose
+The MAQAM DAW archive is a source library, not a production-ready engine database. The adapter layer creates a common, source-linked envelope for genre/style, rhythm/iqa', maqam/scale, harmony, and arrangement/orchestration knowledge.
+
+## Non-destructive rule
+- The complete original record is copied into `source_payload`; source keys and nested values are not renamed or flattened.
+- Every envelope carries source path, collection, source index, and source stable ID when present.
+- Records without stable IDs receive a deterministic path/collection/index envelope ID. No source ID is invented.
+- Unknown records remain in the `unknown` group.
+- Classification is metadata, not proof of musical correctness.
+
+## Production gate
+A record is production-eligible only when its status is explicitly `reviewed` or `approved` and structured provenance contains non-placeholder source ID, locator, and license values. This conservative software gate does not certify musical correctness or legal rights.
+
+## Current boundary
+The adapter does not yet translate every archive-specific rhythm, maqam, chord, progression, or arrangement representation into executable event contracts. That requires category-specific schema mapping and musical review. It does not infer missing maqam intervals, rhythmic strokes, chord voicings, instrument roles, or section structure.
+
+## API
+- `adapt_record(KnowledgeRecord)` adapts one source record.
+- `adapt_records(iterable)` adapts all records without filtering.
+- `group_by_category(iterable)` returns all six groups, including `unknown`.
