@@ -49,6 +49,21 @@ jobs:
           print(f"Adapter category counts: {counts}")
           print(f"Normalized source profiles: {profile_counts}")
           print(f"Nested harmony records: {chord_count} chords; {progression_count} progressions")
+          source_chords = [item for item in adapted if item.source_collection == "harmony.chords"]
+          source_progressions = [item for item in adapted if item.source_collection == "harmony.progressions"]
+          candidate_chords = [item for item in source_chords if item.normalized_fields and item.normalized_fields.get("candidate_intervals_cents")]
+          progression_profiles = [item for item in source_progressions if item.normalized_fields and item.normalized_fields.get("source_units")]
+          token_statuses = {}
+          for item in progression_profiles:
+              for unit in item.normalized_fields["source_units"]:
+                  for token in unit["tokens"]:
+                      key = token["parse_status"]
+                      token_statuses[key] = token_statuses.get(key, 0) + 1
+          print(f"Research-only harmony candidates: {len(candidate_chords)}/{len(source_chords)} chords; {len(progression_profiles)}/{len(source_progressions)} progression profiles; token statuses={token_statuses}")
+          assert len(candidate_chords) == 24, "Expected all 24 explicit source semitone arrays to pass structural candidate checks"
+          assert len(progression_profiles) == 33, "Expected all 33 source progression records to retain normalized source units"
+          assert all(item.normalized_fields.get("review_required") for item in source_chords + source_progressions)
+          assert all("duration_quarters" not in unit for item in progression_profiles for unit in item.normalized_fields["source_units"]), "Source bar units must not acquire inferred durations"
           assert set(grouped) == set(CATEGORIES)
           assert len(adapted) == len(report.records) + 57, "Expected 57 keyed harmony children in addition to all parent records"
           assert sum(counts.values()) == len(adapted), "Adapters dropped or duplicated source records"
