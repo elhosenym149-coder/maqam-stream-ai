@@ -43,6 +43,8 @@ The archive validator's declared structural/cross-reference checks passed. This 
 ## Adapter boundary
 The adapter creates lossless source-linked envelopes, genre/rhythm/maqam staging profiles, and individually expands keyed harmony definitions; it does not yet translate these staging profiles into executable engine events. Production eligibility is deliberately conservative: a record must explicitly be reviewed/approved and have non-placeholder structured provenance including source ID, locator and license. This software gate does not certify musical correctness or legal rights.
 
+- Harmony compiler CI on code commit `000fe1e3b046d5a0d16f7abbeadce9a0cf102efd`: Python/MIDI run `50189969002` and source archive run `50189969036` both succeeded. The earlier pre-fix run `50189931988` failed during the test run; the corrected commit above passed both workflows.
+
 ## Harmony execution slice
 `maqam_stream.harmony_schema` validates explicit chord intervals, inversions, progression chord IDs, durations, provenance, confidence and review status. `maqam_stream.harmony` compiles exact absolute cents events, supports inversion and deterministic sequential progressions, and writes MIDI only when all tones are semitone-aligned. Microtonal polyphonic chords are rejected rather than flattened because the current writer has one pitch-bend channel per track. Source chord/progression records are not auto-promoted; Roman-numeral strings remain unresolved.
 
