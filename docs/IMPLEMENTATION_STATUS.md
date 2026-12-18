@@ -77,3 +77,12 @@ An opt-in bass pattern compiler now exists in `maqam_stream.bass`. It validates 
 ## Source harmony semantic mapping (research-only)
 
 The archive CI now prints the exact 24 chord IDs/names/semitone arrays and all 33 progression source units. The source adapter exposes chord semitone arrays as candidate cents intervals with an explicit review-required flag, and tokenizes progression symbols while preserving raw text, suffixes, and repeat markers. No Roman-numeral-to-pitch mapping or duration inference is performed. Source records remain research-only and the default generator is unchanged.
+
+
+### Latest verified CI — source harmony candidates and bass engine
+
+- Python tests, example MIDI generation, and MIDI header verification passed on run `50202139333`.
+- MAQAM DAW source archive, harmony audit, full source inventory, and adapter/index coverage passed on run `50202139279`.
+- Harmony audit confirms 24/24 chord arrays pass structural candidate checks and 33/33 progression profiles are retained.
+- The 181 progression tokens in the source currently tokenize as `symbolic_unresolved`; no token is silently resolved to pitches or durations.
+- The archive remains unchanged, all 468 knowledge envelopes remain research-only, and production eligibility remains zero.
