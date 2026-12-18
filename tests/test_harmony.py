@@ -51,7 +51,12 @@ class HarmonyEngineTests(unittest.TestCase):
         compiled = compile_progression(PROGRESSION, {"triad": CHORD}, root_midi=60)
         track = MidiTrack("Harmony", 2)
         render_progression(compiled, track, start_tick=480)
-        self.assertEqual(sorted((e.tick, e.note) for e in track.events),
+        note_ons = [
+            (event.tick, event.data[1])
+            for event in track.events
+            if event.data and event.data[0] & 0xF0 == 0x90
+        ]
+        self.assertEqual(sorted(note_ons),
                          [(480, 60), (480, 64), (480, 67),
                           (1440, 60), (1440, 64), (1440, 67)])
 
