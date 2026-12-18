@@ -33,14 +33,16 @@ The versioned record contract captures rhythm ID/names, meter, subdivisions per 
 **Current phrase layer:** `build_section_phrases` creates deterministic two-bar phrase units with a broad arc (stability, exploration, rise, return to tonic), energy-scaled movement density, seeded variation and phrase anchors. The MIDI generator now consumes these phrase events for the monophonic lead.  
 **Boundary:** this is a generic contour grammar, not source-backed maqam sayr, jins behavior, ghammāz handling, cadence grammar or ornament interpretation. It must not be described as expert maqam phrasing. The maqam record schema/registry is not yet connected to this engine.
 
-## 7. Bass and Harmony Engines
-Generate role-aware accompaniment while respecting tonal and section constraints. First slice uses conservative scale-tone accompaniment; advanced maqam harmony requires expert-reviewed rules.
+## 7. Harmony and Bass Engines
+**Harmony modules:** `maqam_stream.harmony_schema`, `maqam_stream.harmony`. The schema validates explicit interval-cents chord definitions and progressions made from stable chord IDs. The compiler creates deterministic absolute pitch-cents events, supports inversion, and sequences explicit quarter-note durations. Both progression and referenced chords must be reviewed/approved with structured provenance. MIDI rendering accepts only semitone-aligned chord tones; microtonal polyphony is refused until per-note channel/MPE support exists. No Roman-numeral parsing or chord-quality inference is performed.
+
+**Bass:** the existing bass remains a simple tonic scaffold. A progression-aware bass-role/voice-leading engine is not yet implemented. Advanced maqam harmony requires expert-reviewed rules.
 
 ## 8. Arrangement Engine
 Maps sections to energy/density/role changes. First slice creates section-aware variations using the energy value.
 
 ## 9. MIDI Exporter
-Writes Standard MIDI File Type 1 with tempo, time signature, track names, note events, and pitch bends. The initial implementation supports a monophonic microtonal lead track and equal-tempered accompaniment.
+Writes Standard MIDI File Type 1 with tempo, time signature, track names, note events, and pitch bends. The initial implementation supports a monophonic microtonal lead track and equal-tempered accompaniment. The harmony renderer rejects microtonal chord tones rather than applying a shared bend to simultaneous notes.
 
 ## 10. Validation and QA
 Checks event ranges, durations, note overlaps where unsupported, MIDI structure, and deterministic output. Later stages add music-theory and human evaluation.

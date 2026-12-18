@@ -14,6 +14,7 @@
 - [x] Original MAQAM DAW archive stored unchanged at `knowledge/source/maqam-daw-knowledge.zip`
 - [x] Source-linked common adapter envelope for genre, rhythm, maqam, harmony, arrangement, and unknown records
 - [x] Keyed harmony expansion: 24 chord and 33 progression child records linked to the preserved harmony parent
+- [x] Explicit interval-cents chord schema, inversion-aware chord voicing compiler, sequential progression compiler, and equal-temperament MIDI renderer with a fail-closed microtonal boundary
 - [x] Source-specific normalized profiles for 206 genre cards, 157 rhythm patterns, and 36 maqam/scale records
 - [x] Review-gated local knowledge index with production-only defaults, explicit research access, ambiguous-ID handling, and exact-envelope gate
 - [x] Adapter/index unit tests for classification, source preservation, deterministic IDs, nested harmony links, profile mapping, grouping, and production gating
@@ -42,12 +43,15 @@ The archive validator's declared structural/cross-reference checks passed. This 
 ## Adapter boundary
 The adapter creates lossless source-linked envelopes, genre/rhythm/maqam staging profiles, and individually expands keyed harmony definitions; it does not yet translate these staging profiles into executable engine events. Production eligibility is deliberately conservative: a record must explicitly be reviewed/approved and have non-placeholder structured provenance including source ID, locator and license. This software gate does not certify musical correctness or legal rights.
 
+## Harmony execution slice
+`maqam_stream.harmony_schema` validates explicit chord intervals, inversions, progression chord IDs, durations, provenance, confidence and review status. `maqam_stream.harmony` compiles exact absolute cents events, supports inversion and deterministic sequential progressions, and writes MIDI only when all tones are semitone-aligned. Microtonal polyphonic chords are rejected rather than flattened because the current writer has one pitch-bend channel per track. Source chord/progression records are not auto-promoted; Roman-numeral strings remain unresolved.
+
 ## Remaining engineering work
 1. Extend the review-gated resolver pattern to source rhythm execution and richer genre arrangement constraints; keep production access closed until expert review and provenance/license checks pass.
 2. Convert reviewed genre profiles into style/arrangement constraints without flattening nested information.
 3. Translate rhythm skeletons into executable stroke grids only after D/T/k/dot semantics and meter units are validated.
 4. Convert maqam source profiles into tuning variants, ajnas, sayr, ghammāz and cadences only when source data supports each field.
-4. Map chord and progression vocabularies into a harmony contract while retaining voicing/inversion/region ambiguity.
+4. Map source chord/progression vocabularies into the explicit harmony contract only after source fields, voicings, regional variants and semantics are reviewed.
 5. Map arrangement patterns into section/role/instrumentation plans, preserving unknown fields.
 6. Build source-specific validation reports and expert-review queues; do not auto-promote records.
 7. Connect only reviewed, licensed and schema-valid records to generation resolvers.
