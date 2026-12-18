@@ -112,3 +112,11 @@ The new `maqam_stream.harmony_schema` and `maqam_stream.harmony` modules define 
 ## Generator integration boundary
 
 The MIDI generator now reads approved genre profiles only as tempo/meter constraints and reports out-of-range requests; it does not automatically change the requested tempo or meter. It reads reviewed maqam cent arrays only after interval validation. Both are optional and currently require `--knowledge-path` in the CLI. The HTTP API and rhythm renderer are not yet connected to the external source index.
+
+
+## Harmony source profile v1.1
+
+- Keyed chord records expose bilingual names, the untouched source semitone array, and a candidate cents array only when the array is structurally valid. The candidate remains review-required and research-only.
+- Keyed progression records preserve each raw `bars` unit and lexically split supported Roman-numeral-like tokens into accidental, degree, raw quality/extension suffix, and optional repeat count.
+- The parser is lexical only. It does not resolve scale degrees, chord qualities, key centers, chord IDs, measure lengths, or MIDI events.
+- Original `todo`, `verify`, `notes`, and full source payloads remain present. Unknown notation is retained with unresolved status.

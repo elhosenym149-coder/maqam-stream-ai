@@ -27,3 +27,10 @@ Both progression and every referenced chord must be reviewed/approved and have s
 - No automatic chord selection from maqam degrees.
 - No bass line pattern/voice-leading engine.
 - No polyphonic microtonal chord export (MPE/channel allocator required).
+
+
+## MAQAM DAW source mapping audit
+
+The original `harmony.yaml` contains 24 keyed chord records with `name` (Arabic/English) and `semitones` arrays. These arrays are exposed as candidate cents intervals in the source profile only when they are strictly increasing integer semitone values beginning at zero. This is a candidate representation, not an approved executable chord: source provenance/license and expert review are still absent.
+
+The 33 progression records contain `name`, `bars` arrays of Roman-numeral-like symbols, and optional `notes`, `todo`, and `verify` fields. The source adapter now tokenizes accidental, Roman degree, raw suffix, and an explicit trailing repeat marker such as `x8`. It preserves each source unit and never assigns chord pitches, durations, harmonic function, or MIDI events. Symbols remain `symbolic_unresolved` until a reviewed grammar and musical context exist.

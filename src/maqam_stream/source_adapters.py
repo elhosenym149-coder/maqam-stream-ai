@@ -8,6 +8,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Iterable
 from .knowledge_import import KnowledgeRecord
+from .harmony_source import normalize_source_chord, normalize_source_progression
 
 CATEGORIES = frozenset({"genre", "rhythm", "maqam", "harmony", "arrangement", "unknown"})
 _REVIEWED = frozenset({"reviewed", "approved"})
@@ -213,15 +214,20 @@ def _normalize_fields(record: KnowledgeRecord, category: str) -> dict[str, Any]:
         }
     if category == "harmony":
         if record.collection.endswith(".chords"):
-            kind = "chord_definition"
-        elif record.collection.endswith(".progressions"):
-            kind = "progression_definition"
-        elif "chords" in payload or "progressions" in payload:
-            kind = "harmony_library_container"
-        else:
-            kind = "harmony_source_record"
+            candidate = normalize_source_chord(record.stable_id or f"index-{record.index}", payload)
+            return {
+                "profile_schema_version": "maqam-stream.harmony-source-profile/1.1",
+                **candidate,
+            }
+        if record.collection.endswith(".progressions"):
+            candidate = normalize_source_progression(record.stable_id or f"index-{record.index}", payload)
+            return {
+                "profile_schema_version": "maqam-stream.harmony-source-profile/1.1",
+                **candidate,
+            }
+        kind = "harmony_library_container" if "chords" in payload or "progressions" in payload else "harmony_source_record"
         return {
-            "profile_schema_version": "maqam-stream.harmony-source-profile/1.0",
+            "profile_schema_version": "maqam-stream.harmony-source-profile/1.1",
             "record_type": kind,
             "definition_source": deepcopy(payload),
         }

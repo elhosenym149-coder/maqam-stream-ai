@@ -65,3 +65,8 @@ Do not advance if:
 ## Bass compiler update
 
 The opt-in bass compiler is implemented in `src/maqam_stream/bass.py`, with its own execution contract and tests. It requires explicit root MIDI pitch and pattern ID on every bass progression step; it does not infer roots or translate source chord labels. The default generator still uses its starter bass scaffold. Source pattern integration and expert review remain pending.
+
+
+## Harmony source adapter update
+
+Source harmony normalization now has a research-only v1.1 profile. Chord `semitones` arrays can be surfaced as candidate cents intervals after structural validation, without approval. Progression `bars` values are preserved as source units and lexically tokenized; the engine does not infer chord pitches, durations, key, or harmonic function. Next step is to define and test an explicit, reviewable progression grammar against all 33 source records before any executable mapping.

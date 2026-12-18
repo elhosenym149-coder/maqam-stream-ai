@@ -72,3 +72,8 @@ The adapter creates lossless source-linked envelopes, genre/rhythm/maqam staging
 ## Bass execution slice
 
 An opt-in bass pattern compiler now exists in `maqam_stream.bass`. It validates explicit monophonic patterns, structured provenance, review status, pattern length, cents offsets, velocity and timing. Progression steps must explicitly provide both `bass_root_midi` and `bass_pattern_id`; no root is inferred from chord names or harmonic shorthand. The renderer accepts semitone-aligned notes and refuses microtonal output pending a safe pitch-bend/MPE design. The default generator remains unchanged. Dedicated tests cover compilation, MIDI rendering, review gates, missing roots, unknown patterns, duration bounds, overlap, and microtonal refusal.
+
+
+## Source harmony semantic mapping (research-only)
+
+The archive CI now prints the exact 24 chord IDs/names/semitone arrays and all 33 progression source units. The source adapter exposes chord semitone arrays as candidate cents intervals with an explicit review-required flag, and tokenizes progression symbols while preserving raw text, suffixes, and repeat markers. No Roman-numeral-to-pitch mapping or duration inference is performed. Source records remain research-only and the default generator is unchanged.
