@@ -101,6 +101,10 @@ Each link retains its source field and optional weight, plus a normal `Knowledge
 The current archive has zero production-eligible maqam records, so it correctly uses starter seeds and reports the reason. Rhythm/genre renderers are still separate future work.
 
 
+## Harmony execution boundary
+
+The new `maqam_stream.harmony_schema` and `maqam_stream.harmony` modules define explicit interval-cents chord records and progressions made from stable chord IDs. The compiler supports inversion and deterministic timing, with provenance/review gates. It does not yet translate the MAQAM DAW `harmony.yaml` child payloads into these executable records: those source definitions remain losslessly preserved and research-only until their exact interval/voicing fields and musical semantics are audited. Roman-numeral and descriptor references are not parsed as aliases. MIDI rendering currently refuses microtonal chord voicings until independent per-note pitch channels/MPE are available.
+
 ## Generator integration boundary
 
 The MIDI generator now reads approved genre profiles only as tempo/meter constraints and reports out-of-range requests; it does not automatically change the requested tempo or meter. It reads reviewed maqam cent arrays only after interval validation. Both are optional and currently require `--knowledge-path` in the CLI. The HTTP API and rhythm renderer are not yet connected to the external source index.
