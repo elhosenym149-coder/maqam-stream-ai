@@ -53,3 +53,8 @@ Checks event ranges, durations, note overlaps where unsupported, MIDI structure,
 
 ## 11. Optional AI Proposal Engine
 A model may propose melodies, rhythms, or arrangement candidates. It must return the same event/brief contracts, expose model/version/license, and pass deterministic validators. If unavailable, the deterministic engine remains functional.
+
+
+## Bass engine (implemented opt-in slice)
+
+The bass engine compiles reviewed monophonic patterns whose events specify quarter-note start/duration, cents offset from an explicit root, and velocity. Progression steps bind an explicit `bass_root_midi` and `bass_pattern_id`. Pattern/progression provenance and review gates are mandatory. The MIDI renderer rejects microtonal notes until pitch-bend/MPE handling is available. This engine is not yet wired into the default generator.

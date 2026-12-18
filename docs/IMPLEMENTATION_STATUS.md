@@ -67,3 +67,8 @@ The adapter creates lossless source-linked envelopes, genre/rhythm/maqam staging
 - Bass/harmony remain scaffolds.
 - Microtonal pitch bend currently targets a monophonic lead.
 - No DAW audition has been performed or claimed.
+
+
+## Bass execution slice
+
+An opt-in bass pattern compiler now exists in `maqam_stream.bass`. It validates explicit monophonic patterns, structured provenance, review status, pattern length, cents offsets, velocity and timing. Progression steps must explicitly provide both `bass_root_midi` and `bass_pattern_id`; no root is inferred from chord names or harmonic shorthand. The renderer accepts semitone-aligned notes and refuses microtonal output pending a safe pitch-bend/MPE design. The default generator remains unchanged. Dedicated tests cover compilation, MIDI rendering, review gates, missing roots, unknown patterns, duration bounds, overlap, and microtonal refusal.

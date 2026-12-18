@@ -12,7 +12,7 @@ This roadmap is the project control document. A phase is not complete merely bec
 | 3. Musical event contract | Draft v0.1 | Cents and ticks are specified; richer event types and round-trip tests remain. |
 | 4. Rhythm engine | Generic starter plus guarded raw-skeleton parser and reviewed-event compiler contract implemented | 157 source rhythm records remain research-only; source symbols are preserved without semantic mapping; reviewed normalized records can compile through a separate gate. |
 | 5. Maqam knowledge and melody | Record validator/registry and generic phrase contour implemented; source adaptation pending | 36 source maqam/scale entries are available but regional tuning/provenance and expert review remain. |
-| 6. Harmony and bass | Explicit reviewed-record chord/progression compiler implemented; source integration and bass engine pending | Explicit cents intervals, inversions and deterministic progression sequencing work. Source 24 chords/33 progressions remain research-only; Roman-numeral parsing and polyphonic microtonal MIDI are not implemented. |
+| 6. Harmony and bass | Explicit harmony compiler and opt-in reviewed bass-pattern compiler implemented; source integration pending | Explicit cents intervals, inversions and deterministic progression sequencing work. Source 24 chords/33 progressions remain research-only; Roman-numeral parsing and polyphonic microtonal MIDI are not implemented. |
 | 7. Arrangement engine | Prototype only | Genre cards contain arrangement and instrument-role material; adapter and executable arrangement rules remain. |
 | 8. Style intelligence | Not started | Genre traits, blend compatibility and explainable conflict resolution remain. |
 | 9. AI proposal layer | Not started | Select model only after a measurable task, licensed data, benchmark and local fallback are defined. |
@@ -60,3 +60,8 @@ Do not advance if:
 - A dependency's code/model/dataset license is unclear.
 - A feature is only a UI placeholder but presented as complete.
 - A migration could damage or overwrite user knowledge data.
+
+
+## Bass compiler update
+
+The opt-in bass compiler is implemented in `src/maqam_stream/bass.py`, with its own execution contract and tests. It requires explicit root MIDI pitch and pattern ID on every bass progression step; it does not infer roots or translate source chord labels. The default generator still uses its starter bass scaffold. Source pattern integration and expert review remain pending.
