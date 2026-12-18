@@ -33,23 +33,24 @@ def main() -> None:
         print(f"YAML documents: {len(documents)}; object documents: {len(roots)}")
         for doc_index, root in enumerate(roots):
             print(f"Document {doc_index} top-level fields: {list(root)}")
-            for family in ("chords", "progressions"):
-                values = root.get(family)
-                if not isinstance(values, dict):
-                    print(f"{family}: absent or non-keyed ({shape(values)})")
-                    continue
-                print(f"{family}: {len(values)} keyed records")
-                field_counts: Counter[str] = Counter()
-                for record in values.values():
+            chords = root.get("chords")
+            if isinstance(chords, dict):
+                print(f"All {len(chords)} chord records (id, names, semitones):")
+                for record_id, record in chords.items():
                     if isinstance(record, dict):
-                        field_counts.update(str(key) for key in record)
-                print(f"{family} field inventory: {dict(sorted(field_counts.items()))}")
-                for record_id, record in list(values.items())[:4]:
-                    print(f"{family}[{record_id!r}] shape: {shape(record)}")
+                        name = record.get("name")
+                        print(f"  {record_id}: name={name!r}; semitones={record.get('semitones')!r}; extra_fields={sorted(set(record) - {'name', 'semitones'})}")
+                    else:
+                        print(f"  {record_id}: non-object={shape(record)}")
+            progressions = root.get("progressions")
+            if isinstance(progressions, dict):
+                print(f"All {len(progressions)} progression records (id, bars, flags):")
+                for record_id, record in progressions.items():
                     if isinstance(record, dict):
-                        print("  fields: " + "; ".join(
-                            f"{key}={shape(value)}" for key, value in record.items()
-                        ))
+                        flags = {key: record[key] for key in ("todo", "verify") if key in record}
+                        print(f"  {record_id}: name={record.get('name')!r}; bars={record.get('bars')!r}; flags={flags!r}; notes={record.get('notes')!r}")
+                    else:
+                        print(f"  {record_id}: non-object={shape(record)}")
         print("Source file is read-only; this audit does not translate or modify records.")
 
 
