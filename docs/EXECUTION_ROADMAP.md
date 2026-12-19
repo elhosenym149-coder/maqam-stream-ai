@@ -261,3 +261,8 @@ Added role_profiles.py and tests/test_role_profiles.py. It formalizes the role-s
 ### Role-profile binding integrated into sessions
 
 The integrated engine now resolves each exact knowledge envelope ID through KnowledgeIndex.lookup_knowledge_id and extracts the role-specific fields declared in role_profiles.py. SourceChoice.take is carried through the knowledge binding, so each section/role cell retains its selected field subset, mixture weight and influence strength. Role profiles are refreshed after remix and history navigation; an unsupported role cannot silently receive a generic profile.
+
+
+## Scale-backed melody execution
+
+melody.py now converts its generic phrase-contour output into absolute-cent PerformanceEvents using ScaleDefinition.pitch_class_cents. The generated line is deterministic by seed, clipped to the next onset to avoid unintended overlaps, and validated against the explicit InstrumentProfile. Production mode requires an approved scale; research mode can inspect approximate/unreviewed scales without promoting them. This is still a generic contour grammar—not a reviewed maqam sayr/jins/cadence interpreter, ornament library or lyric prosody engine.
