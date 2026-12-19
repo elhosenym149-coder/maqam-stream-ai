@@ -158,6 +158,24 @@ class ArrangementCompilerTests(unittest.TestCase):
             self.assertTrue(any(bytes((0xE0 | channel,)) in payload for channel in range(1, 9)))
 
 
+    def test_microtonal_bass_uses_isolated_mpe_upper_zone(self):
+        micro_pattern = {**BASS_PATTERN, "events": [
+            {**BASS_PATTERN["events"][0], "interval_cents": 50}
+        ]}
+        plan = {**PLAN, "bass": {
+            "patterns": [micro_pattern],
+            "progressions": [BASS_PROGRESSION],
+        }}
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "microtonal-bass.mid"
+            result = compile_arrangement_plan(plan, target)
+            payload = target.read_bytes()
+            self.assertTrue(payload.startswith(b"MThd"))
+            self.assertEqual(int.from_bytes(payload[10:12], "big"), 5)
+            # Upper-zone bass member channel 15 (zero-based 14) carries pitch bend.
+            self.assertIn(bytes((0xE0 | 14,)), payload)
+            self.assertTrue(any("upper zone" in warning for warning in result["warnings"]))
+
     def test_jins_segment_and_ghammaz_landmark_are_enforced(self):
         section = {**PLAN["sections"][0], "melody": {
             **PLAN["sections"][0]["melody"],
