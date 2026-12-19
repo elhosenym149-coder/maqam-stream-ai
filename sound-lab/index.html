@@ -52,6 +52,28 @@
           <div class="keyboard-box"><div class="keyboard-head"><strong>اختبار الآلة مباشرة</strong><small>اضغط على المفاتيح لسماع النوتة</small></div><div id="keyboard" class="keyboard"></div></div>
         </div>
       </section>
+
+      <section class="panel ai-panel">
+        <div class="panel-heading"><span class="step">AI</span><div><h2>مختبر الآلات الذكية · Neural Instruments</h2><p>حوّل نفس ملف MIDI إلى صوت بآلة يبتكرها نموذج ذكاء اصطناعي، أو استنسخ خامة تسجيل تملكه.</p></div></div>
+        <div class="ai-model-card">
+          <div class="ai-model-head"><div><span class="model-status">نموذج مفتوح · MIT</span><h3>LiveSynth</h3><p>Text-to-Instrument · Audio Cloning · Timbre Morphing</p></div><span class="ai-orb">AI</span></div>
+          <p class="ai-description">يأخذ ملف MIDI ويحوّله إلى صوت 48kHz باستخدام وصف نصي لخامة الآلة أو تسجيل مرجعي قصير أو أحد الـ53 preset المدمجين. النموذج يعمل محليًا على جهازك عبر خدمة Python منفصلة.</p>
+          <div class="ai-connect-row"><label for="aiApiUrl">عنوان محرك الذكاء الاصطناعي المحلي</label><div class="ai-connect-controls"><input id="aiApiUrl" value="http://127.0.0.1:8765" spellcheck="false"><button id="aiConnectBtn">فحص الاتصال</button></div><small id="aiStatus" role="status">يلزم تشغيل خدمة LiveSynth على كمبيوتر يدعم NVIDIA GPU أو Apple Silicon.</small></div>
+          <div class="ai-controls">
+            <div><label for="aiPrompt">وصف صوت الآلة</label><input id="aiPrompt" placeholder="مثال: warm expressive oud, plucked strings, woody resonance"></div>
+            <div><label for="aiPreset">أو اختر خامة جاهزة من النموذج</label><select id="aiPreset" disabled><option value="">افحص الاتصال لتحميل الـ53 خامة</option></select></div>
+            <div><label for="aiReference">أو ارفع تسجيلًا مرجعيًا لاستنساخ خامته</label><input id="aiReference" type="file" accept="audio/*"></div>
+          </div>
+          <div class="ai-actions"><button id="aiRenderBtn" class="primary" disabled>✦ ولّد صوت AI من ملف MIDI الحالي</button><span id="aiDevice"></span></div>
+          <div id="aiOutput" class="ai-output" hidden><strong>نتيجة النموذج</strong><audio id="aiAudio" controls></audio><a id="aiDownload" download="maqam-livesynth-render.wav">تحميل WAV الناتج</a></div>
+          <div class="model-footnote">مهم: LiveSynth يحتاج Python 3.10–3.12 وNVIDIA GPU أو Apple Silicon للتشغيل المسرّع. أول تشغيل ينزّل أوزان النموذج (~400MB) ومشفّر CLAP. ملفاتك تُرسل إلى الخدمة المحلية على جهازك فقط.</div>
+        </div>
+        <div class="ai-model-card secondary-model">
+          <div class="ai-model-head"><div><span class="model-status limited">متاح على Apple Silicon فقط حاليًا</span><h3>Magenta RealTime 2</h3><p>Open-weights · MIDI + Text + Audio steering</p></div><span class="ai-orb magenta">M</span></div>
+          <p class="ai-description">نموذج موسيقي حي من Google DeepMind؛ يمكنه إنشاء آلات قابلة للعزف واستنساخ خامة صوتية ومزج أوصاف مختلفة. أضفناه إلى خارطة المحركات، لكن تشغيله داخل هذا التطبيق غير مفعّل على Windows بعد.</p>
+          <a href="https://magenta.withgoogle.com/magenta-realtime-2" target="_blank" rel="noreferrer">الموقع الرسمي والتطبيقات</a> · <a href="https://github.com/magenta/magenta-realtime" target="_blank" rel="noreferrer">الكود والأوزان</a>
+        </div>
+      </section>
       <section class="panel next-panel">
         <div class="panel-heading"><span class="step">03</span><div><h2>مكتبات ومحركات إضافية</h2><p>هذه مصادر للبحث وإضافة بنوك أخرى؛ ليست كلها محمّلة داخل الصفحة بعد.</p></div></div>
         <div class="resource-grid">
