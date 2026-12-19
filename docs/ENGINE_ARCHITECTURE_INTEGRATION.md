@@ -120,3 +120,15 @@ Remaining boundaries:
 - Genre structure execution is therefore available only for records that are already production eligible; the current source cards do not become production templates automatically.
 - Energy/density values are not inferred. They must be supplied explicitly until a reviewed density-curve schema exists.
 - Tonic/tuning domain semantics, section-level meter/free-time timing, full musical stage engines, performance/MPE, production rendering, golden-song evaluation and DAW audition remain open.
+
+
+## Style blend compatibility slice
+
+Added src/maqam_stream/blend.py and tests/test_blend.py.
+
+- Pairwise style compatibility is represented by explicit, provenance-linked BlendCompatibilityRule records.
+- A missing pair rule fails closed by default; inspection mode can return a BLEND_RULE_MISSING diagnostic without inventing a score.
+- Blocked or incompatible pairs fail; production resolution requires reviewed/approved rules.
+- Mixture weights and influence strengths remain separate and are not collapsed into an undocumented "effective" score.
+- The resolver covers every section × role cell in the brief.
+- No compatibility matrix has been invented for the 206 imported genre cards. Until reviewed rules are supplied, multi-style blends cannot be certified for production.
