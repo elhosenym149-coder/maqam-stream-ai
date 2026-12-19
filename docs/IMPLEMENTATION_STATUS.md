@@ -269,3 +269,11 @@ Added arrangement_sections_from_structure in structure.py. It converts a validat
 - Tests added for weighted probability, per-section meter precedence/locks, reroll seeds and branch-aware undo/redo.
 
 Still not implemented: source-driven probabilities/conditionals for each musical engine, automatic style role-map generation, full master-clock tempo/grid/swing/key adaptation, source-backed density and structure sampling, and full remix operations such as transfer_style, morph and extend/cut. The current history manager stores actual SongState snapshots but does not yet serialize a portable project file.
+
+
+## Clock adaptation and architecture source preservation
+
+- clock_adaptation.py now handles explicit 1x/half-time/double-time pattern BPM relations, exact rational grid-position translation, explicit tick rounding, user→drums→master swing ownership, and equal-tempered tonic transposition in cents.
+- Tempo adaptation rejects ratios other than 1, 2 or 0.5; grid translation preserves exact fractions and refuses unrepresentable ticks unless a rounding policy is supplied.
+- The exact engine architecture v0.2 YAML has been preserved as knowledge/source/engine-architecture-v0.2.yaml. Its original design_only status and open questions are retained; it is a design contract, not proof that all stages are implemented.
+- tests/test_clock_adaptation.py covers tempo relation, rational grid mapping, swing precedence and tonic transposition.
