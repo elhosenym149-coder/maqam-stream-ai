@@ -81,6 +81,15 @@ class SongBrief:
     knowledge_version: str
     constraints: ConstraintSet = field(default_factory=ConstraintSet)
     schema_version: str = CONTRACT_VERSION
+    style_weights: Mapping[str, float] = field(default_factory=dict)
+    mood: tuple[str, ...] = ()
+    tempo_preference: float | tuple[float, float] | None = None
+    tonic: str | int | None = None
+    maqam: str | None = None
+    vocal: Mapping[str, Any] | None = None
+    lyrics: str | Mapping[str, Any] | None = None
+    references: tuple[str, ...] = ()
+    arrangement_strictness: float = 0.5
 
     def __post_init__(self) -> None:
         if self.schema_version != CONTRACT_VERSION:
@@ -103,6 +112,52 @@ class SongBrief:
             raise ValueError("SongBrief section names must be unique")
         if not self.knowledge_version.strip():
             raise ValueError("knowledge_version is required")
+        if any(not isinstance(item, str) or not item.strip() for item in self.mood):
+            raise ValueError("SongBrief mood entries must be non-empty strings")
+        if any(not isinstance(item, str) or not item.strip() for item in self.references):
+            raise ValueError("SongBrief references must be non-empty strings")
+        weights = dict(self.style_weights)
+        if set(weights) - set(self.styles):
+            raise ValueError("style_weights may only reference declared styles")
+        for style_id, weight in weights.items():
+            if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not math.isfinite(weight) or weight < 0:
+                raise ValueError(f"style weight for {style_id!r} must be finite and non-negative")
+        if weights and math.fsum(weights.values()) <= 0:
+            raise ValueError("style_weights must contain positive total weight")
+        object.__setattr__(self, "style_weights", _freeze_value(weights))
+        if self.tempo_preference is not None:
+            value = self.tempo_preference
+            if isinstance(value, (tuple, list)):
+                if len(value) != 2 or any(
+                    isinstance(item, bool) or not isinstance(item, (int, float))
+                    or not math.isfinite(item) or not 20 <= item <= 400
+                    for item in value
+                ) or value[0] > value[1]:
+                    raise ValueError("tempo_preference range must be ordered within 20..400 BPM")
+                object.__setattr__(self, "tempo_preference", tuple(float(item) for item in value))
+            elif isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 20 <= value <= 400:
+                raise ValueError("tempo_preference must be a BPM value or range within 20..400")
+            else:
+                object.__setattr__(self, "tempo_preference", float(value))
+        if self.tonic is not None and not (
+            (isinstance(self.tonic, str) and self.tonic.strip())
+            or (type(self.tonic) is int and 0 <= self.tonic <= 127)
+        ):
+            raise ValueError("tonic must be a non-empty name or MIDI note integer")
+        if self.maqam is not None and (not isinstance(self.maqam, str) or not self.maqam.strip()):
+            raise ValueError("maqam must be a non-empty string when supplied")
+        if self.vocal is not None and not isinstance(self.vocal, Mapping):
+            raise ValueError("vocal brief must be an object")
+        if self.lyrics is not None and not isinstance(self.lyrics, (str, Mapping)):
+            raise ValueError("lyrics must be text or an object")
+        if isinstance(self.arrangement_strictness, bool) or not isinstance(self.arrangement_strictness, (int, float)) or not math.isfinite(self.arrangement_strictness) or not 0 <= self.arrangement_strictness <= 1:
+            raise ValueError("arrangement_strictness must be numeric in [0, 1]")
+        object.__setattr__(self, "mood", tuple(self.mood))
+        object.__setattr__(self, "references", tuple(self.references))
+        if self.vocal is not None:
+            object.__setattr__(self, "vocal", _freeze_value(self.vocal))
+        if isinstance(self.lyrics, Mapping):
+            object.__setattr__(self, "lyrics", _freeze_value(self.lyrics))
 
 
 @dataclass(frozen=True)
@@ -560,6 +615,15 @@ def song_brief_to_dict(brief: SongBrief) -> dict[str, Any]:
         "sections": list(brief.sections),
         "seed": brief.seed,
         "knowledge_version": brief.knowledge_version,
+        "style_weights": _thaw_value(brief.style_weights),
+        "mood": list(brief.mood),
+        "tempo_preference": _thaw_value(brief.tempo_preference),
+        "tonic": brief.tonic,
+        "maqam": brief.maqam,
+        "vocal": _thaw_value(brief.vocal),
+        "lyrics": _thaw_value(brief.lyrics),
+        "references": list(brief.references),
+        "arrangement_strictness": brief.arrangement_strictness,
         "constraints": {
             "hard": _thaw_value(brief.constraints.hard),
             "soft": _thaw_value(brief.constraints.soft),
@@ -574,7 +638,9 @@ def song_brief_from_dict(data: Mapping[str, Any]) -> SongBrief:
         raise ValueError("SongBrief payload must be an object")
     allowed = {
         "schema_version", "title", "styles", "roles", "sections",
-        "seed", "knowledge_version", "constraints",
+        "seed", "knowledge_version", "constraints", "style_weights", "mood",
+        "tempo_preference", "tonic", "maqam", "vocal", "lyrics", "references",
+        "arrangement_strictness",
     }
     unknown = set(data) - allowed
     if unknown:
@@ -611,6 +677,19 @@ def song_brief_from_dict(data: Mapping[str, Any]) -> SongBrief:
             strictness=constraints_data.get("strictness", 0.5),
         ),
         schema_version=str(data.get("schema_version", CONTRACT_VERSION)),
+        style_weights=dict(data.get("style_weights", {})),
+        mood=tuple(data.get("mood", ())),
+        tempo_preference=(
+            tuple(data["tempo_preference"])
+            if isinstance(data.get("tempo_preference"), (list, tuple))
+            else data.get("tempo_preference")
+        ),
+        tonic=data.get("tonic"),
+        maqam=data.get("maqam"),
+        vocal=data.get("vocal"),
+        lyrics=data.get("lyrics"),
+        references=tuple(data.get("references", ())),
+        arrangement_strictness=data.get("arrangement_strictness", 0.5),
     )
 
 
