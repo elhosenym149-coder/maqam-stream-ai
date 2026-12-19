@@ -129,13 +129,24 @@ def arrange_from_role_profiles(
 
     assignments: list[InstrumentAssignment] = []
     diagnostics: list[Diagnostic] = []
-    for bound in role_profiles:
+    prepared = [(bound, _options(bound)) for bound in role_profiles]
+    known_ids = {option.instrument_id for _, options in prepared for option in options}
+    unknown_probability_ids = set(probabilities) - known_ids
+    if unknown_probability_ids:
+        raise ValueError(f"probability overrides reference unknown instruments: {sorted(unknown_probability_ids)}")
+    known_override_keys = {
+        (bound.section, bound.role, option.instrument_id)
+        for bound, options in prepared for option in options
+    }
+    unknown_override_keys = set(overrides) - known_override_keys
+    if unknown_override_keys:
+        raise ValueError(f"user overrides reference unknown section/role/instrument cells: {sorted(unknown_override_keys)}")
+    for bound, options in prepared:
         if bound.section not in energy_by_section:
             raise ValueError(f"missing explicit section energy for {bound.section!r}")
         energy = energy_by_section[bound.section]
         if isinstance(energy, bool) or not isinstance(energy, (int, float)) or not math.isfinite(energy) or not 0 <= energy <= 1:
             raise ValueError(f"section energy for {bound.section!r} must be in [0, 1]")
-        options = _options(bound)
         if not options:
             diagnostics.append(Diagnostic(
                 "ARRANGER_NO_ROLE_INSTRUMENTS",
@@ -199,5 +210,15 @@ def arrange_from_role_profiles(
                 techniques=option.techniques,
                 mixture_weight=option.mixture_weight,
                 influence_strength=option.influence_strength,
+            ))
+    grouped: dict[tuple[str, str, str], list[InstrumentAssignment]] = {}
+    for item in assignments:
+        grouped.setdefault((item.section, item.role, item.instrument_id), []).append(item)
+    for (section, role, instrument_id), contributions in grouped.items():
+        if len(contributions) > 1:
+            diagnostics.append(Diagnostic(
+                "ARRANGER_DUPLICATE_SOURCE_CONTRIBUTIONS",
+                f"Instrument {instrument_id!r} appears in {len(contributions)} source profiles; contributions are kept separate until identity-core merge rules are reviewed.",
+                "warning", f"{section}.{role}",
             ))
     return ArrangementPlan(tuple(assignments), tuple(diagnostics))
