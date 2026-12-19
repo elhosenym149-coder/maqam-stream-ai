@@ -16,6 +16,11 @@ from maqam_stream.orchestration import (
     source_map_to_dict,
     resolve_source_map_knowledge,
     SongState,
+    MasterClock,
+    ClockFieldDecision,
+    SectionMeterProposal,
+    resolve_section_meters,
+    attach_section_meters,
 )
 
 
@@ -260,6 +265,81 @@ class OrchestrationContractTests(unittest.TestCase):
         self.assertFalse(result.bindings[0].production_eligible)
         self.assertEqual(result.bindings[0].review_status, "unreviewed")
         self.assertEqual(result.diagnostics[0].code, "SOURCE_RESEARCH_ONLY")
+
+    def test_section_meter_resolver_uses_source_precedence_per_section(self):
+        result = resolve_section_meters(
+            ("verse", "chorus"),
+            (
+                SectionMeterProposal("verse", "bass", (6, 8)),
+                SectionMeterProposal("verse", "drums", (4, 4)),
+                SectionMeterProposal("chorus", "bass", (7, 8)),
+                SectionMeterProposal("chorus", "drums", (4, 4)),
+            ),
+            ("drums", "bass"),
+        )
+        self.assertEqual(result.decisions["verse"].meter, (4, 4))
+        self.assertEqual(result.decisions["chorus"].meter, (4, 4))
+        self.assertEqual(result.decisions["verse"].owner, "drums")
+        self.assertEqual(len(result.diagnostics), 2)
+
+    def test_section_meter_hard_proposal_beats_soft_precedence(self):
+        result = resolve_section_meters(
+            ("verse",),
+            (
+                SectionMeterProposal("verse", "drums", (4, 4), hard=False),
+                SectionMeterProposal("verse", "tonal_planner", (7, 8), hard=True),
+            ),
+            ("drums", "bass"),
+        )
+        self.assertEqual(result.decisions["verse"].meter, (7, 8))
+        self.assertEqual(result.decisions["verse"].owner, "tonal_planner")
+
+    def test_conflicting_hard_section_meters_fail_closed(self):
+        with self.assertRaisesRegex(ValueError, "conflicting hard meter"):
+            resolve_section_meters(
+                ("verse",),
+                (
+                    SectionMeterProposal("verse", "drums", (4, 4), hard=True),
+                    SectionMeterProposal("verse", "bass", (6, 8), hard=True),
+                ),
+                ("drums", "bass"),
+            )
+
+    def test_user_locked_section_meter_overrides_source_conflicts(self):
+        result = resolve_section_meters(
+            ("chorus",),
+            (
+                SectionMeterProposal("chorus", "drums", (4, 4), hard=True),
+                SectionMeterProposal("chorus", "bass", (6, 8), hard=True),
+            ),
+            ("drums", "bass"),
+            user_locks={"chorus": (7, 8)},
+        )
+        self.assertEqual(result.decisions["chorus"].meter, (7, 8))
+        self.assertTrue(result.decisions["chorus"].locked)
+        self.assertEqual(result.decisions["chorus"].owner, "user_lock")
+        self.assertIn("SECTION_METER_LOCK_OVERRIDE", [item.code for item in result.diagnostics])
+
+    def test_section_meter_resolution_requires_each_section_to_have_a_source(self):
+        with self.assertRaisesRegex(ValueError, "no meter proposal"):
+            resolve_section_meters(("verse",), (), ("drums", "bass"))
+
+    def test_section_meter_clock_attachment_exposes_meter_for_section(self):
+        clock = MasterClock({
+            "meter": ClockFieldDecision("meter", (4, 4), "default", ("default",), False)
+        })
+        resolved = resolve_section_meters(
+            ("verse", "chorus"),
+            (
+                SectionMeterProposal("verse", "drums", (4, 4)),
+                SectionMeterProposal("chorus", "drums", (7, 8)),
+            ),
+            ("drums",),
+        )
+        combined = attach_section_meters(clock, resolved)
+        self.assertEqual(combined.meter_for("verse"), (4, 4))
+        self.assertEqual(combined.meter_for("chorus"), (7, 8))
+        self.assertEqual(combined.meter_for("bridge"), (4, 4))
 
     def test_source_map_binding_checks_exact_knowledge_record_id(self):
         from maqam_stream.knowledge_import import KnowledgeRecord
