@@ -258,3 +258,14 @@ The standalone semitone-only render_bass/render_progression helpers remain conse
 ### Structure-to-arrangement adapter
 
 Added arrangement_sections_from_structure in structure.py. It converts a validated genre form into the existing render-plan section schema only when every section has explicit harmony progression ID/root, bass progression ID, melody events and energy. It preserves the compiled section order and bar counts, rejects missing/extra section bindings and never creates musical material or energy defaults.
+
+
+## Architecture v0.2 follow-through: probability, section clock and history
+
+- probability.py implements seeded weighted sampling with explicit hard eligibility, ordered conditional multipliers, normalized probabilities and per-candidate decision traces. Candidate order is canonicalized by ID; no source weights or musical preferences are invented by the engine.
+- orchestration.py now resolves one meter per section. User locks override proposals, hard proposals beat soft precedence, conflicting hard proposals fail closed, and losing proposals produce diagnostics. MasterClock can carry section meter decisions and expose meter_for(section).
+- pipeline.py now accepts a non-negative reroll_index. The same brief/state/stage/index reproduces the same seed; a different reroll index creates a distinct deterministic take without changing the brief.
+- history.py adds immutable snapshots, parent/child version nodes, branching after undo, explicit redo branch selection, checkout and machine-readable version-tree explanations.
+- Tests added for weighted probability, per-section meter precedence/locks, reroll seeds and branch-aware undo/redo.
+
+Still not implemented: source-driven probabilities/conditionals for each musical engine, automatic style role-map generation, full master-clock tempo/grid/swing/key adaptation, source-backed density and structure sampling, and full remix operations such as transfer_style, morph and extend/cut. The current history manager stores actual SongState snapshots but does not yet serialize a portable project file.
