@@ -9,6 +9,7 @@ from .engine import EngineSession, restore_session
 from .history import VersionNode, VersionTree
 from .knowledge_index import KnowledgeIndex
 from .orchestration import (
+    CLOCK_FIELDS,
     ClockFieldDecision,
     Diagnostic,
     MasterClock,
@@ -19,6 +20,7 @@ from .orchestration import (
     song_brief_to_dict,
     source_map_from_dict,
     source_map_to_dict,
+    validate_master_clock_values,
 )
 
 
@@ -94,28 +96,53 @@ def _clock_from_dict(data: Mapping[str, Any] | None) -> MasterClock | None:
     if not isinstance(decisions_raw, Mapping) or not isinstance(meters_raw, Mapping):
         raise ValueError("master-clock decisions and section_meters must be objects")
     decisions: dict[str, ClockFieldDecision] = {}
+    if set(decisions_raw) - set(CLOCK_FIELDS):
+        raise ValueError("project clock contains unknown master-clock fields")
+    clock_values: dict[str, Any] = {}
     for name, item in decisions_raw.items():
-        if not isinstance(item, Mapping):
-            raise ValueError("clock field decision must be an object")
+        if not isinstance(item, Mapping) or set(item) - {"field", "value", "owner", "contenders", "conflict"}:
+            raise ValueError("clock field decision has invalid fields")
+        if not isinstance(item.get("owner"), str) or not item["owner"].strip():
+            raise ValueError("clock decision owner is required")
+        if type(item.get("conflict", False)) is not bool:
+            raise ValueError("clock decision conflict must be a boolean")
+        contenders = item.get("contenders", ())
+        if not isinstance(contenders, (list, tuple)) or any(not isinstance(value, str) or not value.strip() for value in contenders):
+            raise ValueError("clock decision contenders must be non-empty source IDs")
         value = item.get("value")
         if name == "meter" and isinstance(value, list):
             value = tuple(value)
         decisions[name] = ClockFieldDecision(
-            str(item.get("field", name)), value, str(item.get("owner", "")),
-            tuple(item.get("contenders", ())), bool(item.get("conflict", False)),
+            str(item.get("field", name)), value, item["owner"],
+            tuple(contenders), item.get("conflict", False),
         )
+        if decisions[name].field != name:
+            raise ValueError("clock decision field key does not match its field")
+        clock_values[name] = value
+    validate_master_clock_values(clock_values)
     section_meters: dict[str, SectionMeterDecision] = {}
     for name, item in meters_raw.items():
         if not isinstance(item, Mapping):
             raise ValueError("section meter decision must be an object")
+        if set(item) - {"section", "meter", "owner", "locked", "contenders"}:
+            raise ValueError("section meter decision has unknown fields")
         meter = item.get("meter")
         if isinstance(meter, list):
             meter = tuple(meter)
-        if not isinstance(meter, tuple):
-            raise ValueError("section meter must be a two-integer array")
+        validate_master_clock_values({"meter": meter})
+        if type(item.get("locked", False)) is not bool:
+            raise ValueError("section meter locked must be a boolean")
+        owner = item.get("owner")
+        if not isinstance(owner, str) or not owner.strip():
+            raise ValueError("section meter owner is required")
+        contenders = item.get("contenders", ())
+        if not isinstance(contenders, (list, tuple)) or any(not isinstance(value, str) or not value.strip() for value in contenders):
+            raise ValueError("section meter contenders must be non-empty source IDs")
+        section = item.get("section", name)
+        if section != name:
+            raise ValueError("section meter key does not match its section")
         section_meters[name] = SectionMeterDecision(
-            str(item.get("section", name)), meter, str(item.get("owner", "")),
-            bool(item.get("locked", False)), tuple(item.get("contenders", ())),
+            section, meter, owner, item.get("locked", False), tuple(contenders),
         )
     diagnostics = tuple(_diagnostic_from_dict(item) for item in data.get("diagnostics", ()))
     return MasterClock(decisions, diagnostics, section_meters)
@@ -235,14 +262,21 @@ def project_from_dict(
     rules_raw = data.get("blend_rulebook", ())
     if not isinstance(rules_raw, (list, tuple)):
         raise ValueError("blend_rulebook must be an array")
-    rules = tuple(BlendCompatibilityRule(
-        style_a=item["style_a"],
-        style_b=item["style_b"],
-        compatibility=item["compatibility"],
-        allowed=item["allowed"],
-        review_status=item["review_status"],
-        provenance_id=item["provenance_id"],
-    ) for item in rules_raw)
+    rules_list = []
+    for item in rules_raw:
+        if not isinstance(item, Mapping) or set(item) != {
+            "style_a", "style_b", "compatibility", "allowed", "review_status", "provenance_id"
+        }:
+            raise ValueError("blend rule project record has invalid fields")
+        rules_list.append(BlendCompatibilityRule(
+            style_a=item["style_a"],
+            style_b=item["style_b"],
+            compatibility=item["compatibility"],
+            allowed=item["allowed"],
+            review_status=item["review_status"],
+            provenance_id=item["provenance_id"],
+        ))
+    rules = tuple(rules_list)
     rulebook = BlendRuleBook(rules)
 
     history_raw = data.get("history")
@@ -258,10 +292,16 @@ def project_from_dict(
     for item in nodes_raw:
         if not isinstance(item, Mapping):
             raise ValueError("version node must be an object")
+        if set(item) != {"state_id", "parent_id", "operation", "explanation", "children"}:
+            raise ValueError("version node has invalid fields")
+        if not all(isinstance(item[key], str) and item[key].strip() for key in ("state_id", "operation", "explanation")):
+            raise ValueError("version node identity, operation and explanation are required")
+        children = item["children"]
+        if not isinstance(children, (list, tuple)) or any(not isinstance(child, str) or not child.strip() for child in children):
+            raise ValueError("version node children must be state IDs")
         node = VersionNode(
-            str(item["state_id"]), item.get("parent_id"),
-            str(item["operation"]), str(item["explanation"]),
-            tuple(item.get("children", ())),
+            item["state_id"], item.get("parent_id"),
+            item["operation"], item["explanation"], tuple(children),
         )
         if node.state_id in nodes:
             raise ValueError("duplicate version node ID")
