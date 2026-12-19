@@ -53,7 +53,7 @@ jobs:
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
-          & $iscc /DAppVersion=0.2.0 installer\MAQAM-Stream-Setup.iss
+          & $iscc /DAppVersion=0.2.1 installer\MAQAM-Stream-Setup.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed: $LASTEXITCODE" }
 
       - name: Verify installer output
@@ -74,9 +74,9 @@ jobs:
       - name: Publish direct download release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: sound-lab-installer-v0.2.0
+          tag_name: sound-lab-installer-v0.2.1
           target_commitish: ${{ github.sha }}
-          name: MAQAM Stream Sound Lab Setup v0.2.0
+          name: MAQAM Stream Sound Lab Setup v0.2.1
           prerelease: true
           make_latest: false
           files: installer/Output/MAQAM-Stream-Sound-Lab-Setup.exe
