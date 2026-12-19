@@ -16,7 +16,7 @@ Example:
 maqam-stream render-plan --input examples/reviewed_arrangement_plan.json --output output/reviewed_arrangement.mid
 ```
 
-The plan must embed explicit, structurally valid records marked `reviewed` or `approved`, with provenance and license fields. It supplies the drum sound-to-MIDI map and every melody degree/root explicitly. The current progression contracts use whole quarter-note durations, so a section must resolve to an integer number of quarter notes. Microtonal melody is preserved on its monophonic channel; microtonal chord/bass rendering is refused until MPE/per-note channel support exists.
+The plan must embed explicit, structurally valid records marked `reviewed` or `approved`, with provenance and license fields. It supplies the drum sound-to-MIDI map and explicit harmony/bass decisions. Melody can be entered as events or generated as a deterministic starter phrase from an explicitly selected reviewed sayr and optional cadence (`melody.auto_generate: true`). The current progression contracts use whole quarter-note durations, so a section must resolve to an integer number of quarter notes. Microtonal melody is preserved on its monophonic channel; microtonal chord/bass rendering uses MPE per-note channels.
 
 ### First working capability
 - Accept a JSON brief with tempo, meter, maqam, root note, sections, and requested roles.
@@ -28,10 +28,11 @@ The plan must embed explicit, structurally valid records marked `reviewed` or `a
 
 ## Reproducible integrated MIDI demo
 
-A complete synthetic integration fixture now exercises melody, bass, harmony, drums, and MPE export in one MIDI render. It is explicitly a software smoke fixture, not an authenticated maqam or traditional rhythm reference. See [Working MIDI demonstration](docs/WORKING_MIDI_DEMO.md).
+A complete synthetic integration fixture exercises melody, bass, harmony, drums, and MPE export in one MIDI render. A second fixture exercises automatic sayr-based melody generation. Both are explicitly software smoke fixtures, not authenticated maqam or traditional rhythm references. See [Working MIDI demonstration](docs/WORKING_MIDI_DEMO.md).
 
 ```bash
 maqam-stream render-plan --input examples/synthetic_engine_smoke.json --output output/synthetic-engine-smoke.mid
+maqam-stream render-plan --input examples/auto_sayr_melody_smoke.json --output output/auto-sayr-melody.mid
 ```
 
 ## Quick start
@@ -80,11 +81,11 @@ maqam-stream serve --host 127.0.0.1 --port 8765
 - Every generation result must be editable and traceable to its brief, knowledge version, engine version, and warnings.
 
 ## Important limitations
-- The integrated `render-plan` path is opt-in and requires manually reviewed records; it is not yet an automatic source-to-arrangement translator.
-- Jins segments can be used as explicit degree constraints; automatic jins transitions, ghammāz development, ornament realization, and expert sayr generation are not claimed.
+- The integrated `render-plan` path is opt-in and requires manually reviewed records; it can realize a selected sayr as a starter phrase but is not yet an automatic source-to-arrangement translator.
+- Jins segments can be used as explicit degree constraints; automatic jins transitions, ghammāz development, ornament realization, and expert-level phrase composition are not claimed.
 - The source archive has been structurally audited, not musically certified.
 - Unreviewed or incomplete-provenance records remain research inputs and are blocked from production eligibility.
-- Built-in maqam intervals are starter approximations; melody is not yet based on source-backed sayr/ajnas/ghammāz.
+- Built-in maqam intervals are starter approximations; the reviewed-plan path can use supplied sayr/cadence records, but the legacy `generate` path is not yet based on source-backed sayr/ajnas/ghammāz.
 - The drum engine is a generic starter groove, not a library of expert-validated named iqa'at.
 - The legacy `generate` command still uses bass/harmony scaffolds; the opt-in `render-plan` path compiles explicit reviewed progressions/patterns. Simultaneous independent microtonal notes need MPE/channel allocation.
 - No target-DAW audition has been recorded yet.
