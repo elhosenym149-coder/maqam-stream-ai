@@ -181,3 +181,6 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 - Research-only status is retained in resolved source choices; no automatic production promotion occurs.
 - Strictness remains stored but intentionally has no execution semantics until the architecture ambiguity is formally resolved.
 - Runtime tests have not yet been executed in this environment. No CI result is claimed for these commits.
+
+- Hard clock proposals override soft proposals; conflicting hard proposals fail closed. Frozen dataclass shells do not yet deep-freeze nested mappings.
+- Test source was corrected after review; the GitHub Actions workflow is not configured to run on this feature branch's direct pushes, and no CI run has yet verified these commits.
