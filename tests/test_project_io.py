@@ -96,6 +96,7 @@ class ProjectIOTests(unittest.TestCase):
         restored = project_from_json(serialized, self.index)
         self.assertEqual(restored.state.state_id, session.state.state_id)
         self.assertEqual(restored.state.stage_results, session.state.stage_results)
+        self.assertEqual(restored.state.stage_results[-1].scope, "verse.drums")
         self.assertEqual(
             set(restored.history.nodes[restored.history.root_state_id].children),
             set(session.history.nodes[session.history.root_state_id].children),
