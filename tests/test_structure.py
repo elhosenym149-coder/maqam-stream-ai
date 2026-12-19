@@ -2,7 +2,10 @@ import unittest
 
 from maqam_stream.knowledge_import import KnowledgeRecord
 from maqam_stream.knowledge_index import KnowledgeIndex
-from maqam_stream.structure import compile_genre_structure
+from maqam_stream.structure import (
+    arrangement_sections_from_structure,
+    compile_genre_structure,
+)
 
 
 def approved_genre(form):
@@ -76,6 +79,57 @@ class StructureCompilerTests(unittest.TestCase):
         })])
         with self.assertRaisesRegex(ValueError, "exact permutation"):
             compile_genre_structure(index, "test.style", section_order=("verse", "outro"))
+
+    def test_structure_bridge_requires_explicit_role_material_and_preserves_order(self):
+        index = KnowledgeIndex([approved_genre({
+            "sections": ["intro", "verse"],
+            "bars": {"intro": 4, "verse": 8},
+        })])
+        structure = compile_genre_structure(
+            index, "test.style", energy_override={"intro": 0.2, "verse": 0.6}
+        )
+        bindings = {
+            "intro": {
+                "harmony_progression_id": "intro-harmony",
+                "harmony_root_midi": 48,
+                "bass_progression_id": "intro-bass",
+                "melody": {"events": [{"degree": 0}]},
+            },
+            "verse": {
+                "energy": 0.8,
+                "harmony_progression_id": "verse-harmony",
+                "harmony_root_midi": 53,
+                "bass_progression_id": "verse-bass",
+                "melody": {"events": [{"degree": 2}]},
+            },
+        }
+        sections = arrangement_sections_from_structure(structure, bindings)
+        self.assertEqual([item["name"] for item in sections], ["intro", "verse"])
+        self.assertEqual([item["bars"] for item in sections], [4, 8])
+        self.assertEqual([item["energy"] for item in sections], [0.2, 0.8])
+
+    def test_structure_bridge_rejects_missing_or_extra_section_bindings(self):
+        index = KnowledgeIndex([approved_genre({
+            "sections": ["verse"], "bars": {"verse": 8},
+        })])
+        structure = compile_genre_structure(index, "test.style")
+        with self.assertRaisesRegex(ValueError, "exactly cover"):
+            arrangement_sections_from_structure(structure, {})
+
+    def test_structure_bridge_rejects_missing_energy_and_musical_material(self):
+        index = KnowledgeIndex([approved_genre({
+            "sections": ["verse"], "bars": {"verse": 8},
+        })])
+        structure = compile_genre_structure(index, "test.style")
+        with self.assertRaisesRegex(ValueError, "explicit energy"):
+            arrangement_sections_from_structure(structure, {
+                "verse": {
+                    "harmony_progression_id": "h",
+                    "harmony_root_midi": 48,
+                    "bass_progression_id": "b",
+                    "melody": {"events": [{"degree": 0}]},
+                }
+            })
 
     def test_density_curve_is_not_silently_executed(self):
         index = KnowledgeIndex([approved_genre({
