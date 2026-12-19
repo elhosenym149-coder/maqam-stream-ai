@@ -216,3 +216,16 @@ Still not implemented: source-driven probabilities/conditionals for each musical
 - Tempo adaptation rejects ratios other than 1, 2 or 0.5; grid translation preserves exact fractions and refuses unrepresentable ticks unless a rounding policy is supplied.
 - The exact engine architecture v0.2 YAML has been preserved as knowledge/source/engine-architecture-v0.2.yaml. Its original design_only status and open questions are retained; it is a design contract, not proof that all stages are implemented.
 - tests/test_clock_adaptation.py covers tempo relation, rational grid mapping, swing precedence and tonic transposition.
+
+
+## Remix operations slice
+
+Added remix.py and tests/test_remix.py:
+- swap_roles exchanges effective source cells across all brief sections and preserves section overrides.
+- shift_source_weight changes one source's mixture share in one cell without changing influence_strength.
+- transfer_role_style replaces one section/role source explicitly; the source remains research-only by default until the knowledge gate verifies it.
+- morph_role_sources creates an explicit linear source-weight transition across sections.
+- resize_structure_bars and replace_structure_sections implement explicit extend/cut/reorder operations with positive user-supplied bar counts; no duration is invented.
+- These operations return new immutable SourceMap/GenreStructurePlan values. Commit them with history.commit_version to retain branch-aware undo/redo.
+
+Not yet implemented: automatic invalidation/re-execution of dependent downstream stages after each remix, transfer_style from an existing song's performance content, and portable project serialization.
