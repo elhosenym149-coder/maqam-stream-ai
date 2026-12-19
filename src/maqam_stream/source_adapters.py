@@ -232,6 +232,10 @@ def _normalize_fields(record: KnowledgeRecord, category: str) -> dict[str, Any]:
             "alternate_upper_ajnas_source": deepcopy(_as_list(payload.get("alt_upper"))),
             "tonic_default_source": payload.get("tonic_default"),
             "microtonal_source": payload.get("microtonal"),
+            "verify_source": deepcopy(payload.get("verify")),
+            "todo_source": deepcopy(payload.get("todo")),
+            "notes_source": deepcopy(payload.get("notes")),
+            "references_source": deepcopy(payload.get("references")),
             "degree_numbering_review_required": True,
         }
     if category == "harmony":
