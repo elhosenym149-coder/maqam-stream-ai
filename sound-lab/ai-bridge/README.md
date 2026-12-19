@@ -16,13 +16,11 @@ only to the local bridge, not to a hosted inference service.
 
 ## Windows setup
 
-**Hardware note:** LiveSynth currently targets NVIDIA CUDA GPUs or Apple
-Silicon through MLX. It is not a general CPU-only model. Use Python 3.10, 3.11,
-or 3.12 (the provided Windows scripts use Python 3.11).
+**Hardware note:** On Windows, LiveSynth uses PyTorch and can fall back to CPU; an NVIDIA CUDA GPU is recommended for practical speed. Use Python 3.10, 3.11, or 3.12. The professional Windows installer provisions Python 3.12 if needed.
 
-1. Install a compatible NVIDIA driver and Python 3.11.
-2. Open this folder and double-click `install_windows.bat`.
-3. Double-click `start_windows.bat`.
+1. Run the MAQAM Stream Sound Lab setup program.
+2. Leave the local AI engine option selected if you want neural instrument generation.
+3. After setup, use the Start Menu shortcut to launch the local bridge and open Sound Lab.
 4. Keep the console open. On first use, LiveSynth downloads about 400 MB of
    model weights and its CLAP timbre encoder from Hugging Face.
 5. Open the Sound Lab page on the same computer, click **فحص الاتصال**, and
