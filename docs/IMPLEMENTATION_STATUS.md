@@ -159,3 +159,15 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 - The ledger is a documentation/control update, not evidence that the remaining musical, MPE, UI, AI or DAW tasks are complete.
 - Latest documentation commits: `9f0b487c5eb52e4a1e84305f60f9a5bd95f50320` (ledger) and `fe56fefd94e510fea7d35882d7e1b2c827d97f74` (roadmap link).
 - No workflow run is recorded yet for these documentation commits. The last verified code evidence remains Python/MIDI run `50420329221` and source archive audit `50420212328`, on the preceding code state.
+
+
+## Engine architecture v0.2 source integration — 19 December 2026
+
+- Preserved and reviewed the user's `engine-architecture.yaml` v0.2. The standalone YAML exactly matches the copy embedded in `knowledge/source/maqam-daw-knowledge.zip`.
+- Added [ENGINE_ARCHITECTURE_INTEGRATION.md](ENGINE_ARCHITECTURE_INTEGRATION.md), mapping each proposed pipeline stage to existing code and remaining gaps.
+- Added `knowledge/source/ENGINE_ARCHITECTURE_SOURCE.md` to record source identity and provenance.
+- The architecture is accepted as the target direction for planning, not as an implemented feature set.
+- Existing code foundations include the knowledge bridge/index, weighted genre references, explicit musical compilers, deterministic render-plan compiler and MIDI export.
+- Not implemented as one integrated system yet: natural-language intent parser, per-role/per-section blend resolver, full master-clock resolver, complete structure planner, typed orchestration state, locks/remix history, explain report, production renderer and golden-song evaluation.
+- Identified design conflicts to resolve before coding: strictness semantics, source-map shape, strength versus normalized mixture weights, field-specific clock precedence, role-level tonal incompatibility, and exact free-time/polymeter/grid timing.
+- No runtime code was changed in this source-integration step. No new CI verification is claimed.
