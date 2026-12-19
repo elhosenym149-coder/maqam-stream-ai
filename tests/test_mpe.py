@@ -38,7 +38,7 @@ class MPETrackTests(unittest.TestCase):
             ))
 
     def test_pitch_bend_range_is_enforced(self):
-        track = MPETrack("Narrow bend", member_channels=(1,), pitch_bend_range_cents=100)
+        track = MPETrack("Narrow bend", member_channels=(1,), pitch_bend_range_cents=25)
         with self.assertRaisesRegex(ValueError, "exceeds configured MPE bend range"):
             track.render_events((PerformanceEvent("x", 0, 120, 6150, 90),))
 
