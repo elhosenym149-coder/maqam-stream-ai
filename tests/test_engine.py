@@ -104,14 +104,11 @@ class IntegratedEngineTests(unittest.TestCase):
             )
 
     def test_remix_respects_locked_scope(self):
+        from dataclasses import replace
         from maqam_stream.pipeline import lock_scope
         session = start_session(self.brief, self.source_map, self.index)
         locked_state = lock_scope(session.state, "verse.drums")
-        session = type(session)(
-            locked_state, session.history, session.source_bindings,
-            session.blend_cells, session.diagnostics, session.require_production,
-            session.blend_rulebook,
-        )
+        session = replace(session, state=locked_state)
         with self.assertRaisesRegex(ValueError, "locked"):
             apply_source_map_remix(
                 session, self.index,
