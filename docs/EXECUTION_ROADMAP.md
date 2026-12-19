@@ -150,3 +150,14 @@ Added src/maqam_stream/blend.py and tests/test_blend.py.
 - Mixture weights and influence strengths remain separate and are not collapsed into an undocumented "effective" score.
 - The resolver covers every section × role cell in the brief.
 - No compatibility matrix has been invented for the 206 imported genre cards. Until reviewed rules are supplied, multi-style blends cannot be certified for production.
+
+
+## Instrument performance and humanization foundation
+
+Added src/maqam_stream/performance.py and tests/test_performance.py.
+
+- Explicit InstrumentProfile defines pitch range, polyphony, technique set and microtonal/pitch-bend capability; no instrument capabilities are guessed.
+- PerformanceEvent preserves exact pitch in cents, onset, duration, velocity, technique, articulation and lock state.
+- validate_performance enforces pitch range, technique availability, microtonal capability/bend range and simultaneous polyphony.
+- humanize_performance applies bounded deterministic timing, duration and velocity variation from a fixed seed; locked events remain unchanged and the result is revalidated.
+- This is a performance contract/validator, not an acoustic instrument model, articulation synthesizer, MPE renderer or DAW audition.
