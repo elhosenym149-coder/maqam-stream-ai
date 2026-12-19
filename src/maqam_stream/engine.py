@@ -287,8 +287,8 @@ def checkout_session(
     history = checkout_version(session.history, state_id)
     state = history.snapshots[state_id]
     rulebook = blend_rulebook or session.blend_rulebook
-    bindings, blend, diagnostics = _inspect_sources(
+    bindings, role_profiles, blend, diagnostics = _inspect_sources(
         state.brief, state.source_map, knowledge_index,
         rulebook, session.require_production,
     )
-    return EngineSession(state, history, bindings, blend, diagnostics, session.require_production, rulebook)
+    return EngineSession(state, history, bindings, role_profiles, blend, diagnostics, session.require_production, rulebook)
