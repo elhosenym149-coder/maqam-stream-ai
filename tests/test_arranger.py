@@ -107,6 +107,38 @@ class ArrangerTests(unittest.TestCase):
         )
         self.assertEqual(plan.assignments, ())
 
+    def test_duplicate_instrument_across_sources_is_reported_not_silently_merged(self):
+        first = bound_profile("verse")
+        second = BoundRoleProfile(
+            section="verse", role="drums", style_id="another-style",
+            take="default", mixture_weight=0.5, influence_strength=0.7,
+            profile=RoleProfile(
+                "drums", "knowledge:another", "another-style", "approved", True,
+                {"instrument_roles": (
+                    {"id": "drum_kit", "role": "percussion", "importance": "core", "techniques": ["brush"]},
+                )}, (), "default",
+            ),
+        )
+        plan = arrange_from_role_profiles(
+            (first, second), energy_by_section={"verse": 0.5}, seed=1
+        )
+        self.assertEqual(
+            len([item for item in plan.assignments if item.instrument_id == "drum_kit"]), 2
+        )
+        self.assertTrue(any(
+            item.code == "ARRANGER_DUPLICATE_SOURCE_CONTRIBUTIONS"
+            for item in plan.diagnostics
+        ))
+
+    def test_unknown_probability_override_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unknown instruments"):
+            arrange_from_role_profiles(
+                (bound_profile(),),
+                energy_by_section={"verse": 0.5},
+                seed=1,
+                probability_overrides={"unknown": 0.5},
+            )
+
     def test_missing_energy_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "missing explicit section energy"):
             arrange_from_role_profiles((bound_profile(),), energy_by_section={}, seed=1)
