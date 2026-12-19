@@ -59,6 +59,9 @@ def parse_intent_payload(payload: Mapping[str, Any]) -> IntentParseResult:
     constraints_raw = payload.get("constraints", {})
     if not isinstance(constraints_raw, Mapping):
         raise ValueError("intent constraints must be an object")
+    unknown_constraints = set(constraints_raw) - {"hard", "soft", "strictness"}
+    if unknown_constraints:
+        raise ValueError(f"unknown intent constraint fields: {sorted(unknown_constraints)}")
     constraints = ConstraintSet(
         hard=constraints_raw.get("hard", {}),
         soft=constraints_raw.get("soft", {}),
