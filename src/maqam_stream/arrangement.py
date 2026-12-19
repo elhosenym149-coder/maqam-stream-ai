@@ -16,11 +16,15 @@ from .harmony import compile_progression, render_progression
 from .harmony_schema import validate_chord_definition, validate_progression_definition
 from .maqam_schema import validate_maqam_record
 from .midi import MidiTrack, write_midi
+from .mpe import MPETrack
+from .performance import PerformanceEvent
 from .rhythm_schema import validate_rhythm_record
 
 PPQ = 480
 REVIEWED = {"reviewed", "approved"}
-ROLE_CHANNELS = {"melody": 0, "bass": 1, "harmony": 2, "drums": 9}
+# Lower-zone MPE harmony uses channels 2..9; reserve channel 10 for GM drums
+# and channel 16 for bass. Melody remains on the MPE master channel.
+ROLE_CHANNELS = {"melody": 0, "bass": 15, "harmony": 2, "drums": 9}
 
 
 def _require(condition: bool, message: str) -> None:
@@ -279,7 +283,12 @@ def compile_arrangement_plan(plan: Any, output_path: str | Path) -> dict[str, An
     melody_track = MidiTrack("Melody — reviewed maqam tuning", ROLE_CHANNELS["melody"])
     melody_track.configure_pitch_bend_range(2, 0)
     bass_track = MidiTrack("Bass — explicit pattern engine", ROLE_CHANNELS["bass"])
-    harmony_track = MidiTrack("Harmony — explicit progression engine", ROLE_CHANNELS["harmony"])
+    harmony_track = MPETrack(
+        "Harmony — MPE channel-per-note",
+        member_channels=tuple(range(1, 9)),
+        pitch_bend_range_cents=200,
+    )
+    harmony_performance_events: list[PerformanceEvent] = []
     drums_track = MidiTrack("Drums — reviewed rhythmic cycle", ROLE_CHANNELS["drums"])
 
     cursor = 0
@@ -293,7 +302,21 @@ def compile_arrangement_plan(plan: Any, output_path: str | Path) -> dict[str, An
         )
         _require(compiled_harmony.duration_ticks == section_ticks,
                  f"section {section['name']!r} harmony events do not fill its exact tick length")
-        render_progression(compiled_harmony, harmony_track)
+        harmony_performance_events.extend(
+            PerformanceEvent(
+                event_id=(
+                    f"{compiled_harmony.progression_id}:{event.chord_id}:"
+                    f"{event.voice_index}:{event.start_tick}"
+                ),
+                start_tick=event.start_tick,
+                duration_ticks=event.duration_ticks,
+                pitch_cents=event.pitch_cents,
+                velocity=event.velocity,
+                technique="normal",
+                articulation="sustain",
+            )
+            for event in compiled_harmony.events
+        )
 
         b_progression = data["bass_progressions"][section["bass_progression_id"]]
         compiled_bass = compile_bass_progression(
@@ -341,6 +364,7 @@ def compile_arrangement_plan(plan: Any, output_path: str | Path) -> dict[str, An
                 drums_track.note(tick, duration, note, velocity)
         cursor += section_ticks
 
+    harmony_track.render_events(harmony_performance_events)
     tracks = [melody_track, bass_track, harmony_track, drums_track]
     write_midi(output_path, tracks, data["tempo_bpm"], numerator, denominator)
     return {
@@ -359,7 +383,7 @@ def compile_arrangement_plan(plan: Any, output_path: str | Path) -> dict[str, An
             "Review-status and provenance fields passed schema gates; this is not independent proof of legal rights or musical authenticity.",
             "This compiler uses explicit reviewed records only; it does not infer harmony, bass roots, or melody degrees.",
             "Drum sound-to-MIDI mapping is explicitly supplied by the arrangement plan.",
-            "Harmony and bass renderers reject microtonal notes until per-note channel/MPE export is available.",
+            "Harmony uses an MPE lower zone (8 member channels) for per-note microtonal pitch; bass remains semitone-only.",
             "This MIDI file has not been auditioned in an external DAW.",
         ],
     }
