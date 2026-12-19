@@ -24,6 +24,7 @@ class AdaptedKnowledge:
     source_collection: str
     source_index: int
     source_stable_id: str | None
+    source_sha256: str | None
     display_name: str
     tags: tuple[str, ...]
     review_status: str
@@ -287,7 +288,8 @@ def _adapt_one(record: KnowledgeRecord, parent_id: str | None = None) -> Adapted
     return AdaptedKnowledge(
         knowledge_id=_knowledge_id(record), category=category, source_path=record.source_path,
         source_collection=record.collection, source_index=record.index,
-        source_stable_id=record.stable_id, display_name=display_name,
+        source_stable_id=record.stable_id, source_sha256=record.source_sha256,
+        display_name=display_name,
         tags=tuple(dict.fromkeys(tags)), review_status=status, production_eligible=eligible,
         warnings=tuple(warnings), source_payload=deepcopy(payload),
         source_sha256=record.source_sha256, parent_knowledge_id=parent_id,
