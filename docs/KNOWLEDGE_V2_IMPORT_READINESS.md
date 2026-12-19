@@ -29,7 +29,7 @@
 
 1. [x] Add archive-aware loading with safe ZIP path handling and stable source hashes (`load_knowledge_archive`, `KnowledgeIndex.from_archive`).
 2. [x] Normalize source category and record IDs while retaining original payload, path, and member hash.
-3. [in progress] Export a source-context-preserving lane review template with `tools/export_lane_review_template.py`; human-reviewed role assignments and provenance are still required before use.
+3. [in progress] Export a source-context-preserving lane review template with `tools/export_lane_review_template.py`; the exact-match registry now supports source-path-scoped mappings, but human-reviewed role assignments and provenance are still required before use.
 
 Generate the TSV from the supplied v2 ZIP with:
 
