@@ -1,8 +1,13 @@
+import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest.mock import patch
 from pathlib import Path
 
 from maqam_stream.arrangement import compile_arrangement_plan
+from maqam_stream.cli import main
 from maqam_stream.midi import build_midi
 
 
@@ -91,6 +96,22 @@ class ArrangementCompilerTests(unittest.TestCase):
             self.assertEqual(result["knowledge_status"],
                              "all embedded records passed explicit production review gates")
             self.assertGreater(len(payload), 150)
+
+    def test_render_plan_cli_writes_midi_and_json_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            input_path = Path(tmp) / "plan.json"
+            output_path = Path(tmp) / "cli.mid"
+            input_path.write_text(json.dumps(PLAN), encoding="utf-8")
+            stdout = StringIO()
+            with patch("sys.argv", ["maqam-stream", "render-plan", "--input",
+                                    str(input_path), "--output", str(output_path)]):
+                with redirect_stdout(stdout):
+                    code = main()
+            result = json.loads(stdout.getvalue())
+            self.assertEqual(code, 0)
+            self.assertTrue(output_path.exists())
+            self.assertEqual(result["status"], "generated")
+            self.assertEqual(result["tracks"], ["melody", "bass", "harmony", "drums"])
 
     def test_unreviewed_maqam_is_blocked(self):
         bad = {**PLAN, "maqam": {**MAQAM, "review_status": "research_only"}}
