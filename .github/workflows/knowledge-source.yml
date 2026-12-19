@@ -53,6 +53,27 @@ jobs:
               "maqam": sum(item.normalized_fields.get("record_type") == "maqam_scale_source" for item in adapted if item.normalized_fields),
           }
           rhythm_profiles = [item for item in adapted if item.normalized_fields and item.normalized_fields.get("record_type") == "rhythm_pattern"]
+          genre_profiles = [item for item in adapted if item.normalized_fields and item.normalized_fields.get("record_type") == "genre_style_card"]
+          for item in genre_profiles:
+              profile = item.normalized_fields
+              source = item.source_payload
+              form = source.get("form") if isinstance(source.get("form"), dict) else {}
+              arrangement = source.get("arrangement") if isinstance(source.get("arrangement"), dict) else {}
+              for source_value, profile_key in (
+                  (source.get("tempo"), "tempo_source"),
+                  (source.get("meter"), "meter_source"),
+                  (form.get("bars"), "form_bars_source"),
+                  (arrangement.get("density_curve"), "density_curve_source"),
+                  (source.get("origin"), "origin_source"),
+                  (source.get("mixes"), "mixes_source"),
+                  (source.get("verify"), "verify_source"),
+                  (source.get("notes"), "notes_source"),
+              ):
+                  assert profile[profile_key] == source_value, f"{item.knowledge_id}: lost genre source field {profile_key}"
+              assert profile["arrangement_rules_review_required"]
+              assert profile["conditionals_review_required"] and profile["instrument_ids_review_required"]
+          print(f"Lossless genre form/arrangement fields verified: {len(genre_profiles)}")
+          assert len(genre_profiles) == 206
           for item in rhythm_profiles:
               profile = item.normalized_fields
               source = item.source_payload

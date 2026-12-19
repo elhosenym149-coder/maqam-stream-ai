@@ -33,9 +33,11 @@ class SourceAdapterTests(unittest.TestCase):
             "melody": {"systems": ["maqam"], "scales": [{"ref": "rast", "weight": 0.2}]},
             "harmony": {"type": "heterophony", "progressions": [], "chord_vocabulary": []},
             "instruments": [{"id": "oud", "role": "melodic"}],
-            "form": {"sections": ["dawr", "khana"]},
-            "arrangement": {"rules": ["rule one"]},
+            "form": {"sections": ["dawr", "khana"], "bars": {"dawr": 8}},
+            "arrangement": {"rules": ["rule one"], "density_curve": {"dawr": 0.7}},
             "conditionals": [{"if": {"section": "khana"}, "then": {"register": "up"}}],
+            "origin": {"region": "Egypt"}, "mixes": ["hybrid"],
+            "verify": True, "notes": "review note",
             "production": {"effects": ["natural_reverb"]},
             "blend": {"flexible": ["tempo"]},
             "references": {"artists": ["artist"]},
@@ -47,6 +49,17 @@ class SourceAdapterTests(unittest.TestCase):
         self.assertEqual(profile["rhythm_refs"][0]["ref"], "samai_thaqil")
         self.assertEqual(profile["maqam_refs"][0]["ref"], "rast")
         self.assertEqual(profile["instrument_roles"][0]["role"], "melodic")
+        self.assertEqual(profile["form_bars_source"], {"dawr": 8})
+        self.assertEqual(profile["density_curve_source"], {"dawr": 0.7})
+        self.assertEqual(profile["origin_source"], {"region": "Egypt"})
+        self.assertEqual(profile["mixes_source"], ["hybrid"])
+        self.assertTrue(profile["verify_source"])
+        self.assertEqual(profile["notes_source"], "review note")
+        self.assertEqual(profile["meter_source"], ["10/8", "7/8"])
+        self.assertEqual(profile["tempo_source"]["bpm"]["typical"], 90)
+        self.assertTrue(profile["arrangement_rules_review_required"])
+        self.assertTrue(profile["conditionals_review_required"])
+        self.assertTrue(profile["instrument_ids_review_required"])
         self.assertEqual(adapted.source_payload["arrangement"]["rules"], ["rule one"])
 
     def test_rhythm_profile_preserves_uninterpreted_stroke_skeleton(self):

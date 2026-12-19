@@ -42,6 +42,7 @@ def main() -> None:
     chord_ref_counts: Counter[int] = Counter()
     todo_count = verify_count = notes_count = 0
     arrangement_examples: list[str] = []
+    invalid_tempo_records: list[str] = []
 
     for item in cards:
         payload = item.payload
@@ -50,6 +51,9 @@ def main() -> None:
         bpm = tempo.get("bpm") if isinstance(tempo.get("bpm"), dict) else {}
         if bpm:
             tempo_ranges[str((bpm.get("min"), bpm.get("max"), bpm.get("typical")))] += 1
+            minimum, maximum, typical = bpm.get("min"), bpm.get("max"), bpm.get("typical")
+            if not all(isinstance(value, (int, float)) and value > 0 for value in (minimum, maximum, typical)) or not minimum <= typical <= maximum:
+                invalid_tempo_records.append(f"{item.stable_id or item.index}: {bpm!r}")
         meter = payload.get("meter")
         if isinstance(meter, list):
             meters.update(str(value) for value in meter)
@@ -87,6 +91,7 @@ def main() -> None:
     print(f"Progression reference counts per card: {dict(sorted(progression_ref_counts.items()))}")
     print(f"Chord vocabulary reference counts per card: {dict(sorted(chord_ref_counts.items()))}")
     print(f"Cards with todo: {todo_count}; verify=true: {verify_count}; notes field: {notes_count}")
+    print(f"Tempo records requiring review (nonpositive or typical outside range): {invalid_tempo_records}")
     print("Representative source structures:")
     for sample in arrangement_examples:
         print(f"  {sample[:2500]}")
