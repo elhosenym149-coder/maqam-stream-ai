@@ -350,3 +350,8 @@ SongBrief now also carries weighted style preferences, mood tags, a BPM target o
 ### Requested maqam/scale binding
 
 The integrated engine now resolves SongBrief.maqam through KnowledgeIndex and builds a ScaleDefinition only after the same research/production review gate. The exact source cents, approximation label, verify flag and TODO metadata remain attached. A requested scale that is unknown or not production-eligible blocks production session creation; research mode can still inspect it. Exact scalar tempo and tonic preferences can be extracted as master-clock locks; a tempo range remains a preference, not an arbitrary fixed BPM.
+
+
+### Brief style weights → source map
+
+Added opt-in build_source_map_from_brief_styles. It uses SongBrief.style_weights as the default mixture for every declared role, accepts explicit per-role take and per-style influence-strength overrides, and leaves review_status research_only by default. The helper never auto-promotes sources and does not override section-specific SourceMap cells.
