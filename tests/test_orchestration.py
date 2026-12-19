@@ -163,6 +163,39 @@ class OrchestrationContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tempo_bpm"):
             validate_master_clock_values(invalid)
 
+    def test_song_brief_json_round_trip(self):
+        brief = self.brief()
+        self.assertEqual(song_brief_from_dict(song_brief_to_dict(brief)), brief)
+
+    def test_source_map_json_round_trip_is_stable(self):
+        source_map = SourceMap(
+            defaults={"bass": (SourceChoice("arab_pop", influence_strength=0.7),)},
+            overrides={
+                ("chorus", "bass"): (
+                    SourceChoice("funk", mixture_weight=2.0),
+                    SourceChoice("rock", mixture_weight=1.0),
+                )
+            },
+        )
+        encoded = source_map_to_dict(source_map)
+        decoded = source_map_from_dict(encoded)
+        self.assertEqual(source_map_to_dict(decoded), encoded)
+        self.assertEqual(
+            resolve_source_cell(decoded, "chorus", "bass"),
+            resolve_source_cell(source_map, "chorus", "bass"),
+        )
+
+    def test_source_map_parser_rejects_duplicate_override_cells(self):
+        payload = {
+            "defaults": {"bass": [{"style_id": "base"}]},
+            "overrides": [
+                {"section": "chorus", "role": "bass", "sources": [{"style_id": "a"}]},
+                {"section": "chorus", "role": "bass", "sources": [{"style_id": "b"}]},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "duplicate SourceMap override"):
+            source_map_from_dict(payload)
+
     def test_precedence_cannot_reference_unknown_source(self):
         proposals = (ClockProposal("brief", {"tempo_bpm": 120}),)
         with self.assertRaisesRegex(ValueError, "unknown sources"):
