@@ -1,9 +1,10 @@
 """Review-gated in-memory index for source-linked musical knowledge."""
 from __future__ import annotations
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Iterable
 
-from .knowledge_import import KnowledgeRecord
+from .knowledge_import import KnowledgeRecord, load_knowledge_archive
 from .source_adapters import AdaptedKnowledge, CATEGORIES, adapt_records
 
 
@@ -35,6 +36,8 @@ class KnowledgeIndex:
     """Index adapted knowledge while keeping research and production access separate."""
 
     def __init__(self, source_records: Iterable[KnowledgeRecord]):
+        self.archive_sha256: str | None = None
+        self.import_warnings: tuple[str, ...] = ()
         self._all_records: tuple[AdaptedKnowledge, ...] = adapt_records(source_records)
         self._by_category_and_id: dict[tuple[str, str], list[AdaptedKnowledge]] = {}
         self._by_knowledge_id: dict[str, AdaptedKnowledge] = {}
@@ -43,6 +46,15 @@ class KnowledgeIndex:
             if record.source_stable_id is not None:
                 key = (record.category, record.source_stable_id)
                 self._by_category_and_id.setdefault(key, []).append(record)
+
+    @classmethod
+    def from_archive(cls, path: str | Path) -> "KnowledgeIndex":
+        """Build a review-gated index directly from a versioned ZIP knowledge pack."""
+        report = load_knowledge_archive(path)
+        index = cls(report.records)
+        index.archive_sha256 = report.archive_sha256
+        index.import_warnings = report.warnings
+        return index
 
     @property
     def production_record_count(self) -> int:
