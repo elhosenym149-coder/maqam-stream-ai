@@ -270,7 +270,7 @@ def redo_session(
     history = redo_version(session.history, child_state_id)
     state = history.snapshots[history.active_state_id]
     rulebook = blend_rulebook or session.blend_rulebook
-    bindings, blend, diagnostics = _inspect_sources(
+    bindings, role_profiles, blend, diagnostics = _inspect_sources(
         state.brief, state.source_map, knowledge_index,
         rulebook, session.require_production,
     )
