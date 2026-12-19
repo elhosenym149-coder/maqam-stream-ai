@@ -77,7 +77,7 @@ maqam-stream serve --host 127.0.0.1 --port 8765
 - Unreviewed or incomplete-provenance records remain research inputs and are blocked from production eligibility.
 - Built-in maqam intervals are starter approximations; melody is not yet based on source-backed sayr/ajnas/ghammāz.
 - The drum engine is a generic starter groove, not a library of expert-validated named iqa'at.
-- Bass/harmony are scaffolds; simultaneous independent microtonal notes need MPE/channel allocation.
+- The legacy `generate` command still uses bass/harmony scaffolds; the opt-in `render-plan` path compiles explicit reviewed progressions/patterns. Simultaneous independent microtonal notes need MPE/channel allocation.
 - No target-DAW audition has been recorded yet.
 
 ## License

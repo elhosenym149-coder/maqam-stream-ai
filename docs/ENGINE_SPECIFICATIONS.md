@@ -40,7 +40,7 @@ The versioned record contract captures rhythm ID/names, meter, subdivisions per 
 `maqam_stream.harmony_registry.load_harmony_records(path)` loads JSON chord/progression definitions, validates each against the explicit schema, retains structurally valid research-only records, and exposes separate production-eligible tuples. Duplicate IDs are rejected deterministically. This registry does not ingest the source YAML directly or promote source records automatically.
 **Harmony modules:** `maqam_stream.harmony_schema`, `maqam_stream.harmony`. The schema validates explicit interval-cents chord definitions and progressions made from stable chord IDs. The compiler creates deterministic absolute pitch-cents events, supports inversion, and sequences explicit quarter-note durations. Both progression and referenced chords must be reviewed/approved with structured provenance. MIDI rendering accepts only semitone-aligned chord tones; microtonal polyphony is refused until per-note channel/MPE support exists. No Roman-numeral parsing or chord-quality inference is performed.
 
-**Bass:** the existing bass remains a simple tonic scaffold. A progression-aware bass-role/voice-leading engine is not yet implemented. Advanced maqam harmony requires expert-reviewed rules.
+**Bass:** an explicit opt-in bass pattern compiler is implemented and is connected by the integrated arrangement-plan compiler. The legacy `generate` path still uses its tonic scaffold. Automatic bass voice-leading and source-pattern translation are not implemented. Advanced maqam harmony requires expert-reviewed rules.
 
 ## 8. Arrangement Engine
 Maps sections to energy/density/role changes. First slice creates section-aware variations using the energy value.

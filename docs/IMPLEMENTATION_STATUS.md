@@ -64,7 +64,7 @@ The adapter creates lossless source-linked envelopes, genre/rhythm/maqam staging
 - The current generator is deterministic/rules-based, not a trained AI model.
 - Built-in maqam seeds are starter approximations; the phrase grammar is generic, not sourced maqam sayr.
 - The drum groove is generic, not an expert-validated named iqa'.
-- Bass/harmony remain scaffolds.
+- The legacy `generate` command still uses bass/harmony scaffolds; the separate `render-plan` path uses explicit reviewed harmony progressions and bass patterns.
 - Microtonal pitch bend currently targets a monophonic lead.
 - No DAW audition has been performed or claimed.
 

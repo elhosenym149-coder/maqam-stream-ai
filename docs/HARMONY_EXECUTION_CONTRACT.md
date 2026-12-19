@@ -25,7 +25,7 @@ Both progression and every referenced chord must be reviewed/approved and have s
 - No conversion of MAQAM DAW chord records into production definitions.
 - No Roman-numeral grammar or harmonic-function inference.
 - No automatic chord selection from maqam degrees.
-- No bass line pattern/voice-leading engine.
+- No automatic bass voice-leading or source-pattern translation; an explicit reviewed bass pattern compiler is available through the integrated arrangement-plan path.
 - No polyphonic microtonal chord export (MPE/channel allocator required).
 
 
