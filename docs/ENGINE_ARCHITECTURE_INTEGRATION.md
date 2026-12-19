@@ -143,3 +143,15 @@ Added src/maqam_stream/performance.py and tests/test_performance.py.
 - validate_performance enforces pitch range, technique availability, microtonal capability/bend range and simultaneous polyphony.
 - humanize_performance applies bounded deterministic timing, duration and velocity variation from a fixed seed; locked events remain unchanged and the result is revalidated.
 - This is a performance contract/validator, not an acoustic instrument model, articulation synthesizer, MPE renderer or DAW audition.
+
+
+## MPE microtonal polyphony foundation
+
+Added src/maqam_stream/mpe.py and tests/test_mpe.py.
+
+- MPETrack implements a MIDI 1.0 lower-zone channel-per-note renderer with configurable member channels and pitch-bend range.
+- Simultaneous notes receive separate member channels; channels are reused only after the previous note ends.
+- Per-note cents offsets are represented with independent pitch-bend messages; note-off resets the member channel bend.
+- Channel exhaustion and bend-range overflow fail closed rather than quantizing or discarding microtonal pitch.
+- The MPE track can be included in the existing Type 1 MIDI container after render_events has been called.
+- This establishes a software rendering foundation, not proof of receiver/DAW MPE compatibility. FL Studio/Cubase import and playback audition remain mandatory.
