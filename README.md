@@ -56,6 +56,7 @@ maqam-stream serve --host 127.0.0.1 --port 8765
 ## Architecture and knowledge
 - [Project charter](docs/PROJECT_CHARTER.md)
 - [Master architecture](docs/MASTER_ARCHITECTURE.md)
+- [Integrated arrangement plan contract](docs/ARRANGEMENT_PLAN_CONTRACT.md)
 - [Execution roadmap](docs/EXECUTION_ROADMAP.md)
 - [Musical data contract](docs/MUSICAL_DATA_CONTRACT.md)
 - [Source knowledge adapters](docs/SOURCE_ADAPTERS.md)

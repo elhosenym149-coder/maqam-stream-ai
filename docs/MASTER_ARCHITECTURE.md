@@ -118,3 +118,8 @@ The Knowledge Bridge now consists of:
 - `knowledge_resolver.py`: reviewed-source maqam interval validation and reviewed genre tempo/meter constraints.
 
 The MIDI generator accepts an optional index from the CLI. It uses a source maqam only when the record passes review/provenance and cents validation; otherwise it reports and uses the starter seed. Approved genre profiles can add tempo/meter warnings but do not yet rewrite the arrangement. Rhythm rendering remains the generic meter-aware starter groove because the source symbol alphabet is unresolved. The HTTP API has not yet been wired to load a user knowledge folder.
+
+
+## Implemented integrated arrangement path
+
+The opt-in `maqam_stream.arrangement` compiler coordinates reviewed maqam tuning/Sayr/cadence constraints, explicit harmony progressions, explicit bass roots/patterns, and reviewed rhythmic stroke grids into four editable MIDI tracks. The `render-plan` CLI consumes the versioned [Integrated Arrangement Plan Contract](ARRANGEMENT_PLAN_CONTRACT.md). It uses explicit drum sound mappings and exact section-duration checks. The legacy `generate` command is unchanged; source archive records remain research-only until separately adapted and reviewed.
