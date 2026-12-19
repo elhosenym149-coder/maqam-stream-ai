@@ -53,8 +53,19 @@ jobs:
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
-          & $iscc /DAppVersion=0.2.1 installer\MAQAM-Stream-Setup.iss
+          & $iscc /DAppVersion=0.2.2 installer\MAQAM-Stream-Setup.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed: $LASTEXITCODE" }
+
+      - name: Syntax-check bundled Python and PowerShell scripts
+        shell: pwsh
+        run: |
+          python -m py_compile installer\\Serve-Web.py sound-lab\\ai-bridge\\server.py
+          $scripts = @("installer\\Install-Runtime.ps1", "installer\\Install-AI.ps1", "installer\\Launch-MAQAM.ps1", "installer\\Stop-MAQAM.ps1", "installer\\Uninstall-MAQAM.ps1")
+          foreach ($script in $scripts) {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_ }; throw "PowerShell syntax error in $script" }
+          }
 
       - name: Verify installer output
         shell: pwsh
@@ -74,9 +85,9 @@ jobs:
       - name: Publish direct download release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: sound-lab-installer-v0.2.1
+          tag_name: sound-lab-installer-v0.2.2
           target_commitish: ${{ github.sha }}
-          name: MAQAM Stream Sound Lab Setup v0.2.1
+          name: MAQAM Stream Sound Lab Setup v0.2.2
           prerelease: true
           make_latest: false
           files: installer/Output/MAQAM-Stream-Sound-Lab-Setup.exe
