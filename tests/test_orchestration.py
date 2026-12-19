@@ -360,6 +360,29 @@ class OrchestrationContractTests(unittest.TestCase):
             )
 
 
+    def test_stage_and_song_state_snapshots_freeze_nested_payloads(self):
+        from maqam_stream.orchestration import StageResult
+        brief = SongBrief("Freeze", (), ("drums",), ("verse",), 1, "v1")
+        source_map = SourceMap(defaults={"drums": (SourceChoice("style"),)})
+        stage = StageResult(
+            "rhythm", "in", "out",
+            {"events": [{"step": 1, "velocity": 90}]},
+        )
+        state = SongState("out", brief, source_map, stage_results=[stage])
+        self.assertIsInstance(state.stage_results, tuple)
+        with self.assertRaises(TypeError):
+            stage.payload["events"][0]["step"] = 2
+        with self.assertRaises(AttributeError):
+            state.stage_results.append(stage)
+
+    def test_song_state_rejects_invalid_stage_or_clock_types(self):
+        brief = SongBrief("Bad", (), ("drums",), ("verse",), 1, "v1")
+        source_map = SourceMap(defaults={"drums": (SourceChoice("style"),)})
+        with self.assertRaisesRegex(ValueError, "StageResult"):
+            SongState("bad", brief, source_map, stage_results=("not-a-stage",))
+        with self.assertRaisesRegex(ValueError, "MasterClock"):
+            SongState("bad", brief, source_map, master_clock={})
+
     def test_source_map_builder_uses_explicit_brief_style_weights(self):
         brief = SongBrief(
             "Weighted", ("pop", "afro"), ("drums", "bass"), ("verse",), 1, "v1",
