@@ -124,3 +124,17 @@ This project has a substantial working foundation and a tested four-track arrang
 7. Specify referenced but undefined structures: identity_core, flexible, conflicts, taxonomy.influences and conditionals.
 
 No source example or walkthrough is production data. AI proposals remain advisory; hard validators and user locks remain authoritative.
+
+
+### C19 progress update — first contract/resolver slice
+
+**Implemented in code; CI pending.**
+- `src/maqam_stream/orchestration.py`: versioned immutable contracts for SongBrief, SourceMap, SongState, StageResult, diagnostics and hard/soft constraints.
+- Canonical source map: role defaults plus explicit whole-cell section/role overrides.
+- Independent `influence_strength` and normalized `mixture_weight`.
+- Deterministic per-cell resolution and complete brief-grid coverage validation.
+- Field-specific master-clock precedence, user locks and visible conflict diagnostics.
+- Basic tempo/meter/swing transport validation.
+- Tests added in `tests/test_orchestration.py`.
+
+**Still open:** define strictness behavior; production eligibility gate for source records; tonic/tuning domain validation; immutable nested payload enforcement; JSON serialization contract; integration with actual genre knowledge records; stage orchestration; explain report; state history and scoped reroll.
