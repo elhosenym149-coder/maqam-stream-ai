@@ -32,7 +32,7 @@ class EngineArchitectureSourceTests(unittest.TestCase):
             "m11_production_engine",
             "m12_renderer",
         }
-        self.assertTrue(expected.issubset(set(data["pipeline"])))
+        self.assertTrue(expected.issubset({stage["id"] for stage in data["pipeline"]}))
 
 
 if __name__ == "__main__":
