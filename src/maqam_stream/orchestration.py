@@ -251,18 +251,147 @@ class ClockFieldDecision:
 
 
 @dataclass(frozen=True)
-class MasterClock:
-    decisions: Mapping[str, ClockFieldDecision]
+class SectionMeterProposal:
+    section: str
+    source_id: str
+    meter: tuple[int, int]
+    hard: bool = False
+
+    def __post_init__(self) -> None:
+        if not self.section.strip() or not self.source_id.strip():
+            raise ValueError("section meter proposal requires section and source_id")
+        if type(self.hard) is not bool:
+            raise ValueError("section meter proposal hard must be a boolean")
+        validate_master_clock_values({"meter": self.meter})
+
+
+@dataclass(frozen=True)
+class SectionMeterDecision:
+    section: str
+    meter: tuple[int, int]
+    owner: str
+    locked: bool
+    contenders: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SectionMeterResolution:
+    decisions: Mapping[str, SectionMeterDecision]
     diagnostics: tuple[Diagnostic, ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "decisions", _freeze_value(self.decisions))
+
+
+def resolve_section_meters(
+    sections: tuple[str, ...],
+    proposals: tuple[SectionMeterProposal, ...],
+    precedence: tuple[str, ...],
+    *,
+    user_locks: Mapping[str, tuple[int, int]] | None = None,
+) -> SectionMeterResolution:
+    """Resolve one meter per section; explicit user locks override source proposals."""
+    if not sections or any(not isinstance(item, str) or not item.strip() for item in sections):
+        raise ValueError("sections must contain non-empty names")
+    if len(set(sections)) != len(sections):
+        raise ValueError("section names must be unique")
+    if any(not isinstance(item, str) or not item.strip() for item in precedence):
+        raise ValueError("meter source precedence must contain non-empty source IDs")
+    if len(set(precedence)) != len(precedence):
+        raise ValueError("meter source precedence must not contain duplicates")
+    unknown_sections = {item.section for item in proposals} - set(sections)
+    if unknown_sections:
+        raise ValueError(f"meter proposals reference unknown sections: {sorted(unknown_sections)}")
+    locks = dict(user_locks or {})
+    unknown_locks = set(locks) - set(sections)
+    if unknown_locks:
+        raise ValueError(f"meter locks reference unknown sections: {sorted(unknown_locks)}")
+    for meter in locks.values():
+        validate_master_clock_values({"meter": meter})
+
+    decisions: dict[str, SectionMeterDecision] = {}
+    diagnostics: list[Diagnostic] = []
+    for section in sections:
+        candidates = tuple(item for item in proposals if item.section == section)
+        distinct_hard = {item.meter for item in candidates if item.hard}
+        if section in locks:
+            chosen = locks[section]
+            owner = "user_lock"
+            locked = True
+            if distinct_hard and distinct_hard != {chosen}:
+                diagnostics.append(Diagnostic(
+                    "SECTION_METER_LOCK_OVERRIDE",
+                    f"User-locked meter {chosen} overrides conflicting hard proposals {sorted(distinct_hard)}.",
+                    "warning", section,
+                ))
+        else:
+            if len(distinct_hard) > 1:
+                raise ValueError(
+                    f"conflicting hard meter proposals for section {section!r}: {sorted(distinct_hard)}"
+                )
+            if distinct_hard:
+                chosen = next(iter(distinct_hard))
+                owner = next(item.source_id for item in candidates if item.hard and item.meter == chosen)
+            else:
+                owner = next(
+                    (source_id for source_id in precedence
+                     if any(item.source_id == source_id for item in candidates)),
+                    "",
+                )
+                if not owner:
+                    raise ValueError(f"no meter proposal matches precedence for section {section!r}")
+                owned_values = {item.meter for item in candidates if item.source_id == owner}
+                if len(owned_values) != 1:
+                    raise ValueError(f"source {owner!r} proposes conflicting meters for section {section!r}")
+                chosen = next(iter(owned_values))
+            locked = False
+
+        contenders = tuple(dict.fromkeys(item.source_id for item in candidates))
+        for item in candidates:
+            if item.meter != chosen:
+                diagnostics.append(Diagnostic(
+                    "SECTION_METER_CONFLICT",
+                    f"Selected {chosen}; {item.source_id} proposed {item.meter}.",
+                    "warning", section,
+                ))
+        decisions[section] = SectionMeterDecision(
+            section, chosen, owner, locked, contenders
+        )
+    return SectionMeterResolution(decisions, tuple(diagnostics))
+
+
+@dataclass(frozen=True)
+class MasterClock:
+    decisions: Mapping[str, ClockFieldDecision]
+    diagnostics: tuple[Diagnostic, ...] = ()
+    section_meters: Mapping[str, SectionMeterDecision] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "decisions", _freeze_value(self.decisions))
+        object.__setattr__(self, "section_meters", _freeze_value(self.section_meters))
 
     def value(self, field_name: str) -> Any:
         try:
             return self.decisions[field_name].value
         except KeyError as exc:
             raise KeyError(f"master-clock field '{field_name}' has no resolved value") from exc
+
+    def meter_for(self, section: str) -> tuple[int, int]:
+        if section in self.section_meters:
+            return self.section_meters[section].meter
+        return self.value("meter")
+
+
+def attach_section_meters(
+    clock: MasterClock,
+    resolution: SectionMeterResolution,
+) -> MasterClock:
+    """Return a clock snapshot carrying per-section meter decisions and diagnostics."""
+    return MasterClock(
+        decisions=clock.decisions,
+        diagnostics=(*clock.diagnostics, *resolution.diagnostics),
+        section_meters=resolution.decisions,
+    )
 
 
 def resolve_master_clock(
