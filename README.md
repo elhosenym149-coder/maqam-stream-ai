@@ -26,6 +26,14 @@ The plan must embed explicit, structurally valid records marked `reviewed` or `a
 - Inspect JSON/YAML knowledge folders without modifying source files.
 - Adapt imported records into source-linked envelopes and group them by knowledge family, retaining unknown records; normalize genre/rhythm/maqam profiles; expand 24 keyed chords and 33 keyed progressions; index all records with production/research access separation; connect reviewed maqam resolution to MIDI generation with a warned starter-seed fallback.
 
+## Reproducible integrated MIDI demo
+
+A complete synthetic integration fixture now exercises melody, bass, harmony, drums, and MPE export in one MIDI render. It is explicitly a software smoke fixture, not an authenticated maqam or traditional rhythm reference. See [Working MIDI demonstration](docs/WORKING_MIDI_DEMO.md).
+
+```bash
+maqam-stream render-plan --input examples/synthetic_engine_smoke.json --output output/synthetic-engine-smoke.mid
+```
+
 ## Quick start
 Requires Python 3.11+.
 
