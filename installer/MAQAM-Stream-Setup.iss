@@ -80,7 +80,7 @@ Source: "Install-AI.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Launch-MAQAM.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Stop-MAQAM.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "assets\\maqam.ico"; DestDir: "{app}\\assets"; Flags: ignoreversion
+Source: "assets\maqam.ico"; DestDir: "{app}\assets"; Flags: ignoreversion
 Source: "LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
