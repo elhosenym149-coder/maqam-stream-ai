@@ -184,3 +184,8 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 
 - Hard clock proposals override soft proposals; conflicting hard proposals fail closed. Frozen dataclass shells do not yet deep-freeze nested mappings.
 - Test source was corrected after review; the GitHub Actions workflow is not configured to run on this feature branch's direct pushes, and no CI run has yet verified these commits.
+
+
+- Added canonical JSON-compatible `song_brief_to_dict/from_dict` and `source_map_to_dict/from_dict` helpers. Source-map overrides serialize as stable records rather than JSON object tuple keys; parser rejects unknown fields and duplicate override cells.
+- Added round-trip and invalid-input tests for these serialization contracts.
+- Updated the Python test workflow to run on this development branch. Latest Python test and source-audit runs were queued when last checked; results are not yet available.
