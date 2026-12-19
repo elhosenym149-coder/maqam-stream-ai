@@ -191,3 +191,10 @@ Added src/maqam_stream/mpe.py and tests/test_mpe.py.
 - Channel exhaustion and bend-range overflow fail closed rather than quantizing or discarding microtonal pitch.
 - The MPE track can be included in the existing Type 1 MIDI container after render_events has been called.
 - This establishes a software rendering foundation, not proof of receiver/DAW MPE compatibility. FL Studio/Cubase import and playback audition remain mandatory.
+
+
+### MPE arrangement integration update
+
+The existing render-plan arrangement compiler now emits its harmony role through MPETrack rather than the semitone-only harmony renderer. It accumulates all section harmony events and allocates independent member channels across the full song, preserving simultaneous cents offsets. The current lower-zone allocation reserves channels 2–9 for harmony, channel 10 for GM drums, channel 15 for the independently pitch-bent melody, and channel 16 for bass. The MPE master channel is not reused for melody pitch bends.
+
+The harmony MPE zone currently has eight member channels; arrangements requiring more than eight simultaneous harmony notes fail closed. Bass remains semitone-only. This integration is software-tested only; external DAW/device playback is still unverified.
