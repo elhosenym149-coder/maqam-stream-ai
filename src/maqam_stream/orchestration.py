@@ -250,6 +250,15 @@ class ClockFieldDecision:
     conflict: bool
 
 
+def _validate_meter_value(value: Any) -> None:
+    if (
+        not isinstance(value, tuple) or len(value) != 2
+        or any(not isinstance(part, int) or isinstance(part, bool) for part in value)
+        or not 1 <= value[0] <= 32 or value[1] not in {1, 2, 4, 8, 16, 32}
+    ):
+        raise ValueError("meter must be a (numerator, denominator) integer tuple")
+
+
 @dataclass(frozen=True)
 class SectionMeterProposal:
     section: str
@@ -262,7 +271,7 @@ class SectionMeterProposal:
             raise ValueError("section meter proposal requires section and source_id")
         if type(self.hard) is not bool:
             raise ValueError("section meter proposal hard must be a boolean")
-        validate_master_clock_values({"meter": self.meter})
+        _validate_meter_value(self.meter)
 
 
 @dataclass(frozen=True)
@@ -307,7 +316,7 @@ def resolve_section_meters(
     if unknown_locks:
         raise ValueError(f"meter locks reference unknown sections: {sorted(unknown_locks)}")
     for meter in locks.values():
-        validate_master_clock_values({"meter": meter})
+        _validate_meter_value(meter)
 
     decisions: dict[str, SectionMeterDecision] = {}
     diagnostics: list[Diagnostic] = []
@@ -530,12 +539,10 @@ def validate_master_clock_values(clock: MasterClock) -> None:
     meter = clock.decisions.get("meter")
     if meter is not None:
         value = meter.value
-        if (
-            not isinstance(value, tuple) or len(value) != 2
-            or any(not isinstance(part, int) or isinstance(part, bool) for part in value)
-            or not 1 <= value[0] <= 32 or value[1] not in {1, 2, 4, 8, 16, 32}
-        ):
-            raise ValueError("master-clock meter must be a (numerator, denominator) integer tuple")
+        try:
+            _validate_meter_value(value)
+        except ValueError as exc:
+            raise ValueError("master-clock meter must be a (numerator, denominator) integer tuple") from exc
     swing = clock.decisions.get("swing")
     if swing is not None:
         value = swing.value
