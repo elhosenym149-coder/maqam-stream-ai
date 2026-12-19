@@ -83,7 +83,7 @@ def adapt_scale_definition(
         production_eligible=record.production_eligible,
         source_record_id=record.knowledge_id,
         verify_source=record.normalized_fields.get("verify_source"),
-        todo_source=record.normalized_fields.get("todo_source"),
+        todo_source=record.normalized_fields.get("todo"),
     )
 
 
