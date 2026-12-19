@@ -58,3 +58,18 @@ A model may propose melodies, rhythms, or arrangement candidates. It must return
 ## Bass engine (implemented opt-in slice)
 
 The bass engine compiles reviewed monophonic patterns whose events specify quarter-note start/duration, cents offset from an explicit root, and velocity. Progression steps bind an explicit `bass_root_midi` and `bass_pattern_id`. Pattern/progression provenance and review gates are mandatory. The MIDI renderer rejects microtonal notes until pitch-bend/MPE handling is available. This engine is not yet wired into the default generator.
+
+
+## 8.1 Integrated reviewed arrangement compiler
+
+**Module:** `maqam_stream.arrangement`; CLI: `maqam-stream render-plan`.
+
+The compiler validates a single arrangement plan and embedded reviewed records, then coordinates:
+- A selected maqam tuning variant for absolute-cent melody pitch.
+- Optional source-backed Sayr paths, cadence endpoints, and explicit jins-segment degree constraints.
+- Explicit chord definitions and harmony progressions with exact section-duration matching.
+- Explicit bass progression roots and named reviewed bass patterns.
+- A reviewed rhythmic-cycle grid, meter/subdivision validation, variant selection, and caller-supplied sound-to-MIDI mapping.
+- Four editable MIDI role tracks with fail-closed microtonal harmony/bass behavior.
+
+No progression symbols, source rhythm glyphs, chord names, bass roots, or melody degrees are guessed. The original `generate` path remains unchanged. Current limitation: harmony/bass progression step durations use whole quarter notes; section lengths must therefore resolve to whole quarter-note counts.

@@ -70,3 +70,8 @@ The opt-in bass compiler is implemented in `src/maqam_stream/bass.py`, with its 
 ## Harmony source adapter update
 
 Source harmony normalization now has a research-only v1.1 profile. Chord `semitones` arrays can be surfaced as candidate cents intervals after structural validation, without approval. Progression `bars` values are preserved as source units and lexically tokenized; the engine does not infer chord pitches, durations, key, or harmonic function. Next step is to define and test an explicit, reviewable progression grammar against all 33 source records before any executable mapping.
+
+
+## Integrated arrangement compiler — completed engineering slice
+
+The opt-in `render-plan` path now coordinates reviewed maqam tuning/Sayr/cadence data, explicit harmony progressions, explicit bass patterns/roots, and reviewed rhythm stroke grids into a four-track MIDI file. It has dedicated end-to-end and fail-closed tests. The default `generate` path remains unchanged. Next work after this slice is musical source review, MPE/per-note export, and listening evaluation—not automatic promotion of the MAQAM DAW source archive.

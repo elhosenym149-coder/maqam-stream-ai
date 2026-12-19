@@ -86,3 +86,10 @@ The archive CI now prints the exact 24 chord IDs/names/semitone arrays and all 3
 - Harmony audit confirms 24/24 chord arrays pass structural candidate checks and 33/33 progression profiles are retained.
 - The 181 progression tokens in the source currently tokenize as `symbolic_unresolved`; no token is silently resolved to pitches or durations.
 - The archive remains unchanged, all 468 knowledge envelopes remain research-only, and production eligibility remains zero.
+
+
+## Integrated arrangement compiler
+
+Implemented `maqam_stream.arrangement` and the `maqam-stream render-plan` CLI command. The compiler requires reviewed/approved embedded maqam, harmony, bass, and rhythm records with structured provenance. It connects tuning variants and optional Sayr/cadence constraints to explicit melody events, sequences harmony and bass progressions with exact section-duration checks, renders rhythm subdivisions using a caller-supplied sound-to-MIDI map, and writes four editable MIDI tracks. Microtonal melody uses the existing monophonic pitch-bend channel; microtonal harmony/bass fail closed. Dedicated end-to-end tests cover MIDI output, review gates, meter mismatch, duration mismatch, cadence mismatch, missing drum mappings, and microtonal refusal. The existing `generate` command is unchanged.
+
+Boundaries: source YAML records are not automatically promoted or translated; the plan must contain explicitly reviewed definitions. Current harmony/bass duration contracts use integer quarter notes, so section durations must resolve to whole quarter-note counts. Automatic jins transitions, ornament realization, MPE, and external DAW audition remain future work.

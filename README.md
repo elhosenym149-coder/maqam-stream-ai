@@ -7,6 +7,17 @@ MAQAM Stream AI turns a structured musical brief into an editable, multi-track M
 ## Current status
 **Foundation and first vertical slice implemented; source archive and baseline CI verified.** The repository contains the project charter, architecture, deterministic MIDI arrangement prototype, source-preserving knowledge importer, loopback-first HTTP API, starter melody/rhythm engines, and automated tests. A common source adapter classifies genre, rhythm, maqam, harmony, and arrangement records without rewriting source payloads, builds normalized staging profiles for all 206 genre cards, 157 rhythm patterns, and 36 maqam/scale records, and indexes them through a review-gated local knowledge index that can resolve weighted genre-to-rhythm/maqam/harmony references. It is not represented as a trained AI model or finished professional arranger.
 
+### Integrated reviewed arrangement compiler
+
+A separate opt-in `render-plan` pipeline now connects reviewed maqam tuning/Sayr/cadence data, explicit harmony progressions, explicit bass patterns and roots, and reviewed rhythmic stroke grids into four editable MIDI role tracks. It does not alter the original `generate` command or infer missing music-theory decisions.
+
+Example:
+```bash
+maqam-stream render-plan --input examples/reviewed_arrangement_plan.json --output output/reviewed_arrangement.mid
+```
+
+The plan must embed explicit, structurally valid records marked `reviewed` or `approved`, with provenance and license fields. It supplies the drum sound-to-MIDI map and every melody degree/root explicitly. The current progression contracts use whole quarter-note durations, so a section must resolve to an integer number of quarter notes. Microtonal melody is preserved on its monophonic channel; microtonal chord/bass rendering is refused until MPE/per-note channel support exists.
+
 ### First working capability
 - Accept a JSON brief with tempo, meter, maqam, root note, sections, and requested roles.
 - Generate separate melody, bass, harmony, and percussion MIDI tracks.
@@ -59,6 +70,8 @@ maqam-stream serve --host 127.0.0.1 --port 8765
 - Every generation result must be editable and traceable to its brief, knowledge version, engine version, and warnings.
 
 ## Important limitations
+- The integrated `render-plan` path is opt-in and requires manually reviewed records; it is not yet an automatic source-to-arrangement translator.
+- Jins segments can be used as explicit degree constraints; automatic jins transitions, ghammāz development, ornament realization, and expert sayr generation are not claimed.
 - The source archive has been structurally audited, not musically certified.
 - Unreviewed or incomplete-provenance records remain research inputs and are blocked from production eligibility.
 - Built-in maqam intervals are starter approximations; melody is not yet based on source-backed sayr/ajnas/ghammāz.
