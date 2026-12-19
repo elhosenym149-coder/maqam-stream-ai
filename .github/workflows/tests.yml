@@ -25,6 +25,10 @@ jobs:
         run: maqam-stream render-plan --input examples/synthetic_engine_smoke.json --output /tmp/maqam-stream-integrated.mid
       - name: Verify integrated MIDI structure
         run: python -c "from pathlib import Path; p=Path('/tmp/maqam-stream-integrated.mid'); d=p.read_bytes(); assert d[:4] == b'MThd'; assert d[8:10] == b'\\x00\\x01'; assert int.from_bytes(d[10:12], 'big') == 5; assert len(d) > 300"
+      - name: Render automatic sayr melody arrangement
+        run: maqam-stream render-plan --input examples/auto_sayr_melody_smoke.json --output /tmp/maqam-stream-auto-sayr.mid
+      - name: Verify automatic sayr MIDI structure
+        run: python -c "from pathlib import Path; p=Path('/tmp/maqam-stream-auto-sayr.mid'); d=p.read_bytes(); assert d[:4] == b'MThd'; assert d[8:10] == b'\\x00\\x01'; assert int.from_bytes(d[10:12], 'big') == 5; assert len(d) > 300"
       - name: Upload generated MIDI demonstration
         uses: actions/upload-artifact@v4
         with:
