@@ -31,6 +31,28 @@ def genre_record(style_id, status="approved"):
     )
 
 
+
+
+
+def scale_record(status="unreviewed"):
+    return KnowledgeRecord(
+        "maqam-daw/maqamat.yaml", "maqamat", 0, "pelog_approx",
+        {
+            "name": {"en": "Pelog (approximate)", "ar": "بيلوج (تقريبي)"},
+            "cents": [0, 120, 270, 540, 670, 800, 950, 1200],
+            "microtonal": True,
+            "verify": True,
+            "todo": "Gamelan intonation differs by ensemble.",
+            "review_status": status,
+            "provenance": [{
+                "source_id": "scale:pelog:fixture",
+                "locator": "fixture:scale",
+                "license": "permission",
+            }],
+        },
+    )
+
+
 class IntegratedEngineTests(unittest.TestCase):
     def setUp(self):
         self.brief = SongBrief(
@@ -117,6 +139,30 @@ class IntegratedEngineTests(unittest.TestCase):
                 lambda source_map, brief: source_map,
                 operation="noop", explanation="No-op", scope="verse.drums",
             )
+
+    def test_requested_maqam_is_bound_through_scale_review_gate(self):
+        index = KnowledgeIndex([genre_record("pop"), scale_record("unreviewed")])
+        brief = SongBrief(
+            "Tonal", ("pop",), ("drums",), ("verse",), 5, "fixture-v1",
+            maqam="pelog_approx",
+        )
+        with self.assertRaisesRegex(ValueError, "cannot bind requested maqam/scale"):
+            start_session(brief, self.source_map, index)
+        session = start_session(
+            brief, self.source_map, index, require_production=False
+        )
+        self.assertEqual(session.scale_definition.scale_id, "pelog_approx")
+        self.assertFalse(session.scale_definition.production_eligible)
+        self.assertTrue(session.scale_definition.verify_source)
+
+    def test_approved_maqam_can_be_bound_for_production(self):
+        index = KnowledgeIndex([genre_record("pop"), scale_record("approved")])
+        brief = SongBrief(
+            "Tonal", ("pop",), ("drums",), ("verse",), 5, "fixture-v1",
+            maqam="pelog_approx",
+        )
+        session = start_session(brief, self.source_map, index)
+        self.assertTrue(session.scale_definition.production_eligible)
 
     def test_rulebook_is_retained_across_session_history(self):
         brief = SongBrief("Blend", ("pop", "trap"), ("drums",), ("verse",), 1, "v1")
