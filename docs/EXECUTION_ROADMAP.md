@@ -113,3 +113,15 @@ This adds a target orchestration layer above the existing deterministic render-p
 8. **Evaluation:** golden-song corpus, regression checks, listening rubric and FL Studio/Cubase audition.
 
 The source architecture contains unresolved contradictions around strictness, source-map shape, mixture weights and master-clock ownership. Resolve these in contracts before implementation. C19 in the completion ledger tracks this work separately from the existing engine workstreams.
+
+
+### C19 implementation progress
+
+The first executable contract/resolver slice is now in `src/maqam_stream/orchestration.py` with tests in `tests/test_orchestration.py`. It provides versioned immutable top-level contracts, role defaults plus section/role overrides, separate influence and mixture semantics, full brief-grid validation, field-specific clock precedence, user locks and conflict diagnostics.
+
+Next:
+1. Add strict JSON serialization/deserialization and schema fixtures.
+2. Connect source-map choices to actual genre knowledge records with research/approved eligibility policy.
+3. Define clock field semantics for tonic/tuning and section-level tempo/meter changes.
+4. Implement typed stage runner and immutable state transitions.
+5. Add explainability and state/version history before scoped rerolls.
