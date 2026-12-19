@@ -340,3 +340,8 @@ Duplicate instrument IDs contributed by multiple style sources are currently kep
 ## Structured intent candidate parser
 
 Added intent.py and tests/test_intent.py. It accepts one to four explicit candidate briefs, each with style IDs, a complete section×role SourceMap, confidence and explanation; it preserves hard/soft constraints and open questions. It validates source-map coverage and ensures every selected source style is declared by that candidate. Natural-language understanding remains the calling model's responsibility; this module does not pretend to parse free text.
+
+
+## SongBrief v0.2 intent coverage
+
+SongBrief now also carries weighted style preferences, mood tags, a BPM target or range, tonic, maqam/scale ID, vocal requirements, lyrics payload, references and arrangement strictness. All fields are validated and included in canonical serialization/state identity. Structured intent candidates can provide candidate-specific style weights. These are user intent values only; the master clock and musical engines still decide whether the requested tempo/tonic/maqam can be satisfied without violating reviewed source constraints.
