@@ -27,7 +27,9 @@ Each section supplies:
 - `name`, `bars`, and `energy`.
 - `harmony_progression_id` and explicit `harmony_root_midi`.
 - `bass_progression_id`.
-- `melody.events[]`, each with integer `start_quarters`, `duration_quarters`, `velocity`, and `octave`, plus either:
+- Either explicit `melody.events[]` or `melody.auto_generate: true`.
+- Automatic melody mode requires a selected reviewed `sayr_id`; it derives a deterministic starter phrase from that sayr and the section's energy. If `cadence_id` is supplied, the selected sayr must contain the cadence endpoint and the generated phrase closes on it. This is a usable first-draft phrase, not expert-authored melodic composition. Do not combine `auto_generate: true` with explicit events.
+- For explicit melody, each event has integer `start_quarters`, `duration_quarters`, `velocity`, and `octave`, plus either:
   - explicit `degree` within the selected tuning variant; or
   - `sayr_id` on the melody object and `sayr_step` on every event.
 - Optional `cadence_id`: the final melody degree must equal the last degree in that reviewed cadence.
@@ -55,5 +57,5 @@ Microtonal melody uses the existing monophonic pitch-bend channel. Microtonal ha
 - Every embedded maqam, chord, harmony progression, bass pattern, bass progression, and rhythm record must pass structural validation and explicit review-status gates.
 - Structured provenance fields must be present. Non-empty license metadata is not independent legal verification.
 - The MAQAM DAW source archive remains unchanged and research-only. Its Roman-numeral-like progression tokens and rhythm symbols are not automatically translated into executable records.
-- The compiler does not infer chord quality, harmonic function, chord roots, bass roots, sound-to-MIDI mappings, or melody degrees.
+- The compiler does not infer chord quality, harmonic function, chord roots, bass roots, sound-to-MIDI mappings, or maqam sayr. Automatic melody mode only realizes a sayr and cadence explicitly selected in the plan.
 - The original `generate` command remains unchanged.
