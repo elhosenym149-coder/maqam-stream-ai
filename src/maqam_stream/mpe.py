@@ -45,6 +45,7 @@ class MPETrack:
         self.member_channels = tuple(member_channels)
         self.pitch_bend_range_cents = pitch_bend_range_cents
         self.assignments: tuple[MPEAssignment, ...] = ()
+        self._rendered: bytes | None = None
 
     @staticmethod
     def _cc(channel: int, controller: int, value: int) -> bytes:
