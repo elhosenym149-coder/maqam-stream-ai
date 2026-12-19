@@ -22,6 +22,7 @@ from maqam_stream.orchestration import (
     resolve_section_meters,
     attach_section_meters,
     user_clock_locks_from_brief,
+    build_source_map_from_brief_styles,
 )
 
 
@@ -358,6 +359,31 @@ class OrchestrationContractTests(unittest.TestCase):
                 source_map, brief, KnowledgeIndex([record]), require_production=False
             )
 
+
+    def test_source_map_builder_uses_explicit_brief_style_weights(self):
+        brief = SongBrief(
+            "Weighted", ("pop", "afro"), ("drums", "bass"), ("verse",), 1, "v1",
+            style_weights={"pop": 0.7, "afro": 0.3},
+        )
+        source_map = build_source_map_from_brief_styles(
+            brief,
+            take_by_role={"drums": "rhythm_refs"},
+            influence_strength_by_style={"pop": 0.8},
+        )
+        drums = resolve_source_cell(source_map, "verse", "drums")
+        weights = {item.style_id: item.mixture_weight for item in drums.sources}
+        self.assertAlmostEqual(weights["pop"], 0.7)
+        self.assertAlmostEqual(weights["afro"], 0.3)
+        self.assertEqual(drums.sources[0].take, "rhythm_refs")
+        self.assertEqual(drums.sources[0].influence_strength, 0.8)
+        self.assertTrue(all(item.review_status == "research_only" for item in drums.sources))
+
+    def test_source_map_builder_rejects_unknown_role_and_style_overrides(self):
+        brief = SongBrief("Bad", ("pop",), ("drums",), ("verse",), 1, "v1")
+        with self.assertRaisesRegex(ValueError, "roles absent"):
+            build_source_map_from_brief_styles(brief, take_by_role={"bass": "all"})
+        with self.assertRaisesRegex(ValueError, "styles absent"):
+            build_source_map_from_brief_styles(brief, influence_strength_by_style={"jazz": 0.5})
 
     def test_user_clock_locks_extract_only_exact_values(self):
         exact = SongBrief(
