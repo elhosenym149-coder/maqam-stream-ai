@@ -864,3 +864,40 @@ def source_map_from_dict(data: Mapping[str, Any]) -> SourceMap:
         overrides=overrides,
         schema_version=str(data.get("schema_version", CONTRACT_VERSION)),
     )
+
+
+
+def build_source_map_from_brief_styles(
+    brief: SongBrief,
+    *,
+    take_by_role: Mapping[str, str] | None = None,
+    influence_strength_by_style: Mapping[str, float] | None = None,
+    review_status: str = "research_only",
+) -> SourceMap:
+    """Build a uniform role default map from explicit brief style weights.
+
+    This helper is opt-in. Per-role and per-section overrides remain available,
+    and unreviewed source IDs are never promoted by this constructor.
+    """
+    if not brief.styles:
+        raise ValueError("SongBrief must declare at least one style to build a source map")
+    takes = dict(take_by_role or {})
+    strengths = dict(influence_strength_by_style or {})
+    if set(takes) - set(brief.roles):
+        raise ValueError("take_by_role references roles absent from SongBrief")
+    if set(strengths) - set(brief.styles):
+        raise ValueError("influence_strength_by_style references styles absent from SongBrief")
+    weights = dict(brief.style_weights) or {style_id: 1.0 for style_id in brief.styles}
+    defaults: dict[str, tuple[SourceChoice, ...]] = {}
+    for role in brief.roles:
+        defaults[role] = tuple(
+            SourceChoice(
+                style_id=style_id,
+                take=takes.get(role, "default"),
+                influence_strength=strengths.get(style_id, 1.0),
+                mixture_weight=weights.get(style_id, 0.0),
+                review_status=review_status,
+            )
+            for style_id in brief.styles
+        )
+    return SourceMap(defaults=defaults)
