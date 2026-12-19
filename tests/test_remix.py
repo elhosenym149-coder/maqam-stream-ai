@@ -54,10 +54,11 @@ class RemixOperationsTests(unittest.TestCase):
     def test_shift_weight_rejects_unknown_source_and_zero_total(self):
         with self.assertRaisesRegex(ValueError, "not selected"):
             shift_source_weight(self.source_map, self.brief, "verse", "drums", "jazz", 1.0)
+        zeroed = shift_source_weight(
+            self.source_map, self.brief, "verse", "drums", "trap", 0.0
+        )
         with self.assertRaisesRegex(ValueError, "positive"):
-            shift_source_weight(
-                self.source_map, self.brief, "verse", "drums", "trap", 0.0
-            )
+            shift_source_weight(zeroed, self.brief, "verse", "drums", "afro", 0.0)
 
     def test_transfer_style_replaces_one_cell_only(self):
         changed = transfer_role_style(
