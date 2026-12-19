@@ -114,7 +114,7 @@ def resolve_lane_role(
         raise ValueError("source_lane must be a non-empty string")
     if source_path is not None and (not isinstance(source_path, str) or not source_path.strip()):
         raise ValueError("source_path must be a non-empty string when supplied")
-    normalized_path = source_path.replace("\\\\", "/") if source_path is not None else None
+    normalized_path = source_path.replace(chr(92), "/") if source_path is not None else None
     candidates: list[LaneRoleMapping] = []
     for item in mappings:
         mapping = item if isinstance(item, LaneRoleMapping) else LaneRoleMapping(**dict(item))
@@ -122,7 +122,7 @@ def resolve_lane_role(
             continue
         if mapping.source_path is None:
             candidates.append(mapping)
-        elif normalized_path is not None and mapping.source_path.replace("\\\\", "/") == normalized_path:
+        elif normalized_path is not None and mapping.source_path.replace(chr(92), "/") == normalized_path:
             candidates.append(mapping)
     if not candidates:
         return LaneRoleResolution(
