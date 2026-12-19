@@ -36,6 +36,32 @@ class StructuredIntentTests(unittest.TestCase):
         self.assertEqual(candidate.source_map.defaults["drums"][0].style_id, "pop")
         self.assertEqual(result.open_questions, ("Should the chorus switch meter?",))
 
+    def test_extended_intent_fields_and_candidate_style_weights_are_preserved(self):
+        value = payload()
+        value["mood"] = ["warm", "cinematic"]
+        value["tempo_preference"] = [92, 108]
+        value["tonic"] = "D"
+        value["maqam"] = "rast"
+        value["vocal"] = {"enabled": True, "register": "alto"}
+        value["lyrics"] = {"language": "ar"}
+        value["references"] = ["ref:demo"]
+        value["arrangement_strictness"] = 0.85
+        value["candidates"][0]["style_weights"] = {"pop": 1.0}
+        result = parse_intent_payload(value)
+        brief = result.candidates[0].brief
+        self.assertEqual(brief.mood, ("warm", "cinematic"))
+        self.assertEqual(brief.tempo_preference, (92.0, 108.0))
+        self.assertEqual(brief.tonic, "D")
+        self.assertEqual(brief.maqam, "rast")
+        self.assertEqual(brief.style_weights["pop"], 1.0)
+        self.assertEqual(brief.arrangement_strictness, 0.85)
+
+    def test_unknown_constraint_field_is_rejected(self):
+        value = payload()
+        value["constraints"]["guess"] = True
+        with self.assertRaisesRegex(ValueError, "unknown intent constraint fields"):
+            parse_intent_payload(value)
+
     def test_candidate_selection_is_explicit(self):
         result = parse_intent_payload(payload())
         self.assertEqual(select_intent_candidate(result, "candidate-a"), result.candidates[0])
