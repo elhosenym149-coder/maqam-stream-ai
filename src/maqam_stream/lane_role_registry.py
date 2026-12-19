@@ -31,6 +31,8 @@ class LaneRoleMapping:
             raise ValueError(f"unsupported canonical role {self.canonical_role!r}")
         if self.review_status not in REVIEW_STATES:
             raise ValueError(f"unsupported review_status {self.review_status!r}")
+        if self.provenance is not None and not isinstance(self.provenance, str):
+            raise ValueError("provenance must be a string when supplied")
         if self.confidence is not None:
             if isinstance(self.confidence, bool) or not isinstance(self.confidence, (int, float)):
                 raise ValueError("confidence must be a number in [0, 1]")
