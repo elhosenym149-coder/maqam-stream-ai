@@ -105,7 +105,7 @@ This project has a substantial working foundation and a tested four-track arrang
 
 ## C19 — Full composition orchestration architecture
 
-**Status:** Architecture source preserved and reviewed; implementation not started as an integrated orchestration layer.
+**Status:** Architecture source preserved and reviewed; orchestration contracts, source binding, deterministic stage runner and explicit genre structure slice implemented. Full musical orchestration remains in progress.
 
 - Source: `engine-architecture.yaml` v0.2, embedded in the preserved knowledge archive; standalone upload was confirmed byte-for-byte identical to the embedded YAML.
 - Review: [ENGINE_ARCHITECTURE_INTEGRATION.md](ENGINE_ARCHITECTURE_INTEGRATION.md).
@@ -141,3 +141,18 @@ No source example or walkthrough is production data. AI proposals remain advisor
 
 - Clock proposals now distinguish hard from soft: hard proposals override soft precedence; conflicting hard proposals are rejected.
 - Nested mapping deep-freeze and canonical serialization remain open; frozen dataclasses alone do not guarantee deep immutability.
+
+
+### C19 progress update — contract hardening, stage runner and structure slice
+
+**Implemented in code; current-head CI is pending.**
+
+- Deep immutability: nested mappings/lists are frozen for constraints, source maps, clock proposals/decisions and stage payloads.
+- Strict brief parsing: seeds must be true integers; booleans/floats/strings are rejected rather than coerced.
+- Source binding: each selected genre ID resolves through KnowledgeIndex to a concrete envelope ID. Caller-provided approval labels cannot bypass the index's review/provenance/license gate.
+- Deterministic stage runner: pipeline.py derives repeatable per-stage seeds, executes pure transforms, validates JSON-compatible output before committing a child state, records lineage and supports immutable scope locks/unlocks.
+- Explainability: explain_state emits a stable machine-readable report containing state lineage, seeds, payloads, diagnostics and locks.
+- Genre structure: structure.py compiles only explicit source section names and positive bar counts. Missing durations fail closed; explicit user overrides are recorded separately. Density curves, conditionals and free-form arrangement rules remain non-executable source data.
+- New tests: tests/test_pipeline.py, tests/test_structure.py, and expanded orchestration tests.
+
+**Acceptance still open:** current-head CI, actual archive version diff/import, production review of source cards, reviewed density semantics, tonic/tuning domain model, chord/progression source interpretation, rhythm glyph grammar, maqam regional/jins/sayr/cadence semantics, MPE, musical stage implementations, DAW audition and golden-song evaluation.
