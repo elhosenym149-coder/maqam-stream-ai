@@ -291,3 +291,8 @@ Added project_io.py with JSON export/import for complete EngineSession state: So
 ### Unified clock resolution from intent
 
 resolve_brief_master_clock now combines explicit SongBrief BPM/tonic locks with source proposals and section-specific meter proposals/locks. A scalar BPM is an exact user lock; a BPM range is retained as a preference and does not silently collapse to an arbitrary tempo. Section meter decisions remain separately attributable.
+
+
+### Session-to-MIDI render bridge
+
+Added session_renderer.py. It checks the arrangement plan against the active SongBrief and MasterClock (title, section order, exact/ranged tempo, tonic when numeric, maqam ID, global/section meter support), blocks research-mode sessions, and runs the existing reviewed-record MIDI compiler as a recorded renderer stage. The current arrangement compiler has one global meter; section-specific meter changes are explicitly rejected until renderer support exists.
