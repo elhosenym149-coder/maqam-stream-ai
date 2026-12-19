@@ -1,0 +1,97 @@
+import { Sequencer, WorkletSynthesizer } from "spessasynth_lib";
+import "./style.css";
+
+const $ = (id) => document.getElementById(id);
+const status = (message) => { $("engineStatus").textContent = message; };
+const gmNames = [
+"بيانو كبير","بيانو ساطع","بيانو كهربائي 1","بيانو كهربائي 2","هارپسیکورد","كلافينيت","سيلستا","غلوكنشبيل",
+"صندوق موسيقي","فيبرافون","ماريمبا","زيلوفون","أجراس أنبوبية","دولسيمر","أورغن هاموند","أورغن بير",
+"أكورديون","هارمونيكا","أكورديون تانغو","غيتار نايلون","غيتار فولاذي","غيتار جاز","غيتار نظيف","غيتار مكتوم",
+"غيتار مشوّه","هارمونيكس غيتار","باص أكوستيك","باص إصبع","باص ريشة","باص فريتلس","باص slap 1","باص slap 2",
+"كمان","فيولا","تشيلو","كونترباص","تريمولو سترينغز","بيتزكاتو","هارب","تيمباني",
+"سترينغز 1","سترينغز 2","سينث سترينغز 1","سينث سترينغز 2","كورال آه","كورال أوه","صوت سينث","أوركسترا هيت",
+"بوق","ترومبون","توبا","بوق مكتوم","هورن فرنسي","براس سيكشن","سينث براس 1","سينث براس 2",
+"ساكس سوبرانو","ساكس ألتو","ساكس تنور","ساكس باريتون","أوبوا","هورن إنجليزي","باسون","كلارينيت",
+"بيكولو","فلوت","ريكوردر","بان فلوت","زجاجة","شاكوهاتشي","صفارة","أوكارينا",
+"موج رصاصي","موج سن المنشار","كاليوپ","تشيف","شارانغ","صوت","خامس","باس+رصاصي",
+"نيو إيدج","دافئ","بوليسينث","كورال","قوس زجاجي","معدني","هالو","مسح",
+"مطر","موسيقى تصويرية","كريستال","جو","سطوع","غوبلن","إيكو","خيال علمي",
+"سيتار","بانجو","شاميسن","كوتو","كاليمبا","مزمار القربة","كمان شعبي","شاناي",
+"جرس","أغورا","ستيل درام","بلوك خشبي","تايكو","توميلوك","سينث درام","صنج عكسي",
+"فريت نويز","بريث نويز","سي شور","بيرد","تيليفون","هليكوبتر","تصفيق","طلقة"
+];
+let audioContext, synth, sequencer, midiBuffer, fontBuffer, tick;
+const gm = $("instrument");
+gmNames.forEach((name, index) => { const option=document.createElement("option"); option.value=index; option.textContent=`${String(index+1).padStart(3,"0")} · ${name}`; gm.append(option); });
+function formatTime(seconds) { if (!Number.isFinite(seconds)) return "00:00"; const n=Math.max(0,Math.floor(seconds)); return `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`; }
+function updateControls() {
+  const ready=Boolean(synth && sequencer && midiBuffer);
+  $("playBtn").disabled=!ready; $("pauseBtn").disabled=!ready; $("stopBtn").disabled=!ready;
+  $("seek").disabled=!ready; gm.disabled=!Boolean(synth); $("applyInstrument").disabled=!Boolean(synth);
+}
+async function ensureSynth() {
+  if (synth) return;
+  status("تهيئة محرك الصوت…");
+  audioContext = new AudioContext();
+  await audioContext.audioWorklet.addModule(new URL("../spessasynth_processor.min.js", import.meta.url));
+  synth = new WorkletSynthesizer(audioContext);
+  synth.connect(audioContext.destination);
+  await synth.isReady;
+}
+async function loadSoundFont(file) {
+  fontBuffer = await file.arrayBuffer();
+  await ensureSynth();
+  status("تحميل بنك الأصوات إلى المحرك…");
+  await synth.soundBankManager.addSoundBank(fontBuffer, "user-soundbank");
+  await synth.isReady;
+  $("fontName").textContent = file.name;
+  status("تم تحميل بنك الأصوات. حمّل ملف MIDI أو شغّل اختبار المفاتيح.");
+  updateControls();
+}
+async function loadMidi(file) {
+  midiBuffer = await file.arrayBuffer();
+  if (!synth) throw new Error("حمّل بنك أصوات SF2/SF3/DLS أولًا.");
+  if (sequencer) sequencer.pause();
+  sequencer = new Sequencer(synth);
+  sequencer.autoNextSong = false;
+  sequencer.loadNewSongList([{ binary: midiBuffer, fileName: file.name }]);
+  $("midiName").textContent=file.name;
+  $("trackTitle").textContent=file.name;
+  $("trackInfo").textContent="تم تحميل MIDI · جاهز للتشغيل";
+  $("duration").textContent="--:--";
+  $("seek").value=0;
+  updateControls();
+  status("ملف MIDI جاهز. اضغط تشغيل للاستماع.");
+}
+$("soundFont").addEventListener("change", async (event) => {
+  const file=event.target.files?.[0]; if (!file) return;
+  try { await loadSoundFont(file); } catch (error) { status(`تعذر تحميل بنك الأصوات: ${error.message}`); console.error(error); }
+});
+$("midiFile").addEventListener("change", async (event) => {
+  const file=event.target.files?.[0]; if (!file) return;
+  try { await loadMidi(file); } catch (error) { status(`تعذر تحميل MIDI: ${error.message}`); console.error(error); }
+});
+$("playBtn").addEventListener("click", async () => {
+  try { await audioContext.resume(); sequencer.play(); $("liveDot").classList.add("playing"); status("التشغيل جارٍ."); }
+  catch(error) { status(`خطأ تشغيل: ${error.message}`); }
+});
+$("pauseBtn").addEventListener("click", () => { sequencer?.pause(); $("liveDot").classList.remove("playing"); status("تم الإيقاف المؤقت."); });
+$("stopBtn").addEventListener("click", () => { if (!sequencer) return; sequencer.pause(); sequencer.currentTime=0; $("seek").value=0; $("elapsed").textContent="00:00"; $("liveDot").classList.remove("playing"); });
+$("seek").addEventListener("input", () => { if (sequencer?.duration) sequencer.currentTime=(Number($("seek").value)/1000)*sequencer.duration; });
+$("applyInstrument").addEventListener("click", () => { if (!synth) return; synth.programChange(0, Number(gm.value)); status(`تم اختيار ${gm.options[gm.selectedIndex].text} للقناة الأولى للاختبار.`); });
+const keyboardNotes=[60,62,64,65,67,69,71,72,74,76,77,79,81,83,84];
+const black=new Set([1,3,6,8,10]);
+keyboardNotes.forEach(note=>{
+  const key=document.createElement("button"); key.className=`key ${black.has(note%12)?"black":""}`; key.type="button"; key.title=`MIDI ${note}`; key.textContent=["دو","ري","مي","فا","صول","لا","سي"][note%12===0?0:([2,4,5,7,9,11].includes(note%12)?[2,4,5,7,9,11].indexOf(note%12)+1:0)]||"";
+  const start=async()=>{ if(!synth)return; await audioContext.resume(); synth.noteOn(0,note,105); };
+  const end=()=>{ if(synth)synth.noteOff(0,note); };
+  key.addEventListener("pointerdown",start); key.addEventListener("pointerup",end); key.addEventListener("pointerleave",end); key.addEventListener("pointercancel",end); $("keyboard").append(key);
+});
+tick=setInterval(()=>{
+  if(!sequencer)return;
+  const duration=sequencer.duration||0, current=sequencer.currentTime||0;
+  if(duration>0){ $("seek").value=String(Math.min(1000,Math.round(current/duration*1000))); $("elapsed").textContent=formatTime(current); $("duration").textContent=formatTime(duration); }
+  if(sequencer.paused)$("liveDot").classList.remove("playing");
+},150);
+window.addEventListener("beforeunload",()=>{clearInterval(tick);sequencer?.pause();synth?.destroy();});
+status("ابدأ بتحميل SoundFont بصيغة SF2 أو SF3 أو DLS من جهازك.");
