@@ -98,7 +98,9 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 ### Latest integrated arrangement verification — 19 December 2026
 
 - Commit: `9b65da43851d3069f76f67b261c0533b733c5210`.
-- Python workflow run `50416397506`: success; 141 unit/integration tests passed, including end-to-end arrangement compiler and local API render-plan tests.
-- Source archive workflow run `50416397540`: success; original ZIP integrity, safe extraction, harmony field audit, inventory, and adapter/index coverage passed.
+- Python workflow run `50416555635`: success; 142 unit/integration tests passed, including end-to-end arrangement compiler and local API render-plan tests.
+- Source archive workflow run `50416555621`: success; original ZIP integrity, safe extraction, harmony field audit, inventory, and adapter/index coverage passed.
 - The integrated plan is available through both `maqam-stream render-plan` and `POST /v1/render-plan`.
 - The original `generate` path remains unchanged. No external DAW audition or independent legal/musical certification is claimed.
+
+- CLI smoke test for `maqam-stream render-plan` passed; the local API endpoint was also exercised end-to-end.

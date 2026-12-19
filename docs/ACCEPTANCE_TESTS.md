@@ -41,7 +41,7 @@
 - Invalid review status, unknown references, meter/duration mismatch, invalid cadence/jins/ghammāz, and missing drum mappings are rejected.
 
 ## Verification status
-Python CI passed 141 unit/integration tests on commit `9b65da43851d3069f76f67b261c0533b733c5210`; the source archive validation workflow also passed on that commit. This verifies software structure and deterministic rendering, not musical authenticity, legal rights, or external DAW compatibility. A target-DAW import and listening review are still outstanding.
+Python CI passed 142 unit/integration tests on commit `ef865d62495391529b4be0cbaf4ad9d277d5d49d`; the source archive validation workflow also passed on that commit. This verifies software structure and deterministic rendering, not musical authenticity, legal rights, or external DAW compatibility. A target-DAW import and listening review are still outstanding.
 
 ## Musical review — required before calling this an arrangement engine
 - A musician reviews maqam intervals and phrase behavior.
