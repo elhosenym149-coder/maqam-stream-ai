@@ -46,6 +46,19 @@ class MPETrackTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "channels 2..16"):
             MPETrack("Bad", member_channels=(0,))
 
+    def test_upper_zone_uses_channels_adjacent_to_channel_sixteen_master(self):
+        track = MPETrack(
+            "Bass upper zone", member_channels=(14,), master_channel=15
+        )
+        track.render_events((PerformanceEvent("bass", 0, 240, 6050, 90),))
+        self.assertEqual(track.assignments[0].channel, 14)
+
+    def test_upper_zone_rejects_noncontiguous_member_channels(self):
+        with self.assertRaisesRegex(ValueError, "contiguous"):
+            MPETrack(
+                "Invalid upper zone", member_channels=(13,), master_channel=15
+            )
+
     def test_track_must_be_rendered_before_midi_container_use(self):
         track = MPETrack("Unrendered", member_channels=(1,))
         with self.assertRaisesRegex(RuntimeError, "render_events"):
