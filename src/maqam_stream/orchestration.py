@@ -269,8 +269,8 @@ def resolve_master_clock(
         winner = next((source_id for source_id in order if source_id in contenders), None)
         if winner is None:
             continue
-        values = {by_id[source_id].values[field_name] for source_id in contenders}
-        conflict = len(values) > 1
+        proposed_values = [by_id[source_id].values[field_name] for source_id in contenders]
+        conflict = any(value != proposed_values[0] for value in proposed_values[1:])
         decisions[field_name] = ClockFieldDecision(
             field_name, by_id[winner].values[field_name], winner, contenders, conflict
         )
@@ -316,3 +316,36 @@ class SongState:
             raise ValueError("SongState state_id is required")
         if any(not scope.strip() for scope in self.locked_scopes):
             raise ValueError("locked scopes must be non-empty strings")
+
+
+
+def validate_source_map_for_brief(source_map: SourceMap, brief: SongBrief) -> tuple[ResolvedSourceCell, ...]:
+    """Resolve every requested role in every section; fail on any missing cell."""
+    cells = []
+    for section in brief.sections:
+        for role in brief.roles:
+            cells.append(resolve_source_cell(source_map, section, role))
+    return tuple(cells)
+
+
+def validate_master_clock_values(clock: MasterClock) -> None:
+    """Apply basic transport-level checks without guessing musical interpretations."""
+    tempo = clock.decisions.get("tempo_bpm")
+    if tempo is not None:
+        value = tempo.value
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not 20 <= value <= 400:
+            raise ValueError("master-clock tempo_bpm must be numeric and between 20 and 400")
+    meter = clock.decisions.get("meter")
+    if meter is not None:
+        value = meter.value
+        if (
+            not isinstance(value, tuple) or len(value) != 2
+            or any(not isinstance(part, int) or isinstance(part, bool) for part in value)
+            or not 1 <= value[0] <= 32 or value[1] not in {1, 2, 4, 8, 16, 32}
+        ):
+            raise ValueError("master-clock meter must be a (numerator, denominator) integer tuple")
+    swing = clock.decisions.get("swing")
+    if swing is not None:
+        value = swing.value
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not 0.0 <= value <= 1.0:
+            raise ValueError("master-clock swing must be numeric and between 0 and 1")
