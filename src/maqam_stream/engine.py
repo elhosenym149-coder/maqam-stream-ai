@@ -28,6 +28,18 @@ from .orchestration import (
     validate_source_map_for_brief,
 )
 from .pipeline import StageFunction, execute_stage
+from .role_profiles import RoleProfile, extract_role_profile
+
+
+@dataclass(frozen=True)
+class BoundRoleProfile:
+    section: str
+    role: str
+    style_id: str
+    take: str
+    mixture_weight: float
+    influence_strength: float
+    profile: RoleProfile
 
 
 @dataclass(frozen=True)
@@ -35,6 +47,7 @@ class EngineSession:
     state: SongState
     history: VersionTree
     source_bindings: tuple[SourceMapKnowledgeBinding, ...]
+    role_profiles: tuple[BoundRoleProfile, ...]
     blend_cells: tuple[BlendCellResolution, ...]
     diagnostics: tuple[Any, ...]
     require_production: bool
@@ -101,6 +114,28 @@ def _inspect_sources(
     binding = resolve_source_map_knowledge(
         source_map, brief, knowledge_index, require_production=require_production
     )
+    role_profiles: list[BoundRoleProfile] = []
+    for item in binding.bindings:
+        resolution = knowledge_index.lookup_knowledge_id(
+            item.knowledge_id, include_research=not require_production
+        )
+        if resolution.record is None:
+            raise ValueError(
+                f"cannot resolve exact knowledge envelope {item.knowledge_id!r}: {resolution.status}"
+            )
+        profile = extract_role_profile(
+            resolution.record, item.role, take=item.take,
+            require_production=require_production,
+        )
+        role_profiles.append(BoundRoleProfile(
+            section=item.section,
+            role=item.role,
+            style_id=item.style_id,
+            take=item.take,
+            mixture_weight=item.mixture_weight,
+            influence_strength=item.influence_strength,
+            profile=profile,
+        ))
     blend = resolve_style_blend(
         source_map,
         brief,
@@ -109,7 +144,7 @@ def _inspect_sources(
         require_reviewed_rules=require_production,
     )
     diagnostics = (*binding.diagnostics, *(item for cell in blend for item in cell.diagnostics))
-    return binding.bindings, blend, diagnostics
+    return binding.bindings, tuple(role_profiles), blend, diagnostics
 
 
 def start_session(
@@ -123,7 +158,7 @@ def start_session(
 ) -> EngineSession:
     """Create a session only after source eligibility and style-blend checks."""
     rulebook = blend_rulebook or BlendRuleBook(())
-    bindings, blend, diagnostics = _inspect_sources(
+    bindings, role_profiles, blend, diagnostics = _inspect_sources(
         brief, source_map, knowledge_index, rulebook, require_production
     )
     state_id = _state_id(brief, source_map, master_clock, None, "create")
@@ -132,6 +167,7 @@ def start_session(
         state=state,
         history=create_version_tree(state),
         source_bindings=bindings,
+        role_profiles=role_profiles,
         blend_cells=blend,
         diagnostics=diagnostics,
         require_production=require_production,
@@ -201,6 +237,7 @@ def apply_source_map_remix(
         state=new_state,
         history=history,
         source_bindings=bindings,
+        role_profiles=role_profiles,
         blend_cells=blend,
         diagnostics=diagnostics,
         require_production=session.require_production,
@@ -237,7 +274,7 @@ def redo_session(
         state.brief, state.source_map, knowledge_index,
         rulebook, session.require_production,
     )
-    return EngineSession(state, history, bindings, blend, diagnostics, session.require_production, rulebook)
+    return EngineSession(state, history, bindings, role_profiles, blend, diagnostics, session.require_production, rulebook)
 
 
 def checkout_session(
