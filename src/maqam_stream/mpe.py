@@ -39,8 +39,8 @@ class MPETrack:
             raise ValueError("MPE lower-zone member channels must be MIDI channels 2..16")
         if type(pitch_bend_range_cents) is not int or pitch_bend_range_cents <= 0:
             raise ValueError("pitch_bend_range_cents must be a positive integer")
-        if pitch_bend_range_cents % 100:
-            raise ValueError("pitch bend range must be a whole number of semitones for this RPN renderer")
+        if pitch_bend_range_cents > 12799:
+            raise ValueError("pitch bend range exceeds MIDI RPN sensitivity limits")
         self.name = name
         self.member_channels = tuple(member_channels)
         self.pitch_bend_range_cents = pitch_bend_range_cents
@@ -76,10 +76,10 @@ class MPETrack:
             MidiEvent(0, 0, self._cc(master, 100, 127)),
         ))
 
-        semitones = self.pitch_bend_range_cents // 100
+        semitones, cents = divmod(self.pitch_bend_range_cents, 100)
         for channel in self.member_channels:
             for controller, value in (
-                (101, 0), (100, 0), (6, semitones), (38, 0), (101, 127), (100, 127)
+                (101, 0), (100, 0), (6, semitones), (38, cents), (101, 127), (100, 127)
             ):
                 midi_events.append(MidiEvent(0, 0, self._cc(channel, controller, value)))
 
