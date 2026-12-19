@@ -82,6 +82,7 @@ def execute_stage(
         payload=normalized,
         diagnostics=(),
         seed=seed,
+        scope=scope,
     )
     return replace(
         state,
