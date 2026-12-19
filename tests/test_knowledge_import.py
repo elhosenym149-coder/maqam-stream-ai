@@ -5,6 +5,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
+from maqam_stream.knowledge_index import KnowledgeIndex
 from maqam_stream.knowledge_import import (
     load_knowledge_archive,
     load_knowledge_directory,
@@ -127,6 +128,34 @@ class KnowledgeImportTests(unittest.TestCase):
             report = load_knowledge_archive(archive)
             self.assertEqual(len(report.records), 2)
             self.assertTrue(any("Duplicate stable ID 'same'" in item for item in report.warnings))
+
+
+    def test_knowledge_index_can_load_archive_and_keeps_review_gate_closed(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML optional dependency is not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "knowledge.zip"
+            genre = (
+                "id: test.genre\\n"
+                "names: {en: Test Genre}\\n"
+                "taxonomy: {level: subgenre}\\n"
+                "rhythms: [{ref: test_rhythm, weight: 1.0}]\\n"
+            )
+            rhythm = "test_rhythm:\\n  name: {en: Test Rhythm}\\n"
+            with zipfile.ZipFile(archive, "w") as bundle:
+                bundle.writestr("maqam-daw/test_genres.yaml", genre)
+                bundle.writestr("maqam-daw/rhythms.test.yaml", rhythm)
+
+            index = KnowledgeIndex.from_archive(archive)
+            self.assertEqual(index.archive_sha256, hashlib.sha256(archive.read_bytes()).hexdigest())
+            self.assertEqual(index.production_record_count, 0)
+            self.assertEqual(index.lookup("genre", "test.genre").status, "blocked")
+            resolved = index.resolve_genre_profile("test.genre", include_research=True)
+            self.assertEqual(resolved.genre.status, "research_only")
+            self.assertEqual(resolved.references[0].resolution.status, "research_only")
+            self.assertTrue(all(record.source_sha256 for record in index.research_records))
 
 
 if __name__ == "__main__":
