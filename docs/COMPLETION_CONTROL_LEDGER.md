@@ -156,3 +156,15 @@ No source example or walkthrough is production data. AI proposals remain advisor
 - New tests: tests/test_pipeline.py, tests/test_structure.py, and expanded orchestration tests.
 
 **Acceptance still open:** current-head CI, actual archive version diff/import, production review of source cards, reviewed density semantics, tonic/tuning domain model, chord/progression source interpretation, rhythm glyph grammar, maqam regional/jins/sayr/cadence semantics, MPE, musical stage implementations, DAW audition and golden-song evaluation.
+
+
+## Style blend compatibility slice
+
+Added src/maqam_stream/blend.py and tests/test_blend.py.
+
+- Pairwise style compatibility is represented by explicit, provenance-linked BlendCompatibilityRule records.
+- A missing pair rule fails closed by default; inspection mode can return a BLEND_RULE_MISSING diagnostic without inventing a score.
+- Blocked or incompatible pairs fail; production resolution requires reviewed/approved rules.
+- Mixture weights and influence strengths remain separate and are not collapsed into an undocumented "effective" score.
+- The resolver covers every section × role cell in the brief.
+- No compatibility matrix has been invented for the 206 imported genre cards. Until reviewed rules are supplied, multi-style blends cannot be certified for production.
