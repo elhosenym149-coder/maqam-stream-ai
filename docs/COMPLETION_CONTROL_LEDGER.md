@@ -332,3 +332,8 @@ resolve_brief_master_clock now combines explicit SongBrief BPM/tonic locks with 
 ### Session-to-MIDI render bridge
 
 Added session_renderer.py. It checks the arrangement plan against the active SongBrief and MasterClock (title, section order, exact/ranged tempo, tonic when numeric, maqam ID, global/section meter support), blocks research-mode sessions, and runs the existing reviewed-record MIDI compiler as a recorded renderer stage. The current arrangement compiler has one global meter; section-specific meter changes are explicitly rejected until renderer support exists.
+
+
+## Latest verified CI checkpoint
+
+Branch HEAD c9cc01d526250d4f9a340cfc5d2051728efff881: 315 unit tests passed; the existing example MIDI generation smoke test and MIDI Type 1 header check passed; repository source-archive validation passed. This does not mean the newly attached v2 ZIP has been committed—the v2 archive remains separately audited and its binary still needs repository import/versioning.
