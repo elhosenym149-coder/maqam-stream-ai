@@ -36,3 +36,8 @@ Do not mark the engine production-ready until:
 4. the MPE path is wired through the complete arranger and MIDI renderer;
 5. production audio processing and stems are implemented or explicitly delegated to a DAW;
 6. integration tests are auditioned in FL Studio and Cubase.
+
+
+### Session-to-MIDI render bridge
+
+Added session_renderer.py. It checks the arrangement plan against the active SongBrief and MasterClock (title, section order, exact/ranged tempo, tonic when numeric, maqam ID, global/section meter support), blocks research-mode sessions, and runs the existing reviewed-record MIDI compiler as a recorded renderer stage. The current arrangement compiler has one global meter; section-specific meter changes are explicitly rejected until renderer support exists.
