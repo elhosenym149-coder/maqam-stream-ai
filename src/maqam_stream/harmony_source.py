@@ -63,6 +63,28 @@ def parse_chord_symbol(token: str) -> dict[str, Any]:
     }
 
 
+def parse_progression_formula(formula: str) -> dict[str, Any]:
+    """Split a hyphen-delimited Roman-numeral-like formula without resolving it.
+
+    This is lexical analysis only: terms remain symbolic and receive no root,
+    chord quality, tonal function, timing, or MIDI interpretation.
+    """
+    if not isinstance(formula, str) or not formula.strip():
+        return {"raw": formula, "terms": [], "parse_status": "unresolved"}
+    raw = formula.strip()
+    parts = raw.split("-")
+    terms = [parse_chord_symbol(part) for part in parts]
+    valid = all(part and item["parse_status"] == "symbolic_unresolved"
+                for part, item in zip(parts, terms))
+    return {
+        "raw": formula,
+        "terms": terms,
+        "separator": "-",
+        "parse_status": "symbolic_unresolved" if valid else "unresolved",
+        "review_required": True,
+    }
+
+
 def normalize_source_progression(record_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     """Preserve source units and tokenize symbols without assigning durations."""
     name = payload.get("name")

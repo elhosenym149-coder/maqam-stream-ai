@@ -4,6 +4,7 @@ from maqam_stream.harmony_source import (
     normalize_source_chord,
     normalize_source_progression,
     parse_chord_symbol,
+    parse_progression_formula,
 )
 
 
@@ -48,6 +49,26 @@ class HarmonySourceNormalizationTests(unittest.TestCase):
         parsed = parse_chord_symbol("not-a-chord")
         self.assertEqual(parsed["raw"], "not-a-chord")
         self.assertEqual(parsed["parse_status"], "unresolved")
+
+    def test_progression_formula_is_split_into_symbolic_terms_only(self):
+        parsed = parse_progression_formula("i-bVII-bVI-V")
+        self.assertEqual(parsed["parse_status"], "symbolic_unresolved")
+        self.assertEqual([term["raw"] for term in parsed["terms"]],
+                         ["i", "bVII", "bVI", "V"])
+        self.assertEqual(parsed["terms"][1]["accidental"], "b")
+        self.assertEqual(parsed["terms"][1]["roman_degree"], "VII")
+        self.assertTrue(parsed["review_required"])
+        self.assertNotIn("root_midi", parsed)
+        self.assertNotIn("duration_quarters", parsed)
+
+    def test_progression_formula_rejects_empty_or_unknown_terms_without_dropping_them(self):
+        parsed = parse_progression_formula("i--V")
+        self.assertEqual(parsed["parse_status"], "unresolved")
+        self.assertEqual(len(parsed["terms"]), 3)
+        self.assertEqual(parsed["terms"][1]["raw"], "")
+        unknown = parse_progression_formula("i-modal_vamp-V")
+        self.assertEqual(unknown["parse_status"], "unresolved")
+        self.assertEqual(unknown["terms"][1]["raw"], "modal_vamp")
 
 
 if __name__ == "__main__":
