@@ -1,0 +1,16 @@
+name: Temporary source archive export
+on:
+  push:
+    branches:
+      - knowledge/import-maqam-daw-source
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: existing-source-archive
+          path: knowledge/source/maqam-daw-knowledge.zip
+          if-no-files-found: error
+          retention-days: 1
