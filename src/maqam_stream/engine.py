@@ -38,6 +38,7 @@ class EngineSession:
     blend_cells: tuple[BlendCellResolution, ...]
     diagnostics: tuple[Any, ...]
     require_production: bool
+    blend_rulebook: BlendRuleBook
 
 
 def _jsonable(value: Any) -> Any:
@@ -121,7 +122,7 @@ def start_session(
     require_production: bool = True,
 ) -> EngineSession:
     """Create a session only after source eligibility and style-blend checks."""
-    rulebook = blend_rulebook or BlendRuleBook(())
+    rulebook = blend_rulebook or session.blend_rulebook
     bindings, blend, diagnostics = _inspect_sources(
         brief, source_map, knowledge_index, rulebook, require_production
     )
@@ -134,6 +135,7 @@ def start_session(
         blend_cells=blend,
         diagnostics=diagnostics,
         require_production=require_production,
+        blend_rulebook=rulebook,
     )
 
 
@@ -202,6 +204,7 @@ def apply_source_map_remix(
         blend_cells=blend,
         diagnostics=diagnostics,
         require_production=session.require_production,
+        blend_rulebook=rulebook,
     )
 
 
@@ -215,9 +218,9 @@ def undo_session(
     state = history.snapshots[history.active_state_id]
     bindings, blend, diagnostics = _inspect_sources(
         state.brief, state.source_map, knowledge_index,
-        blend_rulebook or BlendRuleBook(()), session.require_production,
+        blend_rulebook or session.blend_rulebook, session.require_production,
     )
-    return EngineSession(state, history, bindings, blend, diagnostics, session.require_production)
+    return EngineSession(state, history, bindings, blend, diagnostics, session.require_production, blend_rulebook or session.blend_rulebook)
 
 
 def redo_session(
