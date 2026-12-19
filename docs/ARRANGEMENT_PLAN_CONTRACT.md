@@ -1,6 +1,6 @@
 # Integrated Arrangement Plan Contract — v1.0
 
-Status: implemented as an opt-in orchestration path through `maqam-stream render-plan`.
+Status: implemented as an opt-in orchestration path through the `maqam-stream render-plan` CLI and local API endpoint `POST /v1/render-plan`.
 
 ## Purpose
 
