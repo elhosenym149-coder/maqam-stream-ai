@@ -248,3 +248,8 @@ The integrated engine now resolves each exact knowledge envelope ID through Know
 ## Scale-backed melody execution
 
 melody.py now converts its generic phrase-contour output into absolute-cent PerformanceEvents using ScaleDefinition.pitch_class_cents. The generated line is deterministic by seed, clipped to the next onset to avoid unintended overlaps, and validated against the explicit InstrumentProfile. Production mode requires an approved scale; research mode can inspect approximate/unreviewed scales without promoting them. This is still a generic contour grammar—not a reviewed maqam sayr/jins/cadence interpreter, ornament library or lyric prosody engine.
+
+
+## Source-driven arranger foundation
+
+Added arranger.py and tests/test_arranger.py. It reads explicit instrument-role entries from bound role profiles, filters by declared role, always includes core instruments unless user-muted, and selects common/optional instruments only when the user supplies explicit inclusion probabilities or overrides. Conditional rules can modify inclusion weights per section/context; every result records probability, reason, source style/record, techniques and blend weights. Missing optional probabilities are diagnosed rather than guessed. This does not yet resolve instrument IDs to actual sample libraries or synth patches.
