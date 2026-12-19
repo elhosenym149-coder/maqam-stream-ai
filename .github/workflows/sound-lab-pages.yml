@@ -27,6 +27,11 @@ jobs:
       - name: Build Sound Lab
         working-directory: sound-lab
         run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check local AI bridge
+        run: python -m py_compile sound-lab/ai-bridge/server.py
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
