@@ -130,6 +130,39 @@ class ArrangementCompilerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "per-note pitch channels/MPE"):
             compile_arrangement_plan(bad, "unused.mid")
 
+
+    def test_jins_segment_and_ghammaz_landmark_are_enforced(self):
+        section = {**PLAN["sections"][0], "melody": {
+            **PLAN["sections"][0]["melody"],
+            "jins_segments": [{"jins_id": "upper-jins", "start_event": 1, "end_event": 4}],
+            "ghammaz_event_index": 3,
+        }}
+        with tempfile.TemporaryDirectory() as tmp:
+            result = compile_arrangement_plan({**PLAN, "sections": [section]},
+                                              Path(tmp) / "jins-valid.mid")
+            self.assertEqual(result["tuning_variant_id"], "regional-a")
+        bad_section = {**section, "melody": {
+            **section["melody"],
+            "jins_segments": [{"jins_id": "upper-jins", "start_event": 0, "end_event": 4}],
+        }}
+        with self.assertRaisesRegex(ValueError, "leaves selected jins"):
+            compile_arrangement_plan({**PLAN, "sections": [bad_section]}, "unused.mid")
+
+    def test_ghammaz_landmark_must_match_reviewed_degree(self):
+        section = {**PLAN["sections"][0], "melody": {
+            **PLAN["sections"][0]["melody"], "ghammaz_event_index": 0,
+        }}
+        with self.assertRaisesRegex(ValueError, "does not use the maqam ghammaz degree"):
+            compile_arrangement_plan({**PLAN, "sections": [section]}, "unused.mid")
+
+    def test_rhythm_stroke_cannot_overrun_bar(self):
+        rhythm = {**RHYTHM, "strokes": [
+            *RHYTHM["strokes"],
+            {"position": 7, "sound": "dum", "accent": "strong", "duration_ticks": 500},
+        ]}
+        with self.assertRaisesRegex(ValueError, "crosses the bar boundary"):
+            compile_arrangement_plan({**PLAN, "rhythm": rhythm}, "unused.mid")
+
     def test_fractional_quarter_section_is_not_silently_rounded(self):
         bad = {**PLAN, "meter": {"numerator": 5, "denominator": 8},
                "rhythm": {**RHYTHM, "meter": {"numerator": 5, "denominator": 8}},

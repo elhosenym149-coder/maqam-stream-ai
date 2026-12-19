@@ -117,6 +117,7 @@ def _prepare_plan(plan: Any) -> dict[str, Any]:
         bass_patterns[pattern["pattern_id"]] = pattern
     bass_progressions: dict[str, dict[str, Any]] = {}
     for item in bass_data.get("progressions", []):
+        _require(isinstance(item, dict), "bass progression must be an object")
         _reviewed(item, "bass progression")
         _validate_provenance(item, "bass progression")
         pid = item.get("progression_id")
@@ -229,10 +230,34 @@ def _prepare_plan(plan: Any) -> dict[str, Any]:
         if cadence_degrees is not None:
             _require(bool(resolved_degrees) and resolved_degrees[-1] == cadence_degrees[-1],
                      f"section {name!r} final melody degree does not match selected cadence endpoint")
+        jins_segments = melody.get("jins_segments", [])
+        _require(isinstance(jins_segments, list), f"section {name!r} jins_segments must be an array")
+        jins_by_id = {item["id"]: item for item in maqam["ajnas"]}
+        for segment in jins_segments:
+            _require(isinstance(segment, dict), "jins segment must be an object")
+            jins_id = segment.get("jins_id")
+            start_event, end_event = segment.get("start_event"), segment.get("end_event")
+            _require(jins_id in jins_by_id, f"section {name!r} references unknown jins_id")
+            _require(type(start_event) is int and type(end_event) is int
+                     and 0 <= start_event < end_event <= len(resolved_degrees),
+                     "jins segment must use a valid half-open event index range")
+            allowed_degrees = set(jins_by_id[jins_id]["degrees"])
+            _require(all(degree in allowed_degrees
+                         for degree in resolved_degrees[start_event:end_event]),
+                     f"section {name!r} melody leaves selected jins {jins_id!r} degree set")
+        ghammaz_event_index = melody.get("ghammaz_event_index")
+        if ghammaz_event_index is not None:
+            _require(type(maqam["ghammaz_degree"]) is int,
+                     "maqam has no reviewed ghammaz_degree to bind")
+            _require(type(ghammaz_event_index) is int
+                     and 0 <= ghammaz_event_index < len(resolved_degrees),
+                     "ghammaz_event_index is out of range")
+            _require(resolved_degrees[ghammaz_event_index] == maqam["ghammaz_degree"],
+                     f"section {name!r} selected ghammaz event does not use the maqam ghammaz degree")
 
     return {
         "tempo_bpm": tempo, "meter": meter, "root_midi": root_midi,
-        "maqam": maqam, "intervals_cents": intervals,
+        "maqam": maqam, "tuning_variant_id": variant_id, "intervals_cents": intervals,
         "chords": chords, "harmony_progressions": progressions,
         "bass_patterns": bass_patterns, "bass_progressions": bass_progressions,
         "rhythm": rhythm, "drum_map": drum_map,
@@ -306,6 +331,10 @@ def compile_arrangement_plan(plan: Any, output_path: str | Path) -> dict[str, An
                     continue
                 tick = bar_start + stroke["position"] * subdivision_ticks
                 duration = stroke.get("duration_ticks", data["default_drum_duration_ticks"])
+                _require(stroke["position"] < cycle_length,
+                         "rhythm stroke position exceeds the selected cycle")
+                _require(stroke["position"] * subdivision_ticks + duration <= bar_ticks,
+                         "rhythm stroke duration crosses the bar boundary")
                 note = data["drum_map"][stroke["sound"]]
                 accent_factor = {"weak": 0.78, "medium": 0.9, "strong": 1.0}[stroke["accent"]]
                 velocity = stroke.get("velocity", round(90 * accent_factor * (0.65 + section["energy"] * 0.35)))
@@ -321,15 +350,13 @@ def compile_arrangement_plan(plan: Any, output_path: str | Path) -> dict[str, An
         "tempo_bpm": data["tempo_bpm"],
         "meter": f"{numerator}/{denominator}",
         "maqam_id": data["maqam"]["maqam_id"],
-        "tuning_variant_id": next(
-            item["id"] for item in data["maqam"]["tuning_variants"]
-            if item["intervals_cents"] == data["intervals_cents"]
-        ),
+        "tuning_variant_id": data["tuning_variant_id"],
         "sections": [{"name": item["name"], "bars": item["bars"]} for item in data["sections"]],
         "total_bars": sum(item["bars"] for item in data["sections"]),
         "tracks": ["melody", "bass", "harmony", "drums"],
         "knowledge_status": "all embedded records passed explicit production review gates",
         "warnings": [
+            "Review-status and provenance fields passed schema gates; this is not independent proof of legal rights or musical authenticity.",
             "This compiler uses explicit reviewed records only; it does not infer harmony, bass roots, or melody degrees.",
             "Drum sound-to-MIDI mapping is explicitly supplied by the arrangement plan.",
             "Harmony and bass renderers reject microtonal notes until per-note channel/MPE export is available.",
