@@ -52,6 +52,7 @@ maqam-stream serve --host 127.0.0.1 --port 8765
 ```
 - `GET /health`
 - `POST /v1/generate` with the same JSON brief used by the CLI.
+- `POST /v1/render-plan` with a JSON document following [the integrated arrangement plan contract](docs/ARRANGEMENT_PLAN_CONTRACT.md).
 
 ## Architecture and knowledge
 - [Project charter](docs/PROJECT_CHARTER.md)

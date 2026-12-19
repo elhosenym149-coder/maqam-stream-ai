@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from .brief import parse_brief
 from .generator import generate_arrangement
+from .arrangement import compile_arrangement_plan
 
 
 MAX_REQUEST_BYTES = 1_000_000
@@ -43,7 +44,7 @@ def create_server(host: str = "127.0.0.1", port: int = 8765, output_dir: str | P
                 self._send(404, {"error": "not_found"})
 
         def do_POST(self) -> None:
-            if self.path != "/v1/generate":
+            if self.path not in {"/v1/generate", "/v1/render-plan"}:
                 self._send(404, {"error": "not_found"})
                 return
             if not self._origin_is_local():
@@ -58,13 +59,19 @@ def create_server(host: str = "127.0.0.1", port: int = 8765, output_dir: str | P
                     self._send(413, {"error": "request_size_invalid", "max_bytes": MAX_REQUEST_BYTES})
                     return
                 data = json.loads(self.rfile.read(length).decode("utf-8"))
-                brief = parse_brief(data)
                 output = destination / f"arrangement_{uuid4().hex[:12]}.mid"
-                result = generate_arrangement(brief, str(output))
+                if self.path == "/v1/generate":
+                    brief = parse_brief(data)
+                    result = generate_arrangement(brief, str(output))
+                    error_code = "invalid_brief"
+                else:
+                    result = compile_arrangement_plan(data, str(output))
+                    error_code = "invalid_arrangement_plan"
                 result["output"] = str(output)
                 self._send(200, result)
             except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
-                self._send(400, {"error": "invalid_brief", "message": str(exc)})
+                error_code = "invalid_arrangement_plan" if self.path == "/v1/render-plan" else "invalid_brief"
+                self._send(400, {"error": error_code, "message": str(exc)})
             except Exception as exc:
                 self._send(500, {"error": "generation_failed", "message": str(exc)})
 

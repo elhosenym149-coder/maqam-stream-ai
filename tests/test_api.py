@@ -64,6 +64,34 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, 400)
         self.with_server(check)
 
+    def test_render_plan_endpoint_rejects_invalid_plan(self):
+        def check(base):
+            request = Request(
+                base + "/v1/render-plan",
+                data=b'{"schema_version":"0.0"}',
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(HTTPError) as caught:
+                urlopen(request)
+            self.assertEqual(caught.exception.code, 400)
+            payload = json.loads(caught.exception.read())
+            self.assertEqual(payload["error"], "invalid_arrangement_plan")
+        self.with_server(check)
+
+    def test_render_plan_endpoint_blocks_cross_origin(self):
+        def check(base):
+            request = Request(
+                base + "/v1/render-plan",
+                data=b'{}',
+                headers={"Content-Type": "application/json", "Origin": "http://evil.example"},
+                method="POST",
+            )
+            with self.assertRaises(HTTPError) as caught:
+                urlopen(request)
+            self.assertEqual(caught.exception.code, 403)
+        self.with_server(check)
+
     def test_cross_origin_request_is_blocked(self):
         def check(base):
             request = Request(
