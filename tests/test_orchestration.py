@@ -358,5 +358,42 @@ class OrchestrationContractTests(unittest.TestCase):
             )
 
 
+    def test_extended_song_brief_fields_round_trip(self):
+        brief = SongBrief(
+            "Extended",
+            ("pop", "afro"),
+            ("drums", "melody"),
+            ("verse", "chorus"),
+            77,
+            "knowledge-v2",
+            style_weights={"pop": 0.65, "afro": 0.35},
+            mood=("warm", "uplifting"),
+            tempo_preference=(92, 108),
+            tonic="D",
+            maqam="rast",
+            vocal={"enabled": True, "register": "alto"},
+            lyrics={"language": "ar", "theme": "hope"},
+            references=("ref:demo-1",),
+            arrangement_strictness=0.8,
+        )
+        restored = song_brief_from_dict(song_brief_to_dict(brief))
+        self.assertEqual(restored, brief)
+        self.assertEqual(restored.style_weights["pop"], 0.65)
+        self.assertEqual(restored.tempo_preference, (92.0, 108.0))
+        self.assertEqual(restored.maqam, "rast")
+
+    def test_song_brief_rejects_invalid_style_weights_and_tempo(self):
+        with self.assertRaisesRegex(ValueError, "positive total"):
+            SongBrief(
+                "Bad", ("pop",), ("drums",), ("verse",), 1, "v1",
+                style_weights={"pop": 0.0},
+            )
+        with self.assertRaisesRegex(ValueError, "tempo_preference"):
+            SongBrief(
+                "Bad", ("pop",), ("drums",), ("verse",), 1, "v1",
+                tempo_preference=500,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
