@@ -35,9 +35,11 @@ def _digest(value: Any) -> str:
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
-def stage_seed(state: SongState, stage: str) -> int:
-    """Derive a stable 64-bit seed from brief seed, state identity and stage name."""
-    material = f"{state.brief.seed}:{state.state_id}:{stage}".encode("utf-8")
+def stage_seed(state: SongState, stage: str, reroll_index: int = 0) -> int:
+    """Derive a stable 64-bit seed from brief, state, stage and reroll index."""
+    if type(reroll_index) is not int or reroll_index < 0:
+        raise ValueError("reroll_index must be a non-negative integer")
+    material = f"{state.brief.seed}:{state.state_id}:{stage}:{reroll_index}".encode("utf-8")
     return int.from_bytes(hashlib.sha256(material).digest()[:8], "big")
 
 
@@ -47,6 +49,7 @@ def execute_stage(
     transform: StageFunction,
     *,
     scope: str,
+    reroll_index: int = 0,
 ) -> SongState:
     """Execute one pure stage and atomically return a child state.
 
@@ -59,7 +62,7 @@ def execute_stage(
         raise ValueError("stage scope is required")
     if scope in state.locked_scopes or "*" in state.locked_scopes:
         raise ValueError(f"scope {scope!r} is locked and cannot be regenerated")
-    seed = stage_seed(state, stage)
+    seed = stage_seed(state, stage, reroll_index)
     payload = transform(state, seed)
     if not isinstance(payload, Mapping):
         raise TypeError("stage transform must return a mapping payload")
