@@ -165,12 +165,12 @@ def replace_structure_sections(
     """Explicitly extend/cut/reorder a form; no new section lengths are inferred."""
     if not sections:
         raise ValueError("structure must retain at least one section")
+    if any(not isinstance(item, StructureSection) for item in sections):
+        raise ValueError("replacement sections must be StructureSection values")
     names = [item.name for item in sections]
     if len(set(names)) != len(names):
         raise ValueError("replacement structure section names must be unique")
     for item in sections:
-        if not isinstance(item, StructureSection):
-            raise ValueError("replacement sections must be StructureSection values")
         if type(item.bars) is not int or item.bars <= 0:
             raise ValueError("replacement section bars must be explicit positive integers")
     return replace(structure, sections=tuple(sections))
