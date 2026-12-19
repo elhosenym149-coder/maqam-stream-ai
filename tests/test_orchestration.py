@@ -14,6 +14,8 @@ from maqam_stream.orchestration import (
     song_brief_to_dict,
     source_map_from_dict,
     source_map_to_dict,
+    resolve_source_map_knowledge,
+    SongState,
 )
 
 
@@ -204,6 +206,76 @@ class OrchestrationContractTests(unittest.TestCase):
         proposals = (ClockProposal("brief", {"tempo_bpm": 120}),)
         with self.assertRaisesRegex(ValueError, "unknown sources"):
             resolve_master_clock(proposals, {"tempo_bpm": ("missing", "brief")})
+
+
+    def test_nested_contract_mappings_are_deeply_immutable(self):
+        brief = SongBrief(
+            "Immutable", (), ("melody",), ("verse",), 1, "v1",
+            constraints=ConstraintSet(hard={"tempo": {"min": 100}}),
+        )
+        with self.assertRaises(TypeError):
+            brief.constraints.hard["tempo"]["min"] = 120
+        source_map = SourceMap(defaults={"melody": (SourceChoice("style"),)})
+        with self.assertRaises(TypeError):
+            source_map.defaults["melody"] = ()
+        proposal = ClockProposal("brief", {"tempo_bpm": 120})
+        with self.assertRaises(TypeError):
+            proposal.values["tempo_bpm"] = 90
+
+    def test_song_brief_seed_rejects_bool_and_float(self):
+        base = song_brief_to_dict(self.brief())
+        for value in (True, 42.0, "42"):
+            payload = dict(base, seed=value)
+            with self.assertRaisesRegex(ValueError, "integer"):
+                song_brief_from_dict(payload)
+
+    def test_clock_proposal_hard_must_be_boolean(self):
+        with self.assertRaisesRegex(ValueError, "boolean"):
+            ClockProposal("brief", {"tempo_bpm": 120}, hard=1)
+
+    def test_source_map_binding_fails_closed_for_research_records(self):
+        from maqam_stream.knowledge_import import KnowledgeRecord
+        from maqam_stream.knowledge_index import KnowledgeIndex
+        brief = SongBrief("Song", ("pop",), ("melody",), ("verse",), 1, "v1")
+        source_map = SourceMap(defaults={"melody": (SourceChoice("pop"),)})
+        record = KnowledgeRecord(
+            "styles/pop.yaml", "styles", 0, "pop",
+            {"id": "pop", "names": {"en": "Pop"}, "taxonomy": {}},
+        )
+        index = KnowledgeIndex([record])
+        with self.assertRaisesRegex(ValueError, "blocked"):
+            resolve_source_map_knowledge(source_map, brief, index)
+
+    def test_source_map_research_binding_is_traceable_but_not_production(self):
+        from maqam_stream.knowledge_import import KnowledgeRecord
+        from maqam_stream.knowledge_index import KnowledgeIndex
+        brief = SongBrief("Song", ("pop",), ("melody",), ("verse",), 1, "v1")
+        source_map = SourceMap(defaults={"melody": (SourceChoice("pop", review_status="approved"),)})
+        record = KnowledgeRecord(
+            "styles/pop.yaml", "styles", 0, "pop",
+            {"id": "pop", "names": {"en": "Pop"}, "taxonomy": {}},
+        )
+        result = resolve_source_map_knowledge(source_map, brief, KnowledgeIndex([record]), require_production=False)
+        self.assertEqual(len(result.bindings), 1)
+        self.assertFalse(result.bindings[0].production_eligible)
+        self.assertEqual(result.bindings[0].review_status, "unreviewed")
+        self.assertEqual(result.diagnostics[0].code, "SOURCE_RESEARCH_ONLY")
+
+    def test_source_map_binding_checks_exact_knowledge_record_id(self):
+        from maqam_stream.knowledge_import import KnowledgeRecord
+        from maqam_stream.knowledge_index import KnowledgeIndex
+        brief = SongBrief("Song", ("pop",), ("melody",), ("verse",), 1, "v1")
+        source_map = SourceMap(defaults={"melody": (
+            SourceChoice("pop", source_record_id="wrong-envelope"),
+        )})
+        record = KnowledgeRecord(
+            "styles/pop.yaml", "styles", 0, "pop",
+            {"id": "pop", "names": {"en": "Pop"}, "taxonomy": {}},
+        )
+        with self.assertRaisesRegex(ValueError, "source_record_id mismatch"):
+            resolve_source_map_knowledge(
+                source_map, brief, KnowledgeIndex([record]), require_production=False
+            )
 
 
 if __name__ == "__main__":
