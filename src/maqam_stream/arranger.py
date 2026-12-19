@@ -4,9 +4,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import math
-from typing import Mapping
+from typing import TYPE_CHECKING, Mapping
 
-from .engine import BoundRoleProfile
+if TYPE_CHECKING:
+    from .engine import BoundRoleProfile
 from .orchestration import Diagnostic
 from .probability import ConditionalRule, WeightedCandidate, resolve_weighted_choice
 
