@@ -933,7 +933,7 @@ def resolve_brief_master_clock(
     clock = resolve_master_clock(proposals, precedence, locked=user_locks)
     if section_meter_proposals or user_section_meter_locks:
         section_meters = resolve_section_meters(
-            brief,
+            brief.sections,
             section_meter_proposals,
             section_precedence,
             user_locks=user_section_meter_locks,
