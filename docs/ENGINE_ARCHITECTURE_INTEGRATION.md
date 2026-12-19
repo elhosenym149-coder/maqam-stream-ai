@@ -76,3 +76,25 @@ It also describes an independently replaceable pipeline: intent parsing, blend r
 - Unknown conflicts are surfaced, not silently repaired.
 - Invalid, ambiguous, unreviewed or unlicensed knowledge cannot enter production.
 - Generated events pass structural and musical rule checks; DAW audition is separately recorded.
+
+
+## First executable orchestration foundation — implemented
+
+Added `src/maqam_stream/orchestration.py` and `tests/test_orchestration.py`.
+
+Implemented contracts:
+- Versioned immutable `SongBrief`, `ConstraintSet`, `SourceMap`, `SongState`, `StageResult` and `Diagnostic`.
+- `SourceChoice` separates `influence_strength` from `mixture_weight`; mixture weights normalize within a single resolved cell only.
+- One canonical source-map shape: role defaults plus whole-cell (section, role) overrides. Overrides replace defaults instead of silently merging.
+- Source provenance ID and review status travel with each resolved choice; default status is `research_only`.
+- `resolve_source_cell` and `validate_source_map_for_brief` deterministically resolve and validate the full section × role grid.
+- `ClockProposal`, `resolve_master_clock` and `MasterClock` resolve each field using its own explicit precedence list. User locks win for their field; conflicts produce diagnostics.
+- Basic transport validation exists for tempo, meter and swing. Tonic/tuning semantics remain explicit opaque values until their domain contracts are defined.
+
+Design policy:
+- Strictness is retained as a 0..1 field but deliberately has no hidden behavior yet. Its semantics must be settled before it can alter resolution.
+- This layer does not promote research-only sources into production. It records review state for a later policy gate.
+- It does not infer style semantics, chord qualities, maqam adaptation, or instrument compatibility.
+- No existing generator or legacy `generate` behavior is changed.
+
+Initial tests cover version/duplicate validation, constraint separation, source weight normalization, override behavior, research-only preservation, field-specific clock precedence, conflict diagnostics, user locks, missing/unknown precedence and full brief coverage.
