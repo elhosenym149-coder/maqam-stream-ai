@@ -51,6 +51,8 @@ class LaneRoleRegistryTests(unittest.TestCase):
             LaneRoleMapping("foo", "unknown-role")
         with self.assertRaises(ValueError):
             LaneRoleMapping("foo", "bass", "approved", "review:1", 1.5)
+        with self.assertRaises(ValueError):
+            LaneRoleMapping("foo", "bass", "approved", 123, 0.9)
 
 
 if __name__ == "__main__":
