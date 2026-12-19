@@ -5,7 +5,7 @@ import json
 from typing import Any, Mapping
 
 from .blend import BlendCompatibilityRule, BlendRuleBook
-from .engine import EngineSession, restore_session
+from .engine import EngineSession, restore_session, start_session
 from .history import VersionNode, VersionTree
 from .knowledge_index import KnowledgeIndex
 from .orchestration import (
@@ -321,6 +321,14 @@ def project_from_dict(
         snapshots,
     )
     _validate_history_tree(tree)
+    for state in tree.snapshots.values():
+        # Validate every saved branch, not only the active snapshot.
+        start_session(
+            state.brief, state.source_map, knowledge_index,
+            blend_rulebook=rulebook,
+            master_clock=state.master_clock,
+            require_production=require_production,
+        )
     return restore_session(
         tree, knowledge_index,
         blend_rulebook=rulebook,
@@ -355,6 +363,8 @@ def _validate_history_tree(tree: VersionTree) -> None:
 
 
 def project_from_json(text: str, knowledge_index: KnowledgeIndex) -> EngineSession:
+    if not isinstance(text, str):
+        raise ValueError("project JSON input must be text")
     try:
         data = json.loads(text)
     except (TypeError, json.JSONDecodeError) as exc:
