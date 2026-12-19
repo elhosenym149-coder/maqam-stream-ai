@@ -44,3 +44,30 @@ npm run preview
 - https://spessasus.github.io/spessasynth_lib/
 - https://github.com/Meowchestra/SoundFonts
 - https://musescore.org/en/handbook/3/soundfonts-and-sfz-files
+
+
+## Neural instrument models
+
+The Sound Lab includes a real **LiveSynth** adapter:
+- Enter a text description to create a playable instrument timbre.
+- Upload a short reference recording to clone its timbre.
+- Choose from the model's 53 built-in NSynth presets.
+- Render the current MIDI to a downloadable 48 kHz WAV.
+
+The model runs locally on the user's computer through `ai-bridge/`; it is
+not hosted by GitHub Pages. Follow [the bridge setup guide](ai-bridge/README.md).
+LiveSynth requires Python 3.10–3.12 and supported NVIDIA CUDA or Apple Silicon
+hardware; its first model load downloads about 400 MB plus the CLAP encoder.
+The Sound Lab browser and local bridge must run on the same computer in this
+first secure loopback setup.
+
+Magenta RealTime 2 is listed as a future engine. Its ready-made applications
+and real-time C++ engine currently target Apple Silicon; this repository does
+not claim a working Windows adapter for it.
+
+## Important model limits
+
+LiveSynth currently renders a MIDI performance into one selected timbre. It
+does not yet retain a different AI timbre for every arrangement track, and
+microtonal/MPE accuracy still requires listening tests. SoundFont playback
+remains available independently.
