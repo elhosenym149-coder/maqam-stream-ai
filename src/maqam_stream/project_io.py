@@ -127,7 +127,7 @@ def _clock_from_dict(data: Mapping[str, Any] | None) -> MasterClock | None:
         meter = item.get("meter")
         if isinstance(meter, list):
             meter = tuple(meter)
-        validate_master_clock_values({"meter": meter})
+        validate_master_clock_values(MasterClock({"meter": ClockFieldDecision("meter", meter, "project")}))
         if type(item.get("locked", False)) is not bool:
             raise ValueError("section meter locked must be a boolean")
         owner = item.get("owner")
