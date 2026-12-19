@@ -102,6 +102,10 @@ class SongBrief:
             raise ValueError("SongBrief styles, roles and sections must contain only strings")
         if not self.title.strip():
             raise ValueError("SongBrief title is required")
+        if any(not style.strip() for style in self.styles):
+            raise ValueError("SongBrief style IDs must be non-empty")
+        if len(set(self.styles)) != len(self.styles):
+            raise ValueError("SongBrief styles must be unique")
         if not self.roles or any(not role.strip() for role in self.roles):
             raise ValueError("SongBrief requires non-empty role names")
         if len(set(self.roles)) != len(self.roles):
@@ -112,9 +116,9 @@ class SongBrief:
             raise ValueError("SongBrief section names must be unique")
         if not self.knowledge_version.strip():
             raise ValueError("knowledge_version is required")
-        if any(not isinstance(item, str) or not item.strip() for item in self.mood):
+        if not isinstance(self.mood, (list, tuple)) or any(not isinstance(item, str) or not item.strip() for item in self.mood):
             raise ValueError("SongBrief mood entries must be non-empty strings")
-        if any(not isinstance(item, str) or not item.strip() for item in self.references):
+        if not isinstance(self.references, (list, tuple)) or any(not isinstance(item, str) or not item.strip() for item in self.references):
             raise ValueError("SongBrief references must be non-empty strings")
         weights = dict(self.style_weights)
         if set(weights) - set(self.styles):
@@ -645,6 +649,15 @@ def song_brief_from_dict(data: Mapping[str, Any]) -> SongBrief:
     unknown = set(data) - allowed
     if unknown:
         raise ValueError(f"unknown SongBrief fields: {', '.join(sorted(unknown))}")
+    if not isinstance(data.get("style_weights", {}), Mapping):
+        raise ValueError("SongBrief style_weights must be an object")
+    for field_name in ("mood", "references"):
+        if not isinstance(data.get(field_name, ()), (list, tuple)):
+            raise ValueError(f"SongBrief {field_name} must be an array")
+    if data.get("vocal") is not None and not isinstance(data.get("vocal"), Mapping):
+        raise ValueError("SongBrief vocal must be an object")
+    if data.get("lyrics") is not None and not isinstance(data.get("lyrics"), (str, Mapping)):
+        raise ValueError("SongBrief lyrics must be text or an object")
     constraints_data = data.get("constraints", {})
     if not isinstance(constraints_data, Mapping):
         raise ValueError("SongBrief constraints must be an object")
