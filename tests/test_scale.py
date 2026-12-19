@@ -26,7 +26,8 @@ class SourceScaleTests(unittest.TestCase):
         self.assertTrue(scale.microtonal)
         self.assertEqual(scale.review_status, "unreviewed")
         self.assertFalse(scale.production_eligible)
-        self.assertIsNotNone(scale.todo_source)
+        self.assertTrue(scale.verify_source)
+        self.assertIn("intonation", scale.todo_source)
 
     def test_research_scale_builds_unrounded_pitch_table(self):
         scale = adapt_scale_definition(
