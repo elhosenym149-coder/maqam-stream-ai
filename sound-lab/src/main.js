@@ -118,3 +118,77 @@ tick=setInterval(()=>{
 },150);
 window.addEventListener("beforeunload",()=>{clearInterval(tick);sequencer?.pause();synth?.destroy();});
 status("اضغط «تحميل وتجهيز الأصوات تلقائيًا» للبدء ببنك GeneralUser GS الجاهز.");
+
+
+// Optional local neural-instrument backend (LiveSynth). The browser never sends
+// MIDI/reference audio to a third-party server; the URL defaults to loopback.
+let aiConnected = false;
+let aiObjectUrl = null;
+const aiBase = () => $("aiApiUrl").value.trim().replace(/\\/+$/, "");
+function updateAiButton() { $("aiRenderBtn").disabled = !(aiConnected && midiBuffer); }
+$("aiConnectBtn").addEventListener("click", async () => {
+  aiConnected = false;
+  $("aiPreset").disabled = true;
+  $("aiRenderBtn").disabled = true;
+  $("aiStatus").textContent = "جارٍ الاتصال بالخدمة وتحميل قائمة خامات النموذج… قد يستغرق التحميل الأول بعض الوقت.";
+  $("aiConnectBtn").disabled = true;
+  try {
+    const healthResponse = await fetch(`${aiBase()}/api/health`);
+    if (!healthResponse.ok) throw new Error(`HTTP ${healthResponse.status}`);
+    const health = await healthResponse.json();
+    const presetsResponse = await fetch(`${aiBase()}/api/presets`);
+    if (!presetsResponse.ok) {
+      const detail = await presetsResponse.json().catch(() => ({}));
+      throw new Error(detail.detail || `HTTP ${presetsResponse.status}`);
+    }
+    const data = await presetsResponse.json();
+    $("aiPreset").replaceChildren();
+    data.presets.forEach(name => {
+      const option = document.createElement("option");
+      option.value = name; option.textContent = name.replaceAll("_", " ");
+      $("aiPreset").append(option);
+    });
+    $("aiPreset").disabled = false;
+    aiConnected = true;
+    $("aiDevice").textContent = `الجهاز: ${data.device || health.device || "محلي"}`;
+    $("aiStatus").textContent = `تم الاتصال. النموذج جاهز، ويوجد ${data.presets.length} خامة صوتية.`;
+    updateAiButton();
+  } catch (error) {
+    $("aiStatus").textContent = `تعذر الاتصال: ${error.message}. شغّل خدمة LiveSynth على الكمبيوتر ثم أعد الفحص.`;
+    console.error(error);
+  } finally { $("aiConnectBtn").disabled = false; }
+});
+$("aiRenderBtn").addEventListener("click", async () => {
+  if (!midiBuffer || !aiConnected) return;
+  const prompt = $("aiPrompt").value.trim();
+  const preset = $("aiPreset").value;
+  const reference = $("aiReference").files?.[0];
+  if (!prompt && !reference && !preset) { $("aiStatus").textContent = "اكتب وصفًا أو اختر خامة أو ارفع تسجيلًا مرجعيًا."; return; }
+  const form = new FormData();
+  form.append("midi", new Blob([midiBuffer], {type:"audio/midi"}), "maqam-stream.mid");
+  if (prompt) form.append("prompt", prompt);
+  else if (reference) form.append("reference", reference);
+  else form.append("preset", preset);
+  $("aiRenderBtn").disabled = true;
+  $("aiStatus").textContent = "النموذج يولّد الصوت الآن… قد يستغرق ذلك حسب طول MIDI وقوة الجهاز.";
+  try {
+    const response = await fetch(`${aiBase()}/api/render`, {method:"POST", body:form});
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      throw new Error(detail.detail || `HTTP ${response.status}`);
+    }
+    const blob = await response.blob();
+    if (aiObjectUrl) URL.revokeObjectURL(aiObjectUrl);
+    aiObjectUrl = URL.createObjectURL(blob);
+    $("aiAudio").src = aiObjectUrl;
+    $("aiDownload").href = aiObjectUrl;
+    $("aiOutput").hidden = false;
+    $("aiStatus").textContent = "اكتمل التوليد. استمع إلى WAV أو حمّله.";
+    $("aiAudio").play().catch(() => {});
+  } catch (error) {
+    $("aiStatus").textContent = `فشل التوليد: ${error.message}`;
+    console.error(error);
+  } finally { updateAiButton(); }
+});
+const aiObserver = setInterval(updateAiButton, 500);
+window.addEventListener("beforeunload", () => { clearInterval(aiObserver); if (aiObjectUrl) URL.revokeObjectURL(aiObjectUrl); });
