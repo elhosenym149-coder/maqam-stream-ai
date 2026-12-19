@@ -185,3 +185,17 @@ Arrangement rules include natural-language performance directions (including Ara
 ### Mapping decision
 
 The normalized genre profile now preserves the raw tempo and meter objects, form bar map, arrangement density curve, origin, mixes, verify/notes flags, and the existing form/arrangement/conditional/instrument data. CI compares these normalized values with all 206 original card payloads. Explicit review-required flags remain on arrangement rules, conditionals, and instrument IDs. No natural-language rule is executed and no form duration is invented.
+
+
+### Form duration and density-curve cross-check
+
+A follow-up structural audit found that only 49 of 206 cards contain a non-empty `form.bars` map; 157 contain an empty map. The distribution of bar-map entry counts is 0:157, 1:13, 2:18, 3:7, 4:9, 5:2. By contrast, all 206 cards contain a `density_curve` map, with 1–6 entries. This confirms that section ordering and density hints are much more widely represented than explicit bar counts.
+
+Six cards contain keys in `form.bars` or `arrangement.density_curve` that do not exactly match `form.sections`:
+- `arabic.modern_hybrid.arab_jazz`: density key `intro_taqsim`.
+- `blues.blues_rock`: density key `hook`.
+- `jazz.swing`: bar and density key `head`.
+- `religious_spiritual.madih`: density keys `refrain` and `verse`.
+- `rnb_soul_funk.funk`: density key `hook`.
+
+These may be aliases or legitimate sub-sections, but the source does not declare that relationship. The compiler must not silently rename them or infer bar counts from density curves.

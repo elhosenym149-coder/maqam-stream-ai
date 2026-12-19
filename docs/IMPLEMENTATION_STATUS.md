@@ -139,3 +139,12 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 - Source archive workflow run `50419994276`: success; original archive, harmony/maqam/rhythm/genre audits, inventory, and adapter/index checks passed.
 - Genre audit: all 206 cards have 2–6 arrangement rules, 1–8 form sections, and 2–10 instrument-role entries; 93 TODO and 111 verify flags remain.
 - Nine tempo records require review; no source arrangement rule or conditional was executed. All 468 envelopes remain research-only.
+
+
+## Latest form-duration cross-check — 19 December 2026
+
+- Branch commit: `e3962bc13d0cffce2fb5bea3ce5486dd7cdf6c0f`.
+- Python/MIDI workflow run `50420212322`: success; 144 tests passed.
+- Source archive workflow run `50420212328`: success; all read-only source audits and 206-card genre profile checks passed.
+- Genre duration audit: 49/206 cards have non-empty `form.bars`; 157 have no explicit bar counts. All 206 contain a density curve.
+- Six cards have section-key mismatches between form sections and bar/density maps. They remain unresolved; no aliases, section names, or durations were invented.

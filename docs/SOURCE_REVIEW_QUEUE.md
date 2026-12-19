@@ -19,7 +19,7 @@
 | SR-09 | Audio references | Genre cards name artists and works but the sample-audio linking method is undecided. | Choose licensed reference links, local audio, MIDI exemplars, or timestamped references; record rights and provenance. |
 | SR-10 | Historical era | The era field is empty in the Saidi and Nubian cards. | Research and cite the era or explicitly keep it unknown; never infer dates from genre labels. |
 | SR-11 | Taxonomy coverage | 54 of 260 taxonomy leaves have no corresponding genre card. | Review each leaf; create cards only with adequate source evidence or mark the leaf intentionally unpopulated. |
-| SR-13 | Genre arrangement semantics | 206 cards contain form and arrangement rules, but 93 have TODO and 111 have verify flags; nine tempo records have nonpositive values, and free/12 meter labels remain ambiguous. Instrument IDs are provisional. | Define a typed, review-gated arrangement template with section IDs, exact bar/duration semantics, density/energy mapping, conditional rule grammar, canonical instrument IDs, and provenance. Keep natural-language descriptions non-executable until reviewed. |
+| SR-13 | Genre arrangement semantics | 206 cards contain form and arrangement rules, but 93 have TODO and 111 have verify flags; nine tempo records have nonpositive values. Only 49 have non-empty bar maps, six section-key mismatches need review, and free/12 meter labels remain ambiguous. Instrument IDs are provisional. | Define a typed, review-gated arrangement template with section IDs, exact bar/duration semantics, density/energy mapping, conditional rule grammar, canonical instrument IDs, and provenance. Keep natural-language descriptions non-executable until reviewed. |
 
 ## Rhythm execution contract implementation
 
@@ -79,3 +79,6 @@ See [MAQAM_DAW_SOURCE_AUDIT.md](MAQAM_DAW_SOURCE_AUDIT.md), section 10, for the 
 ## SR-13 — genre form and arrangement audit
 
 See [GENRE_ARRANGEMENT_SOURCE_MAPPING.md](GENRE_ARRANGEMENT_SOURCE_MAPPING.md) for the full 206-card field audit, section/rule coverage, meter and tempo anomalies, and the source-to-engine mapping boundary. The adapter now retains the full relevant source structures; none is automatically executed.
+
+
+The latest audit confirms that 157/206 cards have no explicit section bar map even though all 206 have density curves. Six cards contain bar/density keys not listed in `form.sections`; treat these as unresolved aliases/sub-sections until reviewed.

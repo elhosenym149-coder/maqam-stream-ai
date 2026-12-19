@@ -12,6 +12,8 @@ The audit covers 206 genre/style cards and excludes the reusable `genre-card.tem
 | Cards with 2–6 arrangement rules | 206 |
 | Cards with 1–8 form sections | 206 |
 | Cards with 2–10 instrument-role entries | 206 |
+| Cards with non-empty `form.bars` maps | 49 |
+| Cards with `arrangement.density_curve` maps | 206 |
 | Cards with conditionals | 88 |
 | Cards with TODO | 93 |
 | Cards with `verify: true` | 111 |
@@ -20,7 +22,7 @@ The audit covers 206 genre/style cards and excludes the reusable `genre-card.tem
 | Cards with no chord-vocabulary references | 51 |
 | Cards with `mixes` | 5 |
 
-Conditional counts: 118 cards have none, 77 have one, and 11 have two. Every card has rhythm references and at least two maqam references. The form section count distribution is 1:1, 2:5, 3:13, 4:54, 5:83, 6:42, 7:6, 8:2. Arrangement rule counts are 2:14, 3:140, 4:41, 5:10, 6:1.
+Conditional counts: 118 cards have none, 77 have one, and 11 have two. Every card has rhythm references and at least two maqam references. The form section count distribution is 1:1, 2:5, 3:13, 4:54, 5:83, 6:42, 7:6, 8:2. Arrangement rule counts are 2:14, 3:140, 4:41, 5:10, 6:1. Form bar-map entry counts are 0:157, 1:13, 2:18, 3:7, 4:9, 5:2; all 206 cards have a density curve with 1–6 entries.
 
 ## Tempo and meter review
 
@@ -58,3 +60,15 @@ The profile also marks arrangement rules, conditionals, and instrument IDs as re
 6. Review TODO/verify flags and tempo/meter anomalies.
 7. Attach source locators, licensing, confidence, and expert approval.
 8. Compile only approved templates into the existing arrangement-plan contract.
+
+
+## Section-key cross-check
+
+Six cards contain keys in `form.bars` or `arrangement.density_curve` that are not listed exactly in `form.sections`:
+- `arabic.modern_hybrid.arab_jazz`: `intro_taqsim` in density curve.
+- `blues.blues_rock`: `hook` in density curve.
+- `jazz.swing`: `head` in both bars and density curve.
+- `religious_spiritual.madih`: `refrain` and `verse` in density curve.
+- `rnb_soul_funk.funk`: `hook` in density curve.
+
+These may be legitimate aliases or sub-sections. The source does not define the relation, so no automatic renaming, duration inference, or section creation is allowed.
