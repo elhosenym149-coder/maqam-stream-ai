@@ -8,7 +8,7 @@
 
 | ID | Area | Source finding | Required work before production |
 |---|---|---|---|
-| SR-01 | Rhythm notation | Observed symbol alphabet: `.`, `B`, `C`, `D`, `K`, `S`, `T`, `X`, `k`, `x`. The source does not define the complete symbol semantics. | Obtain the notation key from the source author/domain expert; define stroke, rest, accent, subdivision, and variant semantics; add fixtures before rendering MIDI. |
+| SR-01 | Rhythm notation | 157 records use skeleton/fill strings with a 10-character alphabet; 123 also contain lane-name → string maps with a different 20-character alphabet. Lane strings mix percussion and pitched parts (e.g. bass text such as `Bb`). No records contain explicit stroke/event arrays; 10 skeletons are empty/zero-step. | Obtain the notation key and lane grammar from the source author/domain experts. Define lane-specific parsers for percussion, pitched bass, and instrumental parts; document `triplet12`, `12`, and `free` meter/grid semantics; add reviewed fixtures before MIDI rendering. |
 | SR-02 | Maqam intonation | The 36-record audit finds 36 cent arrays ending at 1200; 9 are marked microtonal. Four records (Shur, Chahargah, Homayun, Huseyni) carry verify/TODO flags. The source has no structured regional/school variants; Shur explicitly notes Persian koron/sori tuning. | Keep the octave endpoint explicit in source data; use the existing reviewed resolver's tested endpoint handling only after approval. Add named tuning variants with region/school, tonic interpretation, source, confidence, and expert review. Resolve all source TODOs; do not treat a single array as universal. |
 | SR-03 | Maqam sayr | The 36 source records contain no `sayr`, `ghammaz`, or `cadences` fields. The current phrase grammar is generic and cannot claim source-backed maqam behavior. | Research and define source-backed sayr pathways, ghammāz landmarks, transitions, and cadence degree paths for each supported tuning variant; add provenance and expert review before connecting to melody. |
 | SR-04 | Jins definitions | Only 12/36 maqam records contain `ajnas`; entries provide `jins` plus one `degree` value, not interval definitions. Three records also contain `alt_upper`. No explicit degree-numbering convention is supplied. | Build a dedicated sourced jins library with intervals, degree numbering, regional variants, and provenance. Confirm whether each source `degree` is a start degree and whether numbering is one-based before translating it to schema degree arrays. Preserve alternate-upper descriptors separately. |
@@ -68,3 +68,8 @@ Required work: classify each unresolved value as (a) an alias for a canonical so
 ## SR-02 to SR-04 — detailed maqam source audit
 
 The complete 36-record, field-by-field audit is in [MAQAM_DAW_SOURCE_AUDIT.md](MAQAM_DAW_SOURCE_AUDIT.md), section 9. The key boundary is that source scale cents can be staged as tuning candidates, but the source does not provide enough information to fill the full maqam execution contract. No sayr, ghammāz, cadence, ornament, jins interval, or degree-numbering data is fabricated.
+
+
+## SR-01 — detailed rhythm source audit
+
+See [MAQAM_DAW_SOURCE_AUDIT.md](MAQAM_DAW_SOURCE_AUDIT.md), section 10, for the full field counts and lane/symbol findings. The adapter preserves `grid`, `lanes`, tempo range, notes, TODO/verify flags, feel, and swing ratio without interpreting them. CI verifies these fields against all 157 original rhythm payloads. The two symbol alphabets remain separate and unmapped.

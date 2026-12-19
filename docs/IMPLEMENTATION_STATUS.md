@@ -115,3 +115,15 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 - Source archive workflow run `50418800820`: success; ZIP restoration, harmony audit, all 36 maqam records, source inventory, and adapter/index coverage passed.
 - Current maqam source snapshot: 36 records; 36 cents arrays include the 1200-cent octave endpoint; 9 microtonal flags; 12 ajnas fields; 3 alternate-upper-jins fields; 4 verify/TODO records; no sayr, ghammāz, cadence, or ornament fields.
 - The existing resolver's octave-endpoint handling is already tested. No source record was promoted; production eligibility remains closed.
+
+
+## Latest rhythm source audit and lossless staging — 19 December 2026
+
+- Branch commit: `ce1a857681623d871d1feed368983a12df0d2911`.
+- Added a full read-only audit of 157 rhythm records, including skeleton/fill glyphs, grid labels, lane maps, meter values, TODO/verify flags, and empty patterns.
+- Extended rhythm staging profiles to preserve `grid`, `lanes`, raw `tempo_range`, `notes`, `todo`, `verify`, `feel`, and `swing_ratio`; these are not translated into executable events.
+- Added regression tests and CI equality checks for all 157 rhythm profiles versus their original payload fields.
+- Python/MIDI workflow run `50419507628`: success; 144 tests passed and example MIDI/header checks passed.
+- Source archive workflow run `50419507564`: success; archive restore, harmony/maqam/rhythm audits, inventory, and adapter/index checks passed.
+- Rhythm audit: 157 patterns; 130 `verify: true`; 37 TODO; 10 empty/zero-step skeletons; zero explicit stroke/event arrays. Skeleton/fill and lane alphabets are distinct and remain unmapped.
+- All 468 knowledge envelopes remain research-only; no source records were promoted.

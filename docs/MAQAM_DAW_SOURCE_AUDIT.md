@@ -116,3 +116,36 @@ The source `ajnas` entries contain a jins label and a single `degree` value. The
 - `verify`, `todo`, and `notes`: retain as review evidence; never clear them during normalization.
 
 These source records are not sufficient to populate the full executable maqam contract. In particular, sayr, ghammāz, cadence, ornament behavior, regional tuning variants, structured provenance/licensing, and qualified review must be supplied before an executable arrangement can rely on them.
+
+
+## 10. Rhythm source field audit
+
+A read-only CI audit now inspects all 157 source rhythm records across the `rhythms.*.yaml` files. The snapshot reports:
+
+| Source property | Observed coverage |
+|---|---:|
+| Rhythm records | 157 |
+| Records with meter, steps, skeleton, tempo range, and fill_variants fields | 157 each |
+| Records with a `grid` field | 116 |
+| Records with a `lanes` object | 123 |
+| Records with notes | 67 |
+| Records with `verify: true` | 130 |
+| Records with a `todo` field | 37 |
+| Records with explicit `strokes` or `events` arrays | 0 |
+| Empty skeleton / zero-step records | 10 |
+
+All non-whitespace skeleton lengths match their declared `steps_per_bar` values; the 10 empty skeletons have zero steps. Fill variants are present as a field on all records: 137 have none, 18 have one, and 2 have two. The skeleton/fill symbol alphabet is `.`, `B`, `C`, `D`, `K`, `S`, `T`, `X`, `k`, `x`.
+
+The raw meter values include conventional fractions and unresolved forms: `4/4` (108), `2/4` (13), `6/8` (11), plus values such as `12` and `free`. The 116 grid values are `sixteenth` (72), `eighth` (40), and `triplet12` (4). These values are preserved as source metadata; no subdivision interpretation is added beyond the existing explicit meter parser.
+
+The `lanes` field is a map of source lane/part names to strings, not a uniform drum-stroke array. Lane names include percussion roles (kick, snare, hihat, claps), regional instruments (bendir, mirwas, qraqeb, guembri), and pitched parts (bass, guitar, accordion, piano, etc.). Its raw character alphabet is different from the skeleton/fill alphabet and includes note-like characters; for example, a bass lane can contain repeated `Bb` text. Therefore neither alphabet may be mapped globally to `dum`, `tak`, rests, or MIDI notes.
+
+### Mapping decision
+
+- `meter`, `steps_per_bar`, `tempo_range`: preserve source values. Fractional meter strings can be parsed structurally; `12` and `free` remain unresolved meter forms.
+- `skeleton` and `fill_variants`: preserve exact strings and offsets; keep the source alphabet opaque until its notation key is documented.
+- `grid`: preserve the exact grid label; `triplet12` requires source clarification before timing conversion.
+- `lanes`: preserve the lane-name map verbatim. Future execution must use lane-specific parsers for percussion, pitched bass, and instrumental ostinatos rather than one shared character-to-drum map.
+- `notes`, `todo`, `verify`, `feel`, `swing_ratio`: preserve as review/source metadata.
+
+The rhythm adapter now copies these fields into its normalized staging profile and marks grid, lane, and stroke interpretation as review-required. CI compares the normalized copies against every original source payload. No rhythm is production-ready and no source symbol is translated into MIDI.
