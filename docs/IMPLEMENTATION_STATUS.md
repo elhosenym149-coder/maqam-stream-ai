@@ -302,3 +302,13 @@ Added src/maqam_stream/engine.py and tests/test_engine.py.
 - apply_source_map_remix atomically applies a source-map transformation, re-runs knowledge/blend gates, creates a child state, and clears stale stage outputs so dependent stages must be regenerated.
 - undo_session, redo_session and checkout_session restore snapshots and revalidate their source bindings; the blend rulebook is retained across history navigation.
 - Locked scopes block remix operations.
+
+
+## Source-backed tonal scale compiler
+
+Added scale.py and tests/test_scale.py.
+
+- Adapts the existing maqam source profile's cents array into an explicit ScaleDefinition, retaining the octave endpoint, microtonal flag, review status, provenance ID, verify flag and TODO note.
+- Builds absolute pitch tables from a chosen MIDI root without rounding cents offsets.
+- Production generation is blocked for unreviewed source scales; research inspection preserves approximate labels and caveats.
+- The Pelog approximate source fixture is retained as 0, 120, 270, 540, 670, 800, 950, 1200 cents; no claim is made that these are authoritative gamelan tunings.
