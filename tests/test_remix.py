@@ -57,7 +57,7 @@ class RemixOperationsTests(unittest.TestCase):
         zeroed = shift_source_weight(
             self.source_map, self.brief, "verse", "drums", "trap", 0.0
         )
-        with self.assertRaisesRegex(ValueError, "positive"):
+        with self.assertRaisesRegex(ValueError, "more than zero"):
             shift_source_weight(zeroed, self.brief, "verse", "drums", "afro", 0.0)
 
     def test_transfer_style_replaces_one_cell_only(self):
