@@ -199,3 +199,15 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 - Added structure.py: a review-gated genre structure compiler using explicit source section order and positive bar counts. Missing bars are never guessed; optional user overrides are explicit and traceable. Density curves and free-form conditionals are not executed.
 - Added tests for immutability, strict seed parsing, source-map eligibility, stage determinism/locks/lineage, and structure duration failure/override behavior.
 - These changes are on knowledge/import-maqam-daw-source; CI for the latest source commit must pass before this slice is marked verified.
+
+
+## Style blend compatibility slice
+
+Added src/maqam_stream/blend.py and tests/test_blend.py.
+
+- Pairwise style compatibility is represented by explicit, provenance-linked BlendCompatibilityRule records.
+- A missing pair rule fails closed by default; inspection mode can return a BLEND_RULE_MISSING diagnostic without inventing a score.
+- Blocked or incompatible pairs fail; production resolution requires reviewed/approved rules.
+- Mixture weights and influence strengths remain separate and are not collapsed into an undocumented "effective" score.
+- The resolver covers every section × role cell in the brief.
+- No compatibility matrix has been invented for the 206 imported genre cards. Until reviewed rules are supplied, multi-style blends cannot be certified for production.
