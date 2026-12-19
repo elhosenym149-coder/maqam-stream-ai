@@ -1,0 +1,72 @@
+name: Build MAQAM Stream Windows Installer
+
+on:
+  push:
+    branches: [feature/sound-lab-playable-preview]
+    paths:
+      - "installer/**"
+      - "sound-lab/ai-bridge/**"
+      - ".github/workflows/sound-lab-installer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sound-lab-installer
+  cancel-in-progress: true
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python for artwork generation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate installer artwork
+        run: |
+          python -m pip install Pillow
+          python installer/assets/generate_assets.py
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Compile Windows installer
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc /DAppVersion=0.2.0 installer\MAQAM-Stream-Setup.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed: $LASTEXITCODE" }
+
+      - name: Verify installer output
+        shell: pwsh
+        run: |
+          $file = 'installer\Output\MAQAM-Stream-Sound-Lab-Setup.exe'
+          if (-not (Test-Path $file)) { throw 'Installer EXE was not produced.' }
+          Get-FileHash $file -Algorithm SHA256 | Format-List
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAQAM-Stream-Sound-Lab-Setup
+          path: installer/Output/MAQAM-Stream-Sound-Lab-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish direct download release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sound-lab-installer-v0.2.0
+          target_commitish: ${{ github.sha }}
+          name: MAQAM Stream Sound Lab Setup v0.2.0
+          prerelease: true
+          make_latest: false
+          files: installer/Output/MAQAM-Stream-Sound-Lab-Setup.exe
+          fail_on_unmatched_files: true
