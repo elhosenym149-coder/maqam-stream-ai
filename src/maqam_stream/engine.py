@@ -212,7 +212,7 @@ def apply_source_map_remix(
     if not isinstance(new_map, SourceMap):
         raise TypeError("remix transform must return a SourceMap")
     rulebook = blend_rulebook or session.blend_rulebook
-    bindings, blend, diagnostics = _inspect_sources(
+    bindings, role_profiles, blend, diagnostics = _inspect_sources(
         session.state.brief,
         new_map,
         knowledge_index,
@@ -253,11 +253,11 @@ def undo_session(
 ) -> EngineSession:
     history = undo_version(session.history)
     state = history.snapshots[history.active_state_id]
-    bindings, blend, diagnostics = _inspect_sources(
+    bindings, role_profiles, blend, diagnostics = _inspect_sources(
         state.brief, state.source_map, knowledge_index,
         blend_rulebook or session.blend_rulebook, session.require_production,
     )
-    return EngineSession(state, history, bindings, blend, diagnostics, session.require_production, blend_rulebook or session.blend_rulebook)
+    return EngineSession(state, history, bindings, role_profiles, blend, diagnostics, session.require_production, blend_rulebook or session.blend_rulebook)
 
 
 def redo_session(
