@@ -33,6 +33,9 @@ def main() -> None:
     tempo_ranges: Counter[str] = Counter()
     meters: Counter[str] = Counter()
     form_sections: Counter[int] = Counter()
+    form_bar_counts: Counter[int] = Counter()
+    density_curve_counts: Counter[int] = Counter()
+    section_key_mismatches: list[str] = []
     arrangement_rule_counts: Counter[int] = Counter()
     instrument_counts: Counter[int] = Counter()
     conditional_counts: Counter[int] = Counter()
@@ -62,6 +65,16 @@ def main() -> None:
         melody = payload.get("melody") if isinstance(payload.get("melody"), dict) else {}
         harmony = payload.get("harmony") if isinstance(payload.get("harmony"), dict) else {}
         form_sections[count_list(form.get("sections"))] += 1
+        bars = form.get("bars") if isinstance(form.get("bars"), dict) else {}
+        density_curve = arrangement.get("density_curve") if isinstance(arrangement.get("density_curve"), dict) else {}
+        form_bar_counts[len(bars)] += 1
+        density_curve_counts[len(density_curve)] += 1
+        section_names = set(form.get("sections", [])) if isinstance(form.get("sections"), list) else set()
+        for label, mapping in (("bars", bars), ("density_curve", density_curve)):
+            if mapping and section_names and not set(mapping).issubset(section_names):
+                section_key_mismatches.append(
+                    f"{item.stable_id or item.index}: {label} keys {sorted(set(mapping) - section_names)} not in form.sections"
+                )
         arrangement_rule_counts[count_list(arrangement.get("rules"))] += 1
         instrument_counts[count_list(payload.get("instruments"))] += 1
         conditional_counts[count_list(payload.get("conditionals"))] += 1
@@ -83,6 +96,9 @@ def main() -> None:
     print(f"Tempo tuple frequencies: {dict(sorted(tempo_ranges.items()))}")
     print(f"Meter reference frequencies: {dict(sorted(meters.items()))}")
     print(f"Form section counts per card: {dict(sorted(form_sections.items()))}")
+    print(f"Form bar-map entry counts per card: {dict(sorted(form_bar_counts.items()))}")
+    print(f"Density-curve entry counts per card: {dict(sorted(density_curve_counts.items()))}")
+    print(f"Form section key mismatches: {section_key_mismatches}")
     print(f"Arrangement rule counts per card: {dict(sorted(arrangement_rule_counts.items()))}")
     print(f"Instrument role counts per card: {dict(sorted(instrument_counts.items()))}")
     print(f"Conditional counts per card: {dict(sorted(conditional_counts.items()))}")
