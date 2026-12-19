@@ -1,0 +1,91 @@
+import unittest
+
+from maqam_stream.orchestration import (
+    ClockProposal, ConstraintSet, SongBrief, SourceChoice, SourceMap,
+    resolve_master_clock, resolve_source_cell,
+)
+
+
+class OrchestrationContractTests(unittest.TestCase):
+    def brief(self):
+        return SongBrief(
+            title="Test song", styles=("arab_pop",),
+            roles=("drums", "bass"), sections=("verse", "chorus"),
+            seed=42, knowledge_version="fixture-v1",
+        )
+
+    def test_song_brief_is_versioned_and_rejects_duplicate_roles(self):
+        self.assertEqual(self.brief().schema_version, "1.0")
+        with self.assertRaisesRegex(ValueError, "unique"):
+            SongBrief("x", (), ("bass", "bass"), ("verse",), 1, "v1")
+
+    def test_hard_and_soft_constraints_cannot_overlap(self):
+        with self.assertRaisesRegex(ValueError, "both hard and soft"):
+            ConstraintSet(hard={"tempo": 120}, soft={"tempo": 110})
+
+    def test_role_default_is_used_and_weights_normalized_separately(self):
+        source_map = SourceMap(defaults={
+            "drums": (
+                SourceChoice("maqsoum", influence_strength=0.9, mixture_weight=3.0),
+                SourceChoice("breakbeat", influence_strength=0.4, mixture_weight=1.0),
+            )
+        })
+        cell = resolve_source_cell(source_map, "verse", "drums")
+        self.assertEqual(cell.origin, "role_default")
+        self.assertAlmostEqual(cell.sources[0].mixture_weight, 0.75)
+        self.assertAlmostEqual(cell.sources[1].mixture_weight, 0.25)
+        self.assertEqual(cell.sources[0].influence_strength, 0.9)
+
+    def test_section_role_override_replaces_default(self):
+        source_map = SourceMap(
+            defaults={"bass": (SourceChoice("arab_pop"),)},
+            overrides={("chorus", "bass"): (SourceChoice("funk", mixture_weight=2), SourceChoice("rock", mixture_weight=2))},
+        )
+        cell = resolve_source_cell(source_map, "chorus", "bass")
+        self.assertEqual(cell.origin, "section_role_override")
+        self.assertEqual(tuple(x.style_id for x in cell.sources), ("funk", "rock"))
+        self.assertEqual(tuple(x.mixture_weight for x in cell.sources), (0.5, 0.5))
+
+    def test_unreviewed_sources_remain_marked_and_are_not_promoted(self):
+        source_map = SourceMap(defaults={"melody": (SourceChoice("maqam_card"),)})
+        cell = resolve_source_cell(source_map, "verse", "melody")
+        self.assertEqual(cell.sources[0].review_status, "research_only")
+
+    def test_clock_uses_field_specific_precedence_and_reports_conflicts(self):
+        proposals = (
+            ClockProposal("brief", {"tempo_bpm": 120, "meter": (4, 4)}),
+            ClockProposal("genre", {"tempo_bpm": 110, "meter": (6, 8)}),
+            ClockProposal("section", {"meter": (7, 8)}),
+        )
+        clock = resolve_master_clock(
+            proposals,
+            {
+                "tempo_bpm": ("brief", "genre"),
+                "meter": ("section", "brief", "genre"),
+            },
+        )
+        self.assertEqual(clock.value("tempo_bpm"), 120)
+        self.assertEqual(clock.value("meter"), (7, 8))
+        self.assertEqual(clock.decisions["tempo_bpm"].owner, "brief")
+        self.assertEqual(clock.decisions["meter"].owner, "section")
+        self.assertEqual(len(clock.diagnostics), 2)
+
+    def test_user_lock_wins_over_every_proposal(self):
+        proposals = (ClockProposal("genre", {"swing": 0.62}),)
+        clock = resolve_master_clock(proposals, {"swing": ("genre",)}, locked={"swing": 0.5})
+        self.assertEqual(clock.value("swing"), 0.5)
+        self.assertEqual(clock.decisions["swing"].owner, "user_lock")
+
+    def test_missing_precedence_is_not_guessed(self):
+        proposals = (ClockProposal("genre", {"tempo_bpm": 120}),)
+        with self.assertRaisesRegex(ValueError, "precedence is required"):
+            resolve_master_clock(proposals, {})
+
+    def test_precedence_cannot_reference_unknown_source(self):
+        proposals = (ClockProposal("brief", {"tempo_bpm": 120}),)
+        with self.assertRaisesRegex(ValueError, "unknown sources"):
+            resolve_master_clock(proposals, {"tempo_bpm": ("missing", "brief")})
+
+
+if __name__ == "__main__":
+    unittest.main()
