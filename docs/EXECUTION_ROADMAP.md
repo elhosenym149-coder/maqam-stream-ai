@@ -294,3 +294,8 @@ The integrated engine now resolves SongBrief.maqam through KnowledgeIndex and bu
 ### Brief style weights → source map
 
 Added opt-in build_source_map_from_brief_styles. It uses SongBrief.style_weights as the default mixture for every declared role, accepts explicit per-role take and per-style influence-strength overrides, and leaves review_status research_only by default. The helper never auto-promotes sources and does not override section-specific SourceMap cells.
+
+
+### Snapshot immutability hardening
+
+StageResult now freezes nested payload mappings/sequences and diagnostics; SongState validates and freezes stage-result collections, locked scopes and parent identity. Version history therefore retains read-only state snapshots rather than mutable references.
