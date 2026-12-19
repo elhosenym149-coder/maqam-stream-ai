@@ -94,9 +94,10 @@ def parse_intent_payload(payload: Mapping[str, Any]) -> IntentParseResult:
     for item in candidates_raw:
         if not isinstance(item, Mapping):
             raise ValueError("each intent candidate must be an object")
-        allowed_candidate = {"candidate_id", "styles", "source_map", "confidence", "explanation", "style_weights"}
+        required_candidate = {"candidate_id", "styles", "source_map", "confidence", "explanation"}
+        allowed_candidate = required_candidate | {"style_weights"}
         extra = set(item) - allowed_candidate
-        missing_candidate = allowed_candidate - set(item)
+        missing_candidate = required_candidate - set(item)
         if extra or missing_candidate:
             raise ValueError(
                 f"candidate fields invalid; missing={sorted(missing_candidate)}, unknown={sorted(extra)}"
