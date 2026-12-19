@@ -624,6 +624,7 @@ class SourceMapKnowledgeBinding:
     production_eligible: bool
     mixture_weight: float
     influence_strength: float
+    take: str = "default"
 
 
 @dataclass(frozen=True)
@@ -677,6 +678,7 @@ def resolve_source_map_knowledge(
                 production_eligible=record.production_eligible,
                 mixture_weight=choice.mixture_weight,
                 influence_strength=choice.influence_strength,
+                take=choice.take,
             ))
             if not record.production_eligible:
                 diagnostics.append(Diagnostic(
