@@ -97,6 +97,52 @@ class ArrangementCompilerTests(unittest.TestCase):
                              "all embedded records passed explicit production review gates")
             self.assertGreater(len(payload), 150)
 
+    def test_auto_melody_uses_selected_sayr_and_cadence(self):
+        section = {
+            **PLAN["sections"][0],
+            "melody": {
+                "sayr_id": "ascending",
+                "cadence_id": "tonic-close",
+                "auto_generate": True,
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "auto-sayr.mid"
+            result = compile_arrangement_plan(
+                {**PLAN, "sections": [section]}, target
+            )
+            self.assertEqual(
+                result["melody_generation"]["A"], "deterministic_sayr_starter"
+            )
+            self.assertTrue(target.read_bytes().startswith(b"MThd"))
+            self.assertEqual(int.from_bytes(target.read_bytes()[10:12], "big"), 5)
+
+    def test_auto_melody_requires_sayr_and_matching_cadence_endpoint(self):
+        section = {
+            **PLAN["sections"][0],
+            "melody": {"auto_generate": True},
+        }
+        with self.assertRaisesRegex(ValueError, "requires a reviewed sayr_id"):
+            compile_arrangement_plan({**PLAN, "sections": [section]}, "unused.mid")
+
+        section = {
+            **PLAN["sections"][0],
+            "melody": {
+                "sayr_id": "ascending",
+                "cadence_id": "tonic-close",
+                "auto_generate": True,
+            },
+        }
+        bad_maqam = {
+            **MAQAM,
+            "cadences": [{"id": "wrong-close", "degrees": [2, 1]}],
+        }
+        section["melody"]["cadence_id"] = "wrong-close"
+        with self.assertRaisesRegex(ValueError, "does not contain the selected cadence endpoint"):
+            compile_arrangement_plan(
+                {**PLAN, "maqam": bad_maqam, "sections": [section]}, "unused.mid"
+            )
+
     def test_render_plan_cli_writes_midi_and_json_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
             input_path = Path(tmp) / "plan.json"
