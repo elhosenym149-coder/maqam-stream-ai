@@ -159,6 +159,18 @@ Added src/maqam_stream/mpe.py and tests/test_mpe.py.
 
 ### MPE arrangement integration update
 
-The existing render-plan arrangement compiler now emits its harmony role through MPETrack rather than the semitone-only harmony renderer. It accumulates all section harmony events and allocates independent member channels across the full song, preserving simultaneous cents offsets. The current lower-zone allocation reserves channels 2–9 for harmony, channel 10 for GM drums, channel 15 for the independently pitch-bent melody, and channel 16 for bass. The MPE master channel is not reused for melody pitch bends.
+The existing render-plan arrangement compiler now emits its harmony role through MPETrack rather than the semitone-only harmony renderer. It accumulates all section harmony events and allocates independent member channels across the full song, preserving simultaneous cents offsets. The current allocation reserves lower-zone channels 2–9 for harmony, channel 10 for GM drums, channel 14 for melody, upper-zone channel 15 for bass, and channels 1/16 as the two MPE masters. Neither master channel is reused for melodic/bass note events.
 
 The harmony MPE zone currently has eight member channels; arrangements requiring more than eight simultaneous harmony notes fail closed. Bass remains semitone-only. This integration is software-tested only; external DAW/device playback is still unverified.
+
+
+### Dual-zone MPE update
+
+The arrangement compiler now renders both harmony and bass with MPE:
+- Harmony: lower zone, master channel 1, member channels 2–9 (eight simultaneous notes).
+- Bass: upper zone, master channel 16, member channel 15 (monophonic bass lane).
+- Drums: channel 10.
+- Melody: channel 14, isolated from both MPE master channels.
+- The two zones use separate RPN configuration and member-channel pitch bends. Bass no longer needs to discard quarter-tone offsets in the integrated arrangement compiler.
+
+The standalone semitone-only render_bass/render_progression helpers remain conservative for non-MPE callers. The arrangement-level MPE output is covered by automated MIDI tests; DAW/device audition is still not verified.
