@@ -127,3 +127,15 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 - Source archive workflow run `50419507564`: success; archive restore, harmony/maqam/rhythm audits, inventory, and adapter/index checks passed.
 - Rhythm audit: 157 patterns; 130 `verify: true`; 37 TODO; 10 empty/zero-step skeletons; zero explicit stroke/event arrays. Skeleton/fill and lane alphabets are distinct and remain unmapped.
 - All 468 knowledge envelopes remain research-only; no source records were promoted.
+
+
+## Latest genre arrangement audit and lossless staging — 19 December 2026
+
+- Branch commit: `db0d13d78b0931d8690587c5ca575dd5a23b94ff`.
+- Added a read-only audit of exactly 206 genre/style cards (excluding the reusable card template).
+- Extended genre staging profiles to preserve raw tempo/meter, form bars, arrangement density curves, origin, mixes, verify/notes flags, and the existing rules/conditionals/instrument roles.
+- Added CI equality checks for these source fields across all 206 cards and focused regression tests.
+- Python/MIDI workflow run `50419994262`: success; 144 tests passed and example MIDI/header checks passed.
+- Source archive workflow run `50419994276`: success; original archive, harmony/maqam/rhythm/genre audits, inventory, and adapter/index checks passed.
+- Genre audit: all 206 cards have 2–6 arrangement rules, 1–8 form sections, and 2–10 instrument-role entries; 93 TODO and 111 verify flags remain.
+- Nine tempo records require review; no source arrangement rule or conditional was executed. All 468 envelopes remain research-only.

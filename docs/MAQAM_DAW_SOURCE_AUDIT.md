@@ -149,3 +149,39 @@ The `lanes` field is a map of source lane/part names to strings, not a uniform d
 - `notes`, `todo`, `verify`, `feel`, `swing_ratio`: preserve as review/source metadata.
 
 The rhythm adapter now copies these fields into its normalized staging profile and marks grid, lane, and stroke interpretation as review-required. CI compares the normalized copies against every original source payload. No rhythm is production-ready and no source symbol is translated into MIDI.
+
+
+## 11. Genre form and arrangement source audit
+
+A separate audit covers exactly 206 genre/style cards; the reusable `genre-card.template.yaml` is excluded from the card count. The snapshot shows:
+
+| Source property | Observed coverage |
+|---|---:|
+| Genre/style cards | 206 |
+| Cards with form, arrangement, instruments, tempo, meter, rhythm refs, maqam/harmony fields | 206 each |
+| Cards with conditional rules | 205 |
+| Cards with 2–6 arrangement rules | 206 |
+| Cards with 1–8 form sections | 206 |
+| Cards with 2–10 instrument-role entries | 206 |
+| Cards with `todo` | 93 |
+| Cards with `verify: true` | 111 |
+| Cards with a `notes` field | 0 |
+| Cards with progression references | 11 |
+| Cards without progression references | 195 |
+| Cards without chord-vocabulary references | 51 |
+| Cards with `mixes` | 5 |
+
+The form lists contain between one and eight sections. Arrangement-rule lists contain two to six entries. Conditional rules are absent in 118 cards, present once in 77, and present twice in 11. Rhythm references occur in every card; maqam references occur at least twice per card. These are coverage counts, not proof that the referenced IDs or the musical descriptions are authoritative.
+
+The raw meter references include `4/4` (190), `6/8` (46), `2/4` (28), `7/8` (15), `3/4` (14), `9/8` (13), `12/8` (11), and `free` (17), plus less frequent meters. One card uses `12` without a denominator. These values remain source labels; `free` and `12` are not coerced into a conventional fraction.
+
+Nine cards have tempo values requiring review because at least one BPM bound/value is nonpositive or the typical value falls outside the declared range:
+- `arabic.classical_forms.mawwal` and `arabic.classical_forms.taqsim`: all three BPM values are zero.
+- `arabic.gulf.fijiri`, `arabic.levantine.ataba_mijana`, `arabic.tarab.iraqi_maqam`, `middle_east_central_asia.kurdish`, `middle_east_central_asia.azerbaijani_mugham`, and `middle_east_central_asia.persian_dastgah`: minimum BPM is zero while maximum/typical values are supplied.
+- `jazz.free`: all three BPM values are zero.
+
+Arrangement rules include natural-language performance directions (including Arabic prose), section density curves, and conditional structures. These are not yet a formal executable rule language. Instrument IDs and technique labels remain provisional; the source includes core/common/optional importance values and role labels but no canonical instrument encyclopedia mapping.
+
+### Mapping decision
+
+The normalized genre profile now preserves the raw tempo and meter objects, form bar map, arrangement density curve, origin, mixes, verify/notes flags, and the existing form/arrangement/conditional/instrument data. CI compares these normalized values with all 206 original card payloads. Explicit review-required flags remain on arrangement rules, conditionals, and instrument IDs. No natural-language rule is executed and no form duration is invented.
