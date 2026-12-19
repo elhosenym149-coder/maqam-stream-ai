@@ -229,3 +229,15 @@ Added remix.py and tests/test_remix.py:
 - These operations return new immutable SourceMap/GenreStructurePlan values. Commit them with history.commit_version to retain branch-aware undo/redo.
 
 Not yet implemented: automatic invalidation/re-execution of dependent downstream stages after each remix, transfer_style from an existing song's performance content, and portable project serialization.
+
+
+## Integrated engine session
+
+Added src/maqam_stream/engine.py and tests/test_engine.py.
+
+- start_session validates the full section × role map, binds every selected style to KnowledgeIndex records, enforces production eligibility, and checks pairwise style compatibility before creating the root state.
+- Research mode is explicit; research-only records remain traceable and diagnostics are retained.
+- run_engine_stage connects the deterministic stage runner to the session's version history.
+- apply_source_map_remix atomically applies a source-map transformation, re-runs knowledge/blend gates, creates a child state, and clears stale stage outputs so dependent stages must be regenerated.
+- undo_session, redo_session and checkout_session restore snapshots and revalidate their source bindings; the blend rulebook is retained across history navigation.
+- Locked scopes block remix operations.
