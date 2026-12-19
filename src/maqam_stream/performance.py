@@ -27,8 +27,11 @@ class InstrumentProfile:
             raise ValueError("instrument pitch range must be ordered within MIDI cents range")
         if type(self.max_polyphony) is not int or self.max_polyphony < 1:
             raise ValueError("max_polyphony must be a positive integer")
-        if any(not isinstance(item, str) or not item.strip() for item in self.techniques):
+        if not isinstance(self.techniques, (set, frozenset, tuple, list)) or any(
+            not isinstance(item, str) or not item.strip() for item in self.techniques
+        ):
             raise ValueError("instrument techniques must be non-empty strings")
+        object.__setattr__(self, "techniques", frozenset(self.techniques))
         if type(self.supports_microtonal) is not bool:
             raise ValueError("supports_microtonal must be a boolean")
         if type(self.pitch_bend_range_cents) is not int or self.pitch_bend_range_cents < 0:
