@@ -51,7 +51,7 @@ class PerformanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not support it"):
             validate_performance((event,), no_micro)
         narrow = InstrumentProfile(
-            "narrow", 4000, 8800, 1, frozenset({"normal"}), True, 50
+            "narrow", 4000, 8800, 1, frozenset({"normal"}), True, 25
         )
         with self.assertRaisesRegex(ValueError, "pitch-bend range"):
             validate_performance((event,), narrow)
