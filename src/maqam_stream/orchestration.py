@@ -361,3 +361,139 @@ def validate_master_clock_values(clock: MasterClock) -> None:
         value = swing.value
         if not isinstance(value, (int, float)) or isinstance(value, bool) or not 0.0 <= value <= 1.0:
             raise ValueError("master-clock swing must be numeric and between 0 and 1")
+
+
+def song_brief_to_dict(brief: SongBrief) -> dict[str, Any]:
+    """Return the canonical JSON-compatible SongBrief representation."""
+    return {
+        "schema_version": brief.schema_version,
+        "title": brief.title,
+        "styles": list(brief.styles),
+        "roles": list(brief.roles),
+        "sections": list(brief.sections),
+        "seed": brief.seed,
+        "knowledge_version": brief.knowledge_version,
+        "constraints": {
+            "hard": dict(brief.constraints.hard),
+            "soft": dict(brief.constraints.soft),
+            "strictness": brief.constraints.strictness,
+        },
+    }
+
+
+def song_brief_from_dict(data: Mapping[str, Any]) -> SongBrief:
+    """Parse a canonical SongBrief object without accepting unknown top-level keys."""
+    if not isinstance(data, Mapping):
+        raise ValueError("SongBrief payload must be an object")
+    allowed = {
+        "schema_version", "title", "styles", "roles", "sections",
+        "seed", "knowledge_version", "constraints",
+    }
+    unknown = set(data) - allowed
+    if unknown:
+        raise ValueError(f"unknown SongBrief fields: {', '.join(sorted(unknown))}")
+    constraints_data = data.get("constraints", {})
+    if not isinstance(constraints_data, Mapping):
+        raise ValueError("SongBrief constraints must be an object")
+    unknown_constraints = set(constraints_data) - {"hard", "soft", "strictness"}
+    if unknown_constraints:
+        raise ValueError(f"unknown constraint fields: {', '.join(sorted(unknown_constraints))}")
+    for field_name in ("hard", "soft"):
+        if not isinstance(constraints_data.get(field_name, {}), Mapping):
+            raise ValueError(f"constraints.{field_name} must be an object")
+    for field_name in ("styles", "roles", "sections"):
+        if not isinstance(data.get(field_name, []), (list, tuple)):
+            raise ValueError(f"SongBrief {field_name} must be an array")
+    try:
+        seed = int(data.get("seed", 0))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("SongBrief seed must be an integer") from exc
+    return SongBrief(
+        title=str(data.get("title", "")),
+        styles=tuple(str(value) for value in data.get("styles", ())),
+        roles=tuple(str(value) for value in data.get("roles", ())),
+        sections=tuple(str(value) for value in data.get("sections", ())),
+        seed=seed,
+        knowledge_version=str(data.get("knowledge_version", "")),
+        constraints=ConstraintSet(
+            hard=dict(constraints_data.get("hard", {})),
+            soft=dict(constraints_data.get("soft", {})),
+            strictness=constraints_data.get("strictness", 0.5),
+        ),
+        schema_version=str(data.get("schema_version", CONTRACT_VERSION)),
+    )
+
+
+def source_map_to_dict(source_map: SourceMap) -> dict[str, Any]:
+    """Return a stable JSON-compatible representation of defaults and overrides."""
+    def choice_dict(choice: SourceChoice) -> dict[str, Any]:
+        return {
+            "style_id": choice.style_id,
+            "take": choice.take,
+            "influence_strength": choice.influence_strength,
+            "mixture_weight": choice.mixture_weight,
+            "source_record_id": choice.source_record_id,
+            "review_status": choice.review_status,
+        }
+
+    return {
+        "schema_version": source_map.schema_version,
+        "defaults": {
+            role: [choice_dict(choice) for choice in choices]
+            for role, choices in sorted(source_map.defaults.items())
+        },
+        "overrides": [
+            {
+                "section": section,
+                "role": role,
+                "sources": [choice_dict(choice) for choice in choices],
+            }
+            for (section, role), choices in sorted(source_map.overrides.items())
+        ],
+    }
+
+
+def source_map_from_dict(data: Mapping[str, Any]) -> SourceMap:
+    """Parse canonical SourceMap JSON; tuple-key overrides are represented as records."""
+    if not isinstance(data, Mapping):
+        raise ValueError("SourceMap payload must be an object")
+    if set(data) - {"schema_version", "defaults", "overrides"}:
+        raise ValueError("SourceMap contains unknown top-level fields")
+    defaults_data = data.get("defaults")
+    overrides_data = data.get("overrides", [])
+    if not isinstance(defaults_data, Mapping) or not isinstance(overrides_data, list):
+        raise ValueError("SourceMap defaults must be an object and overrides an array")
+
+    def parse_choices(values: Any, path: str) -> tuple[SourceChoice, ...]:
+        if not isinstance(values, list):
+            raise ValueError(f"{path} must be an array")
+        choices = []
+        for index, item in enumerate(values):
+            if not isinstance(item, Mapping):
+                raise ValueError(f"{path}[{index}] must be an object")
+            allowed = {
+                "style_id", "take", "influence_strength", "mixture_weight",
+                "source_record_id", "review_status",
+            }
+            if set(item) - allowed:
+                raise ValueError(f"{path}[{index}] contains unknown fields")
+            choices.append(SourceChoice(**dict(item)))
+        return tuple(choices)
+
+    defaults = {
+        str(role): parse_choices(values, f"defaults.{role}")
+        for role, values in defaults_data.items()
+    }
+    overrides: dict[tuple[str, str], tuple[SourceChoice, ...]] = {}
+    for index, item in enumerate(overrides_data):
+        if not isinstance(item, Mapping) or set(item) != {"section", "role", "sources"}:
+            raise ValueError(f"overrides[{index}] must contain section, role and sources only")
+        key = (str(item["section"]), str(item["role"]))
+        if key in overrides:
+            raise ValueError(f"duplicate SourceMap override: {key}")
+        overrides[key] = parse_choices(item["sources"], f"overrides[{index}].sources")
+    return SourceMap(
+        defaults=defaults,
+        overrides=overrides,
+        schema_version=str(data.get("schema_version", CONTRACT_VERSION)),
+    )
