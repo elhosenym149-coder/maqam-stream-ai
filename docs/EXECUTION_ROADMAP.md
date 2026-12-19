@@ -84,3 +84,12 @@ Do not advance if:
 - The source harmony lexer preserves symbolic Roman-degree tokens and repeat markers but never infers pitch, chord quality, key, function or duration.
 - The opt-in render-plan compiler coordinates reviewed maqam tuning/Sayr/cadence data, explicit harmony progressions, explicit bass patterns/roots, and reviewed rhythm stroke grids into four editable MIDI tracks.
 - The original generate path is unchanged. No external DAW audition or musical/legal certification is claimed.
+
+
+## Completion control
+
+The authoritative cross-workstream checklist, dependency order, external evidence requirements, and definition of done are maintained in [COMPLETION_CONTROL_LEDGER.md](COMPLETION_CONTROL_LEDGER.md). Update that ledger together with this roadmap whenever a workstream changes status.
+
+No phase may be marked complete solely because a parser, schema, UI, or test exists. Source semantics, expert review, provenance/license evidence, generated-artifact inspection, and target-DAW audition are separate acceptance gates. External review and hands-on DAW listening cannot be simulated or claimed by CI.
+
+**Latest docs-control update:** completion ledger added on commit `9f0b487c5eb52e4a1e84305f60f9a5bd95f50320`. The baseline code CI evidence remains on earlier commits; do not treat this docs-only commit as a fresh code verification.
