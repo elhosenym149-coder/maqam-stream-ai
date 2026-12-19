@@ -1,0 +1,103 @@
+# Completion Control Ledger
+
+**Working branch:** `knowledge/import-maqam-daw-source`  
+**Pull request:** #1 (draft, open, unmerged)  
+**Baseline branch head reviewed:** `8c11c028847b4fb3539e6b73574d264795e77ba1`  
+**Purpose:** One authoritative checklist for closing the remaining engineering, data, musical-review, interoperability, and release gaps. This ledger supplements the architecture and execution roadmap; it does not override accepted decisions.
+
+## Operating rules
+
+1. A discussion, source field, parser, schema, or passing structural test is not proof of musical correctness.
+2. Preserve the original MAQAM DAW archive byte-for-byte. Derived records retain source locators, provenance, license evidence, confidence, review status, and unresolved source fields.
+3. Do not infer missing notes, chord qualities, durations, maqam degrees, rhythm strokes, instrument mappings, or section lengths.
+4. Production lookup remains closed unless a record is structurally valid, traceable, appropriately licensed, and reviewed by a qualified musical reviewer.
+5. Keep the legacy `generate` path unchanged unless a separately reviewed migration explicitly authorizes a change.
+6. Microtonal polyphony must fail closed until per-note pitch control is isolated and tested. Never flatten cents to semitones silently.
+7. Never mark a phase complete from unit tests alone. Required evidence includes source audit, tests, generated artifact inspection, musical review, and target-DAW audition where applicable.
+8. Do not merge PR #1 without the repository owner's explicit approval.
+
+## Verified baseline
+
+- Original knowledge archive: 48 files (45 YAML, 2 Python utilities, 1 Markdown), preserved unchanged in the branch.
+- Source inventory: 206 genre cards, 157 rhythm records, 36 maqam/scale records, 24 chord definitions, 33 progression definitions, 20 taxonomy families and 260 taxonomy leaves.
+- Import/index inventory: 411 parent/source records plus 57 nested harmony children = 468 envelopes.
+- Taxonomy coverage: 206 leaves covered by cards; 54 uncovered.
+- Weighted genre references: 2,014 total; 1,964 resolve to research-only records; 50 remain unresolved.
+- All 468 envelopes are research-only; production-eligible source count is zero.
+- Existing engineering: lossless importer/adapters, review-gated knowledge index, source-family audits, harmony/bass/rhythm contracts and compilers, and opt-in four-track `render-plan` CLI/API.
+- Verified Python/MIDI workflow run `50420329221`: success, 144 tests, example MIDI generated and MIDI header verified.
+- Source archive audit run `50420212328`: success on the code state preceding the final docs-only updates.
+- No CI run is recorded for baseline HEAD `8c11c028847b4fb3539e6b73574d264795e77ba1` itself.
+- No FL Studio or Cubase listening/audition has been performed.
+- The baseline `render-plan` requires explicit reviewed definitions; it does not translate the original source archive automatically.
+
+## Workstream completion ledger
+
+Statuses mean: **implemented** = code exists; **verified** = relevant automated tests passed; **review-blocked** = external source/expert evidence is required; **not started** = implementation work remains. A mixed status is intentional.
+
+| ID | Workstream | Current state | Remaining closure criteria |
+|---|---|---|---|
+| C01 | Repository and ingestion | Implemented; verified on prior commits | Re-run both CI workflows on current HEAD; keep archive integrity and 468-record counts stable. |
+| C02 | Chord vocabulary | Compiler exists; 24 source candidates research-only | Inspect all source names/intervals/voicings and source context; verify interval meaning; create canonical typed definitions only where explicit; add aliases/qualities as separate types; expert review and license evidence; reviewed fixtures and DAW audition. |
+| C03 | Progression vocabulary | 33 source profiles retained; 181 tokens unresolved | Resolve formula grammar, tonal/maqam context, degree quality, extensions, repeats, source `bars` units and exact duration semantics; no pitch/duration inference without evidence; implement typed formula evaluator and fixtures after review. |
+| C04 | Harmony/bass interaction | Explicit independent compilers; bass roots must be supplied | Add reviewed harmonic constraints, bass role/voice-leading rules, inversion/voicing constraints and progression-aware bass fixtures; do not derive roots from ambiguous symbols. |
+| C05 | Microtonal polyphony | Fail-closed behavior implemented | Design MPE/per-note channel allocation, pitch-bend range and reset isolation; test simultaneous notes, channel exhaustion, overlapping voices, receiver compatibility, and fallback refusal. |
+| C06 | Rhythm corpus | 157 profiles preserved; source notation unresolved | Obtain notation key; define separate skeleton/fill/lane grammars; validate `triplet12`, `12`, `free`, lane-specific pitched/percussion syntax; create reviewed named-iqa fixtures and MIDI mapping. |
+| C07 | Maqam corpus | 36 profiles audited; source semantics incomplete | Establish regional/school tuning variants, tonic conventions, jins intervals and degree numbering, sayr, ghammāz, cadences, transitions and ornaments from traceable references; expert-review each variant. |
+| C08 | Melody expressiveness | Generic phrase contour exists | Implement phrase grammar driven by reviewed maqam paths, phrase boundaries, ornament definitions, articulation, register and cadence; evaluate against sourced examples and human review. |
+| C09 | Genre arrangement compiler | 206 cards preserved; no rule execution | Build typed rule/condition model and review-gated compiler; handle absent bars and six section-key mismatches explicitly; define conflict resolution, density, instrumentation, transitions and explainable output. |
+| C10 | Instrument ontology | Source roles/IDs preserved but provisional | Canonical instrument/family/role/technique/alias registry; mapping to MIDI programs, sample libraries and user-installed instruments with provenance and license boundaries. |
+| C11 | Taxonomy/reference graph | 54 uncovered leaves; 50 unresolved links | Research each item; classify alias vs inline descriptor vs missing concept; record evidence and reviewer decision; no fabricated placeholder records. |
+| C12 | Style intelligence | Not started | Typed style traits, weighted constraints, blend compatibility, conflict detection, explainable ranking and deterministic fallback; fixtures across contrasting style pairs. |
+| C13 | AI proposal/ranking | Not started | Define tasks and evaluation first; select local/optional model adapters only after model/dataset license and privacy review; benchmark against deterministic baseline; expose confidence and editable suggestions. |
+| C14 | Event model and round-trip | Core event contracts exist | Complete rests, ties, articulation, ornaments, phrase metadata, controller/per-note pitch data, serialization round-trip and version migration tests. |
+| C15 | API and project lifecycle | Local API foundation exists | Persistent project format, job lifecycle, validation errors, cancellation, resource limits, offline operation and safe file handling. |
+| C16 | Editing/preview UI | Not started | Editable timeline/track/section views, chord and rhythm editing, audition controls, warnings/provenance display, undo/redo and project save/load. |
+| C17 | DAW interchange | Type 1 MIDI export exists | Verify import and playback in FL Studio and Cubase; test tempo/meter, four tracks, note lengths, pitch bend, instrument assignment; add MPE and other formats only with acceptance fixtures. |
+| C18 | Quality/release | Not started | Golden MIDI and JSON fixtures, property/regression tests, listening rubric, performance/resource benchmarks, packaging, clean-machine install test, documentation and release checklist. |
+
+## Dependency order
+
+1. **Source semantics first:** C02, C03, C06, C07, C10, C11. Engineering may build parsers and validators around explicit contracts, but must not fabricate missing musical meaning.
+2. **Execution second:** C04, C05, C08, C09, C14. Use reviewed records and keep unsafe output blocked.
+3. **Product intelligence third:** C12 and C13. Benchmark against deterministic behavior; AI must not bypass review gates.
+4. **Product workflow fourth:** C15 and C16.
+5. **Interoperability and release last:** C17 and C18, with earlier smoke tests allowed but no release claim before full acceptance.
+
+## External inputs that cannot be manufactured by code
+
+These are hard evidence dependencies, not excuses to silently skip work:
+
+- The source author's notation key and clarification of ambiguous source fields.
+- Qualified Arabic/maqam/rhythm/harmony reviewers for regional variants and musical validity.
+- Traceable primary references and license/redistribution evidence for every promoted dataset.
+- A human operator to open the generated project in FL Studio/Cubase and audition it with suitable instruments; automated CI cannot truthfully claim this listening test.
+- Actual installed instrument/library inventory for reliable sound assignment.
+
+When an external input is unavailable, continue all independent engineering, add fixtures using clearly labelled synthetic test data, and leave the affected source records research-only. Never mark the dependent musical feature complete.
+
+## Definition of done
+
+A workstream can be closed only when all applicable items are true:
+
+- Its input/output contract and architecture are documented.
+- Source mapping is lossless and all unresolved fields are visible.
+- Validators reject malformed, ambiguous, unreviewed, or unlicensed production records.
+- Unit, integration, regression, negative, and round-trip tests pass.
+- Generated MIDI/event output is inspected for timing, pitch, duration, overlaps and track correctness.
+- Musical fixtures are reviewed by a qualified person where musical semantics are involved.
+- Target-DAW audition passes where playback/interoperability is claimed.
+- The master roadmap, implementation status, acceptance tests, and this ledger agree.
+- CI is green on the exact commit being described as verified.
+
+## Next execution sequence
+
+1. Reconcile the source harmony field audit with the actual 24 chord records and 33 progression records; create an exact per-record report with raw values, candidate interpretation, unresolved fields and review gate.
+2. Add a source-to-canonical chord mapping contract and tests that prove lossless retention; do not promote ambiguous arrays.
+3. Build a typed progression grammar specification from observed source forms; keep every token unresolved until context is supplied.
+4. Add maqam-aware harmony constraints as a separate layer from generic chord spelling; test microtonal refusal and MPE design independently.
+5. Continue through C06–C18 in dependency order, updating this ledger and the roadmap after each verified slice.
+
+## Current truth
+
+This project has a substantial working foundation and a tested four-track arrangement compiler. It is **not yet a complete autonomous music arranger**. The most important remaining blockers are source semantics and expert review, executable genre/rhythm/maqam libraries, microtonal polyphony, style/AI intelligence, editable project UI, DAW audition, and release validation.
