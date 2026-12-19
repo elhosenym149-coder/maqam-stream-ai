@@ -1,0 +1,17 @@
+{
+  "name": "maqam-stream-sound-lab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/copy-worklet.mjs && vite build",
+    "dev": "vite --host 0.0.0.0",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "spessasynth_lib": "4.4.13"
+  },
+  "devDependencies": {
+    "vite": "6.4.1"
+  }
+}
