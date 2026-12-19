@@ -93,3 +93,23 @@ The authoritative cross-workstream checklist, dependency order, external evidenc
 No phase may be marked complete solely because a parser, schema, UI, or test exists. Source semantics, expert review, provenance/license evidence, generated-artifact inspection, and target-DAW audition are separate acceptance gates. External review and hands-on DAW listening cannot be simulated or claimed by CI.
 
 **Latest docs-control update:** completion ledger added on commit `9f0b487c5eb52e4a1e84305f60f9a5bd95f50320`. The baseline code CI evidence remains on earlier commits; do not treat this docs-only commit as a fresh code verification.
+
+
+## New architecture integration — composition orchestration
+
+The user-supplied `engine-architecture.yaml` v0.2 has been preserved within the source archive and mapped against existing repository code. See [ENGINE_ARCHITECTURE_INTEGRATION.md](ENGINE_ARCHITECTURE_INTEGRATION.md).
+
+This adds a target orchestration layer above the existing deterministic render-plan compiler. It does not replace the compiler or authorize changes to the legacy generate path.
+
+### Execution sequence
+
+1. **Contract foundation:** versioned SongBrief, SourceMap, SongState, StageResult, diagnostics, constraints and knowledge-version identity.
+2. **Blend/clock:** section × role source map, normalized mixture semantics, conflict registry and field-specific shared-clock resolver.
+3. **Structure:** typed sections, exact duration semantics, free-time and transition contracts.
+4. **Musical engines:** finish reviewed chord/progression, rhythm and maqam semantics, then connect typed harmony/rhythm/melody generation.
+5. **Arrangement/performance:** executable role rules, instrument ontology, playability, techniques, humanization and MPE.
+6. **Stateful editing:** locks, scoped rerolls, swap/transfer/morph, undo/redo and explain report.
+7. **Production/rendering:** MixPlan, effect-chain vocabulary, project/stem/audio adapters.
+8. **Evaluation:** golden-song corpus, regression checks, listening rubric and FL Studio/Cubase audition.
+
+The source architecture contains unresolved contradictions around strictness, source-map shape, mixture weights and master-clock ownership. Resolve these in contracts before implementation. C19 in the completion ledger tracks this work separately from the existing engine workstreams.
