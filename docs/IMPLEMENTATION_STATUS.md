@@ -312,3 +312,8 @@ Added scale.py and tests/test_scale.py.
 - Builds absolute pitch tables from a chosen MIDI root without rounding cents offsets.
 - Production generation is blocked for unreviewed source scales; research inspection preserves approximate labels and caveats.
 - The Pelog approximate source fixture is retained as 0, 120, 270, 540, 670, 800, 950, 1200 cents; no claim is made that these are authoritative gamelan tunings.
+
+
+## Role-to-card field map
+
+Added role_profiles.py and tests/test_role_profiles.py. It formalizes the role-specific field map for drums/percussion, bass, harmony, pad, melody, vocal, FX and production. Role extraction filters instrument entries by their declared role, exposes only explicitly mapped fields, records missing fields, supports an explicit take subset, and preserves source record/review provenance. Unknown roles and fields outside a role's map fail closed. This is a first normalized mapping layer; rhythm lane-to-role semantics and instrument identity/technique resolution remain unresolved.
