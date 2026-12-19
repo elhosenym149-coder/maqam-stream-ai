@@ -180,12 +180,22 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 - Mixture weight normalization is independent from influence strength. Section/role overrides replace the default cell. User clock locks override proposals; field conflicts are surfaced.
 - Research-only status is retained in resolved source choices; no automatic production promotion occurs.
 - Strictness remains stored but intentionally has no execution semantics until the architecture ambiguity is formally resolved.
-- Runtime tests have not yet been executed in this environment. No CI result is claimed for these commits.
+- GitHub Actions CI is the verification authority; current-head runs are tracked separately.
 
-- Hard clock proposals override soft proposals; conflicting hard proposals fail closed. Frozen dataclass shells do not yet deep-freeze nested mappings.
+- Hard clock proposals override soft proposals; conflicting hard proposals fail closed. Nested contract mappings are now recursively frozen.
 - Test source was corrected after review; the GitHub Actions workflow is not configured to run on this feature branch's direct pushes, and no CI run has yet verified these commits.
 
 
 - Added canonical JSON-compatible `song_brief_to_dict/from_dict` and `source_map_to_dict/from_dict` helpers. Source-map overrides serialize as stable records rather than JSON object tuple keys; parser rejects unknown fields and duplicate override cells.
 - Added round-trip and invalid-input tests for these serialization contracts.
 - Updated the Python test workflow to run on this development branch. Latest Python test and source-audit runs were queued when last checked; results are not yet available.
+
+
+## Orchestration hardening and executable follow-through
+
+- Recursively froze nested contract mappings and payloads; tightened SongBrief seed and field validation and ClockProposal boolean validation.
+- Added resolve_source_map_knowledge, binding every section/role style source to a concrete KnowledgeIndex envelope. Production binding fails closed; research-only bindings are traceable and carry diagnostics. Caller status labels do not grant production eligibility.
+- Added deterministic pipeline.py: stage-specific reproducible seeds, pure transform callbacks, atomic child-state transitions, state lineage, scope locks/unlocks and explain reports.
+- Added structure.py: a review-gated genre structure compiler using explicit source section order and positive bar counts. Missing bars are never guessed; optional user overrides are explicit and traceable. Density curves and free-form conditionals are not executed.
+- Added tests for immutability, strict seed parsing, source-map eligibility, stage determinism/locks/lineage, and structure duration failure/override behavior.
+- These changes are on knowledge/import-maqam-daw-source; CI for the latest source commit must pass before this slice is marked verified.
