@@ -16,17 +16,26 @@
       <section class="hero">
         <div class="eyebrow">MIDI → SOUND ENGINE → AUDIO</div>
         <h1>اختبر عزفك بصوت حقيقي</h1>
-        <p>حمّل ملف MIDI الناتج من المحرك، واختر SoundFont من جهازك، ثم اسمع التوزيع مباشرة وبدّل صوت الآلة.</p>
+        <p>ابدأ ببنك أصوات جاهز من الإنترنت بضغطة واحدة، أو اختر بنكًا آخر من جهازك. بعد ذلك حمّل MIDI واسمع التوزيع وبدّل أصوات الآلات.</p>
       </section>
       <section class="workspace">
         <div class="panel files-panel">
-          <div class="panel-heading"><span class="step">01</span><div><h2>مصادر الصوت والملفات</h2><p>الملفات تبقى على جهازك ولا تُرفع إلى خادم.</p></div></div>
+          <div class="panel-heading"><span class="step">01</span><div><h2>مكتبة الأصوات والملفات</h2><p>اختر بنكًا جاهزًا أو حمّل بنكك الخاص.</p></div></div>
+          <div class="default-bank">
+            <div class="bank-top"><span class="bank-chip">GM / GS</span><span class="bank-size">حوالي 8.4 MB</span></div>
+            <strong>GeneralUser GS</strong>
+            <p>بنك آلات عام يضم بيانو وجيتارات وأوتار ونفخ وإيقاعات، ويعمل مع محرك الصوت الحالي.</p>
+            <button id="defaultFontBtn" class="primary wide">⬇ تحميل وتجهيز الأصوات تلقائيًا</button>
+            <small id="defaultFontStatus" role="status">لن تحتاج إلى تنزيل الملف يدويًا.</small>
+            <a href="https://www.schristiancollins.com/generaluser" target="_blank" rel="noreferrer">المؤلف والترخيص ومعلومات البنك</a>
+          </div>
+          <div class="or-divider"><span>أو استخدم بنكًا آخر</span></div>
+          <label class="file-drop" for="soundFont"><span class="file-icon">◈</span><strong>SoundFont / بنك أصوات</strong><small id="fontName">اختر SF2 أو SF3 أو DLS من جهازك</small><input id="soundFont" type="file" accept=".sf2,.sf3,.dls,.sfont"></label>
           <label class="file-drop" for="midiFile"><span class="file-icon">♫</span><strong>ملف MIDI</strong><small id="midiName">اختر ملف .mid من جهازك</small><input id="midiFile" type="file" accept=".mid,.midi,audio/midi"></label>
-          <label class="file-drop" for="soundFont"><span class="file-icon">◈</span><strong>SoundFont / بنك أصوات</strong><small id="fontName">اختر SF2 أو SF3 أو DLS</small><input id="soundFont" type="file" accept=".sf2,.sf3,.dls,.sfont"></label>
           <div class="source-note"><strong>محرك الصوت:</strong> SpessaSynth (Apache-2.0)<br><a href="https://github.com/spessasus/spessasynth_lib" target="_blank" rel="noreferrer">المصدر والتوثيق</a></div>
         </div>
         <div class="panel player-panel">
-          <div class="panel-heading"><span class="step">02</span><div><h2>مشغل MIDI</h2><p id="engineStatus" role="status">حمّل بنك الأصوات وملف MIDI للبدء.</p></div></div>
+          <div class="panel-heading"><span class="step">02</span><div><h2>مشغل MIDI</h2><p id="engineStatus" role="status">حمّل بنك الأصوات الجاهز أولًا، ثم ملف MIDI.</p></div></div>
           <div class="track-card"><div class="disc">♫</div><div class="track-meta"><strong id="trackTitle">لا يوجد ملف محمّل</strong><small id="trackInfo">بانتظار ملف MIDI</small></div><span class="live-dot" id="liveDot"></span></div>
           <div class="transport">
             <button id="playBtn" class="primary" disabled>▶ تشغيل</button>
@@ -44,14 +53,14 @@
         </div>
       </section>
       <section class="panel next-panel">
-        <div class="panel-heading"><span class="step">03</span><div><h2>مكتبات وأصوات مفتوحة</h2><p>مصادر خارجية؛ راجع ترخيص بنك الأصوات نفسه قبل إعادة التوزيع.</p></div></div>
+        <div class="panel-heading"><span class="step">03</span><div><h2>مكتبات ومحركات إضافية</h2><p>هذه مصادر للبحث وإضافة بنوك أخرى؛ ليست كلها محمّلة داخل الصفحة بعد.</p></div></div>
         <div class="resource-grid">
           <a href="https://musescore.org/en/handbook/3/soundfonts-and-sfz-files" target="_blank" rel="noreferrer"><strong>MuseScore SoundFonts</strong><small>قائمة بنوك أصوات وتراخيصها</small></a>
-          <a href="https://github.com/Meowchestra/SoundFonts" target="_blank" rel="noreferrer"><strong>MS Basic SoundFont</strong><small>مصدر مفتوح · راجع ملف الترخيص</small></a>
+          <a href="https://github.com/Meowchestra/SoundFonts" target="_blank" rel="noreferrer"><strong>MS Basic SoundFont</strong><small>بنك إضافي · راجع الترخيص</small></a>
           <a href="https://www.fluidsynth.org/" target="_blank" rel="noreferrer"><strong>FluidSynth</strong><small>محرك SoundFont مستقل</small></a>
         </div>
       </section>
-      <footer>نسخة تجريبية أولى · تشغيل MIDI وSF2 محليًا · لا يوجد رفع ملفات أو إرسال بيانات للخارج.</footer>
+      <footer>نسخة تجريبية أولى · بنك GeneralUser GS جاهز للتحميل داخل الصفحة · ملفاتك لا تُرفع إلى خادم.</footer>
     </main>
   </div>
   <script type="module" src="/src/main.js"></script>
