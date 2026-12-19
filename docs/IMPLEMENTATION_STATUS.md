@@ -360,3 +360,8 @@ Added opt-in build_source_map_from_brief_styles. It uses SongBrief.style_weights
 ### Snapshot immutability hardening
 
 StageResult now freezes nested payload mappings/sequences and diagnostics; SongState validates and freezes stage-result collections, locked scopes and parent identity. Version history therefore retains read-only state snapshots rather than mutable references.
+
+
+## Portable project persistence
+
+Added project_io.py with JSON export/import for complete EngineSession state: SongBrief, SourceMap, MasterClock and section meters, StageResults, locks, BlendRuleBook, all VersionTree nodes/snapshots and the active branch. Restore validates history parent/child integrity and re-runs source, role, scale and blend eligibility gates for every saved branch before exposing the active session. It does not serialize derived bindings as trusted facts; they are rebuilt from the current KnowledgeIndex.
