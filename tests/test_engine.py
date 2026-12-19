@@ -35,21 +35,22 @@ def genre_record(style_id, status="approved"):
 
 
 def scale_record(status="unreviewed"):
+    payload = {
+        "name": {"en": "Pelog (approximate)", "ar": "بيلوج (تقريبي)"},
+        "cents": [0, 120, 270, 540, 670, 800, 950, 1200],
+        "microtonal": True,
+        "verify": status != "approved",
+        "review_status": status,
+        "provenance": [{
+            "source_id": "scale:pelog:fixture",
+            "locator": "fixture:scale",
+            "license": "permission",
+        }],
+    }
+    if status != "approved":
+        payload["todo"] = "Gamelan intonation differs by ensemble."
     return KnowledgeRecord(
-        "maqam-daw/maqamat.yaml", "maqamat", 0, "pelog_approx",
-        {
-            "name": {"en": "Pelog (approximate)", "ar": "بيلوج (تقريبي)"},
-            "cents": [0, 120, 270, 540, 670, 800, 950, 1200],
-            "microtonal": True,
-            "verify": True,
-            "todo": "Gamelan intonation differs by ensemble.",
-            "review_status": status,
-            "provenance": [{
-                "source_id": "scale:pelog:fixture",
-                "locator": "fixture:scale",
-                "license": "permission",
-            }],
-        },
+        "maqam-daw/maqamat.yaml", "maqamat", 0, "pelog_approx", payload
     )
 
 
