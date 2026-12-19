@@ -1,17 +1,27 @@
 import unittest
 
 from maqam_stream.orchestration import (
-    ClockProposal, ConstraintSet, SongBrief, SourceChoice, SourceMap,
-    resolve_master_clock, resolve_source_cell, validate_master_clock_values,\n    validate_source_map_for_brief,
+    ClockProposal,
+    ConstraintSet,
+    SongBrief,
+    SourceChoice,
+    SourceMap,
+    resolve_master_clock,
+    resolve_source_cell,
+    validate_master_clock_values,
+    validate_source_map_for_brief,
 )
 
 
 class OrchestrationContractTests(unittest.TestCase):
     def brief(self):
         return SongBrief(
-            title="Test song", styles=("arab_pop",),
-            roles=("drums", "bass"), sections=("verse", "chorus"),
-            seed=42, knowledge_version="fixture-v1",
+            title="Test song",
+            styles=("arab_pop",),
+            roles=("drums", "bass"),
+            sections=("verse", "chorus"),
+            seed=42,
+            knowledge_version="fixture-v1",
         )
 
     def test_song_brief_is_versioned_and_rejects_duplicate_roles(self):
@@ -39,7 +49,12 @@ class OrchestrationContractTests(unittest.TestCase):
     def test_section_role_override_replaces_default(self):
         source_map = SourceMap(
             defaults={"bass": (SourceChoice("arab_pop"),)},
-            overrides={("chorus", "bass"): (SourceChoice("funk", mixture_weight=2), SourceChoice("rock", mixture_weight=2))},
+            overrides={
+                ("chorus", "bass"): (
+                    SourceChoice("funk", mixture_weight=2),
+                    SourceChoice("rock", mixture_weight=2),
+                )
+            },
         )
         cell = resolve_source_cell(source_map, "chorus", "bass")
         self.assertEqual(cell.origin, "section_role_override")
@@ -81,7 +96,53 @@ class OrchestrationContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "precedence is required"):
             resolve_master_clock(proposals, {})
 
-    def test_source_map_must_cover_every_brief_section_role_cell(self):\n        brief = self.brief()\n        source_map = SourceMap(defaults={"drums": (SourceChoice("maqsoum"),)})\n        with self.assertRaisesRegex(ValueError, "no source-map entry"):\n            validate_source_map_for_brief(source_map, brief)\n\n    def test_source_map_full_coverage_resolves_deterministically(self):\n        brief = self.brief()\n        source_map = SourceMap(defaults={\n            "drums": (SourceChoice("maqsoum"),),\n            "bass": (SourceChoice("arab_pop_bass"),),\n        })\n        cells = validate_source_map_for_brief(source_map, brief)\n        self.assertEqual(len(cells), 4)\n        self.assertEqual(tuple((x.section, x.role) for x in cells), (\n            ("verse", "drums"), ("verse", "bass"),\n            ("chorus", "drums"), ("chorus", "bass"),\n        ))\n\n    def test_clock_values_have_transport_validation(self):\n        valid = resolve_master_clock(\n            (ClockProposal("brief", {"tempo_bpm": 120, "meter": (4, 4), "swing": 0.5}),),\n            {"tempo_bpm": ("brief",), "meter": ("brief",), "swing": ("brief",)},\n        )\n        validate_master_clock_values(valid)\n        invalid = resolve_master_clock(\n            (ClockProposal("brief", {"tempo_bpm": 0}),), {"tempo_bpm": ("brief",)}\n        )\n        with self.assertRaisesRegex(ValueError, "tempo_bpm"):\n            validate_master_clock_values(invalid)\n\n    def test_precedence_cannot_reference_unknown_source(self):
+    def test_source_map_must_cover_every_brief_section_role_cell(self):
+        brief = self.brief()
+        source_map = SourceMap(defaults={"drums": (SourceChoice("maqsoum"),)})
+        with self.assertRaisesRegex(ValueError, "no source-map entry"):
+            validate_source_map_for_brief(source_map, brief)
+
+    def test_source_map_full_coverage_resolves_deterministically(self):
+        brief = self.brief()
+        source_map = SourceMap(defaults={
+            "drums": (SourceChoice("maqsoum"),),
+            "bass": (SourceChoice("arab_pop_bass"),),
+        })
+        cells = validate_source_map_for_brief(source_map, brief)
+        self.assertEqual(len(cells), 4)
+        self.assertEqual(
+            tuple((x.section, x.role) for x in cells),
+            (
+                ("verse", "drums"),
+                ("verse", "bass"),
+                ("chorus", "drums"),
+                ("chorus", "bass"),
+            ),
+        )
+
+    def test_clock_values_have_transport_validation(self):
+        valid = resolve_master_clock(
+            (
+                ClockProposal(
+                    "brief",
+                    {"tempo_bpm": 120, "meter": (4, 4), "swing": 0.5},
+                ),
+            ),
+            {
+                "tempo_bpm": ("brief",),
+                "meter": ("brief",),
+                "swing": ("brief",),
+            },
+        )
+        validate_master_clock_values(valid)
+        invalid = resolve_master_clock(
+            (ClockProposal("brief", {"tempo_bpm": 0}),),
+            {"tempo_bpm": ("brief",)},
+        )
+        with self.assertRaisesRegex(ValueError, "tempo_bpm"):
+            validate_master_clock_values(invalid)
+
+    def test_precedence_cannot_reference_unknown_source(self):
         proposals = (ClockProposal("brief", {"tempo_bpm": 120}),)
         with self.assertRaisesRegex(ValueError, "unknown sources"):
             resolve_master_clock(proposals, {"tempo_bpm": ("missing", "brief")})
