@@ -30,6 +30,7 @@ class AdaptedKnowledge:
     production_eligible: bool
     warnings: tuple[str, ...]
     source_payload: dict[str, Any]
+    source_sha256: str | None = None
     parent_knowledge_id: str | None = None
     normalized_fields: dict[str, Any] | None = None
 
@@ -75,6 +76,7 @@ def expand_nested_records(records: Iterable[KnowledgeRecord]) -> tuple[tuple[Kno
                         index=child_index,
                         stable_id=str(stable_id),
                         payload=payload,
+                        source_sha256=record.source_sha256,
                     )
                     expanded.append((child, parent_id))
     return tuple(expanded)
@@ -287,7 +289,8 @@ def _adapt_one(record: KnowledgeRecord, parent_id: str | None = None) -> Adapted
         source_collection=record.collection, source_index=record.index,
         source_stable_id=record.stable_id, display_name=display_name,
         tags=tuple(dict.fromkeys(tags)), review_status=status, production_eligible=eligible,
-        warnings=tuple(warnings), source_payload=deepcopy(payload), parent_knowledge_id=parent_id,
+        warnings=tuple(warnings), source_payload=deepcopy(payload),
+        source_sha256=record.source_sha256, parent_knowledge_id=parent_id,
         normalized_fields=normalized,
     )
 
