@@ -919,7 +919,7 @@ def build_source_map_from_brief_styles(
 def resolve_brief_master_clock(
     brief: SongBrief,
     proposals: Sequence[ClockProposal],
-    precedence: Sequence[str],
+    precedence: Mapping[str, tuple[str, ...]],
     *,
     section_meter_proposals: Sequence[SectionMeterProposal] = (),
     section_precedence: Sequence[str] = (),
@@ -930,7 +930,7 @@ def resolve_brief_master_clock(
     user_locks = user_clock_locks_from_brief(brief)
     if extra_user_locks:
         user_locks.update(extra_user_locks)
-    clock = resolve_master_clock(proposals, precedence, user_locks=user_locks)
+    clock = resolve_master_clock(proposals, precedence, locked=user_locks)
     if section_meter_proposals or user_section_meter_locks:
         section_meters = resolve_section_meters(
             brief,
