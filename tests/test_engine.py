@@ -88,6 +88,7 @@ class IntegratedEngineTests(unittest.TestCase):
             session, "melody", lambda *_: {"notes": [60, 62, 64]}, scope="verse.drums"
         )
         generated = session.state
+        self.assertEqual(generated.stage_results[-1].scope, "verse.drums")
         session = undo_session(session, self.index)
         self.assertNotEqual(session.state.state_id, generated.state_id)
         session = redo_session(session, self.index)
