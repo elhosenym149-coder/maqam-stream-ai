@@ -2,7 +2,7 @@ import unittest
 
 from maqam_stream.orchestration import (
     ClockProposal, ConstraintSet, SongBrief, SourceChoice, SourceMap,
-    resolve_master_clock, resolve_source_cell,
+    resolve_master_clock, resolve_source_cell, validate_master_clock_values,\n    validate_source_map_for_brief,
 )
 
 
@@ -81,7 +81,7 @@ class OrchestrationContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "precedence is required"):
             resolve_master_clock(proposals, {})
 
-    def test_precedence_cannot_reference_unknown_source(self):
+    def test_source_map_must_cover_every_brief_section_role_cell(self):\n        brief = self.brief()\n        source_map = SourceMap(defaults={"drums": (SourceChoice("maqsoum"),)})\n        with self.assertRaisesRegex(ValueError, "no source-map entry"):\n            validate_source_map_for_brief(source_map, brief)\n\n    def test_source_map_full_coverage_resolves_deterministically(self):\n        brief = self.brief()\n        source_map = SourceMap(defaults={\n            "drums": (SourceChoice("maqsoum"),),\n            "bass": (SourceChoice("arab_pop_bass"),),\n        })\n        cells = validate_source_map_for_brief(source_map, brief)\n        self.assertEqual(len(cells), 4)\n        self.assertEqual(tuple((x.section, x.role) for x in cells), (\n            ("verse", "drums"), ("verse", "bass"),\n            ("chorus", "drums"), ("chorus", "bass"),\n        ))\n\n    def test_clock_values_have_transport_validation(self):\n        valid = resolve_master_clock(\n            (ClockProposal("brief", {"tempo_bpm": 120, "meter": (4, 4), "swing": 0.5}),),\n            {"tempo_bpm": ("brief",), "meter": ("brief",), "swing": ("brief",)},\n        )\n        validate_master_clock_values(valid)\n        invalid = resolve_master_clock(\n            (ClockProposal("brief", {"tempo_bpm": 0}),), {"tempo_bpm": ("brief",)}\n        )\n        with self.assertRaisesRegex(ValueError, "tempo_bpm"):\n            validate_master_clock_values(invalid)\n\n    def test_precedence_cannot_reference_unknown_source(self):
         proposals = (ClockProposal("brief", {"tempo_bpm": 120}),)
         with self.assertRaisesRegex(ValueError, "unknown sources"):
             resolve_master_clock(proposals, {"tempo_bpm": ("missing", "brief")})
