@@ -163,7 +163,7 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 
 ## Engine architecture v0.2 source integration — 19 December 2026
 
-- Preserved and reviewed the user's `engine-architecture.yaml` v0.2. The standalone YAML exactly matches the copy embedded in `knowledge/source/maqam-daw-knowledge.zip`.
+- Preserved and reviewed the user's `engine-architecture.yaml` v0.2. The standalone YAML exactly matches the copy embedded in the newly uploaded ZIP. The newly uploaded ZIP differs from the older archive already stored in the branch and has not yet been copied into the repository as a separately versioned binary.
 - Added [ENGINE_ARCHITECTURE_INTEGRATION.md](ENGINE_ARCHITECTURE_INTEGRATION.md), mapping each proposed pipeline stage to existing code and remaining gaps.
 - Added `knowledge/source/ENGINE_ARCHITECTURE_SOURCE.md` to record source identity and provenance.
 - The architecture is accepted as the target direction for planning, not as an implemented feature set.
