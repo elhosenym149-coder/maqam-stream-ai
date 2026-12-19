@@ -31,7 +31,6 @@ class AdaptedKnowledge:
     production_eligible: bool
     warnings: tuple[str, ...]
     source_payload: dict[str, Any]
-    source_sha256: str | None = None
     parent_knowledge_id: str | None = None
     normalized_fields: dict[str, Any] | None = None
 
@@ -292,7 +291,7 @@ def _adapt_one(record: KnowledgeRecord, parent_id: str | None = None) -> Adapted
         display_name=display_name,
         tags=tuple(dict.fromkeys(tags)), review_status=status, production_eligible=eligible,
         warnings=tuple(warnings), source_payload=deepcopy(payload),
-        source_sha256=record.source_sha256, parent_knowledge_id=parent_id,
+        parent_knowledge_id=parent_id,
         normalized_fields=normalized,
     )
 
