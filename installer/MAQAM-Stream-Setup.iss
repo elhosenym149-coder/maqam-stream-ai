@@ -44,6 +44,12 @@ VersionInfoProductVersion={#AppVersion}
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 
+[Messages]
+english.WelcomeLabel1={cm:WelcomeTitle}
+english.WelcomeLabel2={cm:WelcomeText}
+arabic.WelcomeLabel1={cm:WelcomeTitle}
+arabic.WelcomeLabel2={cm:WelcomeText}
+
 [CustomMessages]
 english.WelcomeTitle=Welcome to MAQAM Stream Sound Lab
 english.WelcomeText=Install the Sound Lab companion and its optional local neural instrument engine. Your MIDI and reference recordings stay on your computer when using the local AI bridge.
