@@ -115,15 +115,22 @@ def phrase_to_performance_events(
         raise ValueError("root_midi must be an integer in [0, 127]")
     degrees = scale.pitch_class_cents
     events: list[PerformanceEvent] = []
-    for index, note in enumerate(phrase):
+    ordered = tuple(sorted(phrase, key=lambda item: (item.tick, item.degree, item.octave)))
+    for index, note in enumerate(ordered):
         if note.degree >= len(degrees):
             raise ValueError(f"phrase degree {note.degree} is outside scale {scale.scale_id!r}")
         pitch_cents = root_midi * 100 + note.octave * 1200 + degrees[note.degree]
         velocity = max(1, min(127, round(note.velocity_factor * 127)))
+        duration = note.duration
+        if index + 1 < len(ordered):
+            gap = ordered[index + 1].tick - note.tick
+            if gap <= 0:
+                raise ValueError("phrase notes must have strictly increasing onset ticks")
+            duration = min(duration, gap)
         events.append(PerformanceEvent(
             event_id=f"melody:{index}:{note.tick}:{note.degree}",
             start_tick=note.tick,
-            duration_ticks=note.duration,
+            duration_ticks=duration,
             pitch_cents=round(pitch_cents),
             velocity=velocity,
             technique="normal",
