@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "source_archive": {
+    "filename": "maqam-daw-knowledge.zip",
+    "sha256": "ae35b93157ad47342e842cad3b1eb6a8d4ae6cb16329c507558b6528c4651117",
+    "size_bytes": 228820,
+    "file_count": 53,
+    "uncompressed_bytes": 894544
+  },
+  "baseline_archive": {
+    "filename": "maqam-daw-knowledge-old.zip",
+    "sha256": "28c5117df18fe793b42cacee02a647198a20f6818147fa2d653a75396ce32989",
+    "size_bytes": 187701,
+    "file_count": 48
+  },
+  "diff": {
+    "added": [
+      "maqam-daw/african.yaml",
+      "maqam-daw/engine-architecture.yaml",
+      "maqam-daw/rest_of_world.yaml",
+      "maqam-daw/rhythms.african.yaml",
+      "maqam-daw/rhythms.world2.yaml"
+    ],
+    "removed": [],
+    "changed": [
+      "maqam-daw/harmony.yaml",
+      "maqam-daw/maqamat.yaml",
+      "maqam-daw/notes.manual.yaml",
+      "maqam-daw/open-notes.md",
+      "maqam-daw/tools/validate.py"
+    ],
+    "unchanged_count": 43
+  },
+  "files": [
+    {"path":"maqam-daw/african.yaml","size_bytes":42626,"sha256":"2f2b6a2e3b1e5d29174c1e3da66fe46529093c4496814a1d1c84017a5c28dff9","change":"added"},
+    {"path":"maqam-daw/engine-architecture.yaml","size_bytes":29921,"sha256":"4435288ce9d72d0850311918949dc729cee4e268c5319637734acdb709a6e6bf","change":"added"},
+    {"path":"maqam-daw/rest_of_world.yaml","size_bytes":73799,"sha256":"903fc8a133a5dcc8010514fcab14f9096b2ed95ff31dbb13c42f22ce55d82555","change":"added"},
+    {"path":"maqam-daw/rhythms.african.yaml","size_bytes":7380,"sha256":"5c21828e1bab5cfcb1c299766729cd487ec3eecbdebe15e93102af0b8d9fe909","change":"added"},
+    {"path":"maqam-daw/rhythms.world2.yaml","size_bytes":2791,"sha256":"14012a21e1383f234e02ccde5b6c02a490dc438d6f312299133075d413b33604","change":"added"},
+    {"path":"maqam-daw/harmony.yaml","size_bytes":9351,"sha256":"83a79bc078fa0cb45c0141b57bdd6b59153db832613efaca41d666a6d065444c","change":"changed"},
+    {"path":"maqam-daw/maqamat.yaml","size_bytes":9123,"sha256":"f426f3a44545e9dae25ec9c73bc8380fe65f3833f2f94a11fcdd82bce0046231","change":"changed"},
+    {"path":"maqam-daw/notes.manual.yaml","size_bytes":4250,"sha256":"f6e34be33e1c7910c14e1292557c854d3e9cf67906cd369579365b3cb31b287d","change":"changed"},
+    {"path":"maqam-daw/open-notes.md","size_bytes":83009,"sha256":"ff70fc464ff639775cdb7be9a5ec988be3d912dd10f81797cf7084af577bcebf","change":"changed"},
+    {"path":"maqam-daw/tools/validate.py","size_bytes":5371,"sha256":"7108cf9afb63cbc62e65506606d640dddb2ff9f19aa0e31002a85fad7598f55d","change":"changed"}
+  ],
+  "validation": {
+    "command": "python maqam-daw/tools/validate.py",
+    "result": "pass",
+    "genre_cards": 260,
+    "maqamat_and_scales": 44,
+    "rhythm_patterns": 182,
+    "chords": 24,
+    "progressions": 35,
+    "taxonomy_coverage": "260/260"
+  },
+  "integration_safety": {
+    "default_review_state": "research_only",
+    "production_requires": ["explicit reviewed/approved status", "structured provenance", "engine-safe semantic validation"],
+    "rhythm_glyph_to_midi": "blocked_pending_symbol_and_lane_semantics",
+    "approximate_scales": "research_only_until_reviewed"
+  },
+  "binary_archive_committed": false
+}
