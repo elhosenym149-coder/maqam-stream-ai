@@ -41,7 +41,9 @@ def parse_intent_payload(payload: Mapping[str, Any]) -> IntentParseResult:
         raise ValueError("intent payload must be an object")
     allowed = {
         "title", "roles", "sections", "seed", "knowledge_version",
-        "constraints", "schema_version", "candidates", "open_questions",
+        "constraints", "schema_version", "mood", "tempo_preference", "tonic",
+        "maqam", "vocal", "lyrics", "references", "arrangement_strictness",
+        "candidates", "open_questions",
     }
     unknown = set(payload) - allowed
     if unknown:
@@ -74,6 +76,14 @@ def parse_intent_payload(payload: Mapping[str, Any]) -> IntentParseResult:
             "strictness": constraints.strictness,
         },
         "schema_version": payload.get("schema_version", "1.0"),
+        "mood": payload.get("mood", ()),
+        "tempo_preference": payload.get("tempo_preference"),
+        "tonic": payload.get("tonic"),
+        "maqam": payload.get("maqam"),
+        "vocal": payload.get("vocal"),
+        "lyrics": payload.get("lyrics"),
+        "references": payload.get("references", ()),
+        "arrangement_strictness": payload.get("arrangement_strictness", 0.5),
     }
 
     candidates: list[IntentCandidate] = []
@@ -81,7 +91,7 @@ def parse_intent_payload(payload: Mapping[str, Any]) -> IntentParseResult:
     for item in candidates_raw:
         if not isinstance(item, Mapping):
             raise ValueError("each intent candidate must be an object")
-        allowed_candidate = {"candidate_id", "styles", "source_map", "confidence", "explanation"}
+        allowed_candidate = {"candidate_id", "styles", "source_map", "confidence", "explanation", "style_weights"}
         extra = set(item) - allowed_candidate
         missing_candidate = allowed_candidate - set(item)
         if extra or missing_candidate:
@@ -101,7 +111,12 @@ def parse_intent_payload(payload: Mapping[str, Any]) -> IntentParseResult:
         styles = item["styles"]
         if not isinstance(styles, (list, tuple)) or not styles or any(not isinstance(style, str) or not style.strip() for style in styles):
             raise ValueError(f"candidate {candidate_id!r} requires explicit style IDs")
-        brief = song_brief_from_dict({**base, "styles": list(styles)})
+        style_weights = item.get("style_weights", {})
+        if not isinstance(style_weights, Mapping):
+            raise ValueError(f"candidate {candidate_id!r} style_weights must be an object")
+        brief = song_brief_from_dict({
+            **base, "styles": list(styles), "style_weights": dict(style_weights)
+        })
         source_map_raw = item["source_map"]
         if not isinstance(source_map_raw, Mapping):
             raise ValueError(f"candidate {candidate_id!r} source_map must be an object")
