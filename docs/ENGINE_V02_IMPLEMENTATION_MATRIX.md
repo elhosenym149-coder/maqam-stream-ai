@@ -53,3 +53,12 @@ The new attached v2 archive contains 260 genre cards, 182 rhythm patterns, 44 ma
 - Two chord-vocabulary labels (`major`, `minor`; 18 references) do not exactly match registry IDs. No automatic aliasing is approved.
 - These links remain blocked for production until explicit reviewed mappings or source definitions exist.
 - The v2 binary ZIP is still not committed: the current GitHub write interface accepts text/blob content but cannot read the local attachment path. Its exact hash and file-by-file delta are preserved in the source archive audit; do not claim the binary is versioned in Git.
+
+
+## Knowledge archive v2 intake (2026-12-19)
+
+The attached v2 source snapshot was compared file-by-file against the prior archive. It contains 53 files: 5 added, 5 changed, 43 unchanged, and no removals. Its source validator passes with 260 genre cards, 44 maqam/scale records, 182 rhythm patterns, 24 chords, and 35 progressions; taxonomy coverage is 260/260.
+
+A separate import-readiness audit found 165 cards marked `verify` and 118 marked `todo` (flags may coexist). The rhythm libraries expose 132 distinct lane names, so role/lane normalization is a required adapter stage; no automatic glyph-to-MIDI conversion is permitted. The current alphabet observed across rhythm patterns includes symbols not covered by the older documented set, so symbol semantics must be versioned per library before rendering.
+
+The archive hash and per-file change manifest are recorded at `knowledge/source/maqam-daw-knowledge-v2.manifest.json`; detailed diff at `docs/KNOWLEDGE_V2_DIFF_AUDIT.md`. The binary ZIP itself is not yet committed. All imported v2 records remain research-only until reviewed with structured provenance and engine-safe semantic validation.
