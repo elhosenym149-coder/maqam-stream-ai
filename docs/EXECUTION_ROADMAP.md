@@ -2,54 +2,69 @@
 
 This roadmap is the project control document. A phase is not complete merely because files exist; its acceptance tests must pass.
 
+**Working branch:** knowledge/import-maqam-daw-source  
+**Pull request:** #1 — draft, open, not merged.  
+**Latest integrated design:** the existing generate path remains unchanged; the opt-in render-plan path compiles explicit reviewed records into four editable MIDI tracks.
+
 ## Current phase status
 
 | Phase | Status | Evidence / remaining gate |
 |---|---|---|
-| 0. Repository foundation | Implemented; verification pending | Charter, architecture, contract, decision log, research and CI workflow are committed. |
-| 1. First vertical slice | Code implemented; verification and DAW audition pending | CLI, deterministic multi-track MIDI generator, local HTTP API and tests are committed. |
-| 2. Knowledge ingestion | Source archive and lossless source-family adapters implemented; final classification CI pending | 411 source items retained; 4 expected structural no-ID warnings remain; category mapping is being verified against the full archive. |
-| 3. Musical event contract | Draft v0.1 | Cents and ticks are specified; richer event types and round-trip tests remain. |
-| 4. Rhythm engine | Generic starter plus guarded raw-skeleton parser and reviewed-event compiler contract implemented | 157 source rhythm records remain research-only; source symbols are preserved without semantic mapping; reviewed normalized records can compile through a separate gate. |
-| 5. Maqam knowledge and melody | Record validator/registry and generic phrase contour implemented; source adaptation pending | 36 source maqam/scale entries are available but regional tuning/provenance and expert review remain. |
-| 6. Harmony and bass | Explicit harmony compiler and opt-in reviewed bass-pattern compiler implemented; source integration pending | Explicit cents intervals, inversions and deterministic progression sequencing work. Source 24 chords/33 progressions remain research-only; Roman-numeral parsing and polyphonic microtonal MIDI are not implemented. |
-| 7. Arrangement engine | Prototype only | Genre cards contain arrangement and instrument-role material; adapter and executable arrangement rules remain. |
-| 8. Style intelligence | Not started | Genre traits, blend compatibility and explainable conflict resolution remain. |
-| 9. AI proposal layer | Not started | Select model only after a measurable task, licensed data, benchmark and local fallback are defined. |
-| 10. API and user interface | API foundation implemented | Local HTTP endpoints exist; persistent projects, job queue and UI remain. |
-| 11. DAW interchange | Basic MIDI Type 1 export | Test in target DAWs; add MPE/channel allocation, MusicXML and project interchange. |
+| 0. Repository foundation | Implemented and CI-verified | Charter, architecture, contracts, decisions, CI, source archive integrity and safe extraction. |
+| 1. First vertical slice | Implemented; DAW audition pending | Deterministic MIDI generator, CLI, local HTTP API, starter melody/groove and tests. FL Studio/Cubase audition has not been performed. |
+| 2. Knowledge ingestion | Implemented and CI-verified | Original ZIP preserved; 411 source items + 57 nested harmony children = 468 envelopes; source-family profiles and full read-only audits. |
+| 3. Musical event contract | Core contract implemented; expressive coverage incomplete | Cents, ticks, explicit notes, rhythm/harmony/bass contracts, and arrangement-plan contract exist. Rich ornaments, phrase articulation and full event round-trip remain. |
+| 4. Rhythm engine | Generic engine + guarded source staging implemented | 157 source records audited. Grid/lanes/fills are preserved, but source glyphs remain unmapped; expert notation key and lane-specific semantics are required. |
+| 5. Maqam knowledge and melody | Schema/registry/resolver implemented; source corpus incomplete | 36 records audited; cents can be staged as tuning candidates, but jins numbering, regional variants, sayr, ghammāz, cadences and ornaments are missing or unresolved. |
+| 6. Harmony and bass | Explicit compilers + research-only source normalization implemented | 24 chord candidates and 33 progression profiles retained. Symbolic formulas are lexed but not harmonically resolved. Bass requires explicit roots/pattern IDs. MPE remains open. |
+| 7. Arrangement engine | Integrated plan compiler implemented; genre-template execution pending | render-plan creates melody/bass/harmony/drums tracks from explicit reviewed definitions. 206 genre cards are audited and preserved, but their natural-language rules/conditionals are not executable. |
+| 8. Style intelligence | Not started | Genre traits, blend compatibility, typed constraints and explainable conflict resolution remain. |
+| 9. AI proposal layer | Not started | Choose models only after task definition, data/license review, benchmark and deterministic/local fallback. |
+| 10. API and user interface | API foundation implemented | Local generation and POST /v1/render-plan exist; persistent projects, job queue, editor/preview UI remain. |
+| 11. DAW interchange | Basic MIDI Type 1 export | Target-DAW import/audition, MPE/channel-per-note, MusicXML and project interchange remain. |
 | 12. Quality and release | Not started | Golden fixtures, listening evaluation, packaging and release checklist remain. |
 
-## Full delivery roadmap
+## Source audit snapshot
+
+| Domain | Source coverage | Current safe boundary |
+|---|---:|---|
+| Genre/style | 206 cards | Preserve forms, rules, conditionals, density curves, roles and references; no natural-language rule execution. |
+| Rhythm | 157 patterns | Preserve skeleton, fills, grid, lanes and review flags; no global glyph-to-drum mapping. |
+| Maqam/scale | 36 records | Preserve cents, octave endpoint, ajnas and alternate upper-jins descriptors; no inferred sayr/jins/cadence behavior. |
+| Harmony | 24 chords + 33 progressions | Chord arrays are candidate intervals; progression formulas remain symbolic and unresolved. |
+| Taxonomy | 260 leaves | 206 have cards; 54 remain uncovered. |
+| Weighted references | 2,014 links | 1,964 resolve to research-only records; 50 remain unresolved for alias/descriptor/missing-record triage. |
+
+No source record has been promoted to production. All 468 adapted envelopes remain research-only until review, provenance, license and schema gates pass.
+
+## Full delivery roadmap and exit gates
 
 | Phase | Deliverable | Exit gate |
 |---|---|---|
 | 0. Repository foundation | Charter, architecture, data contract, decisions, CI/test baseline | Docs agree; tests run cleanly |
-| 1. First vertical slice | Brief validation → maqam lookup → multi-track MIDI | Example MIDI opens in a DAW; deterministic tests pass |
-| 2. Knowledge ingestion | Versioned YAML/JSON knowledge packs and validation reports | Import a real MAQAM knowledge pack without data loss |
+| 1. First vertical slice | Brief validation → maqam lookup → multi-track MIDI | Example MIDI opens and sounds correct in a target DAW |
+| 2. Knowledge ingestion | Versioned knowledge packs, lossless adapters, validation reports | Real source archive imports without data loss; audit reports are reproducible |
 | 3. Musical event contract | Notes, rests, ornaments, rhythmic events, cents, provenance | Round-trip JSON tests and microtonal tests |
-| 4. Rhythm engine | Meter-aware rhythmic patterns, subdivisions, groove, swing | Pattern library tests across meters and expert-reviewed named cycles |
-| 5. Maqam knowledge and melody | Source-backed tuning, ajnas, sayr, ghammāz, cadences, melodic contour, ornament rules | Expert-reviewed maqam test suite |
-| 6. Harmony and bass | Chord vocabulary, bass roles, maqam-aware harmonic constraints | No unsupported Western-chord assumptions |
-| 7. Arrangement engine | Section maps, role allocation, density/energy curves, transitions | Full arrangement fixture passes structural and musical checks |
+| 4. Rhythm engine | Meter-aware cycles, subdivisions, lane-specific grooves, swing/fills | Reviewed named-cycle fixtures pass across meters |
+| 5. Maqam knowledge and melody | Tuning variants, ajnas, sayr, ghammāz, cadences, phrase/ornament rules | Expert-reviewed maqam test suite |
+| 6. Harmony and bass | Chord vocabulary, bass roles, maqam-aware harmonic constraints | Reviewed harmonic fixtures; no unsupported Western assumptions |
+| 7. Arrangement engine | Section maps, role allocation, density/energy curves, transitions | Full reviewed arrangement fixture passes structural and musical checks |
 | 8. Style intelligence | Genre traits, blend compatibility, weighted constraints | Explainable style blend and conflict report |
 | 9. AI proposal layer | Optional local model adapters and ranking | Model license, dataset provenance, benchmark and fallback verified |
 | 10. API and user interface | Local API, job manager, editor/preview UI | Offline workflow and project persistence |
-| 11. DAW interchange | MIDI improvements, MusicXML, DAW-specific templates | Import/export tests in target DAWs |
+| 11. DAW interchange | MIDI improvements, MusicXML, DAW-specific templates | Import/export and listening tests in target DAWs |
 | 12. Quality and release | Golden fixtures, listening evaluation, packaging | Release checklist signed off |
 
 ## Immediate next work
 
-1. Connect the review-gated knowledge index to the engine resolver and phrase generator; production lookups must remain blocked until records pass expert review and provenance/license checks.
-2. Validate normalized source profiles and build executable renderers only after review: genre constraints, rhythm stroke grids, maqam tuning/sayr, and harmony voicings.
-3. Resolve the 54 taxonomy leaves without corresponding genre cards; retain all existing TODO/verify/reference notes.
-4. Populate genuinely sourced maqam records only after tuning/region/source are established.
-5. Populate the rhythm registry only from traceable sources; retain regional variants and require review before production use.
-6. Guarded rhythm source parser/compiler contract is implemented; next obtain and review the notation key, then add sourced rhythm fixtures before any named-cycle integration. Keep generic groove as fallback.
-7. Explicit harmony chord/progression compiler is implemented; next map source definitions only after reviewing fields and voicings, then implement a progression-aware bass role. Preserve cents and add per-note channel/MPE support before polyphonic microtonal rendering.
-8. Upgrade generic phrase contour to maqam-aware construction using reviewed ajnas, sayr, ghammāz, cadences and ornaments.
-9. Add MPE/channel-per-note MIDI export and test quarter tones in target instruments.
-10. Define an evaluation benchmark before integrating any generative model.
+1. **Genre arrangement template compiler:** define a typed, review-gated bridge from form.sections, typical_structure, explicit form.bars, density_curve, and conditionals into the existing arrangement-plan contract. Only 49/206 cards have non-empty bar maps; six have section-key mismatches. Do not infer missing durations or silently rename sections.
+2. **Rhythm notation review:** obtain the source notation key. Skeleton/fill strings and lane strings have different alphabets; lane strings mix percussion and pitched parts. Build separate parsers for drum strokes, bass-note patterns and instrumental ostinatos only after the grammar is confirmed.
+3. **Maqam source completion:** establish regional/school tuning variants, jins intervals and degree numbering, sayr, ghammāz, cadence and ornament definitions from traceable sources. The current 36 records do not supply the full execution contract.
+4. **Harmony source mapping:** review the 24 chord candidates and 33 progression profiles. Confirm chord names/voicings, tonal or maqam context, repeat semantics, bar durations and regional variants before creating executable definitions.
+5. **Taxonomy/reference resolution:** research the 54 uncovered taxonomy leaves and classify the 50 unresolved weighted references as aliases, inline descriptors or genuinely missing definitions.
+6. **MPE/channel-per-note:** design channel allocation and pitch-bend isolation for simultaneous microtonal harmony/bass notes; keep fail-closed behavior until tested.
+7. **DAW audition:** import representative output into FL Studio and Cubase, inspect all four tracks, verify timing/tempo/meter and audition actual sound through mapped instruments.
+8. **Quality/AI benchmark:** create reviewed golden fixtures and a listening rubric before choosing or training generative models.
 
 ## Stop conditions
 
@@ -60,18 +75,12 @@ Do not advance if:
 - A dependency's code/model/dataset license is unclear.
 - A feature is only a UI placeholder but presented as complete.
 - A migration could damage or overwrite user knowledge data.
+- A source mapping depends on guessed semantics or unreviewed natural-language instructions.
 
+## Implemented engineering details
 
-## Bass compiler update
-
-The opt-in bass compiler is implemented in `src/maqam_stream/bass.py`, with its own execution contract and tests. It requires explicit root MIDI pitch and pattern ID on every bass progression step; it does not infer roots or translate source chord labels. The default generator still uses its starter bass scaffold. Source pattern integration and expert review remain pending.
-
-
-## Harmony source adapter update
-
-Source harmony normalization now has a research-only v1.1 profile. Chord `semitones` arrays can be surfaced as candidate cents intervals after structural validation, without approval. Progression `bars` values are preserved as source units and lexically tokenized; the engine does not infer chord pitches, durations, key, or harmonic function. Next step is to define and test an explicit, reviewable progression grammar against all 33 source records before any executable mapping.
-
-
-## Integrated arrangement compiler — completed engineering slice
-
-The opt-in `render-plan` path now coordinates reviewed maqam tuning/Sayr/cadence data, explicit harmony progressions, explicit bass patterns/roots, and reviewed rhythm stroke grids into a four-track MIDI file. It has dedicated end-to-end and fail-closed tests. The default `generate` path remains unchanged. Next work after this slice is musical source review, MPE/per-note export, and listening evaluation—not automatic promotion of the MAQAM DAW source archive.
+- The opt-in bass compiler requires explicit bass_root_midi and bass_pattern_id; it never infers roots from chord names or Roman numerals.
+- Harmony compilation uses explicit cents intervals, inversions, chord IDs and durations. Microtonal polyphonic output is rejected until MPE/channel-per-note support exists.
+- The source harmony lexer preserves symbolic Roman-degree tokens and repeat markers but never infers pitch, chord quality, key, function or duration.
+- The opt-in render-plan compiler coordinates reviewed maqam tuning/Sayr/cadence data, explicit harmony progressions, explicit bass patterns/roots, and reviewed rhythm stroke grids into four editable MIDI tracks.
+- The original generate path is unchanged. No external DAW audition or musical/legal certification is claimed.
