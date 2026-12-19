@@ -238,3 +238,8 @@ Added scale.py and tests/test_scale.py.
 ## Role-to-card field map
 
 Added role_profiles.py and tests/test_role_profiles.py. It formalizes the role-specific field map for drums/percussion, bass, harmony, pad, melody, vocal, FX and production. Role extraction filters instrument entries by their declared role, exposes only explicitly mapped fields, records missing fields, supports an explicit take subset, and preserves source record/review provenance. Unknown roles and fields outside a role's map fail closed. This is a first normalized mapping layer; rhythm lane-to-role semantics and instrument identity/technique resolution remain unresolved.
+
+
+### Role-profile binding integrated into sessions
+
+The integrated engine now resolves each exact knowledge envelope ID through KnowledgeIndex.lookup_knowledge_id and extracts the role-specific fields declared in role_profiles.py. SourceChoice.take is carried through the knowledge binding, so each section/role cell retains its selected field subset, mixture weight and influence strength. Role profiles are refreshed after remix and history navigation; an unsupported role cannot silently receive a generic profile.
