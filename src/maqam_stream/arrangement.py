@@ -56,6 +56,50 @@ def _section_duration_ticks(bars: int, numerator: int, denominator: int) -> int:
     return bars * (bar_ticks_numerator // denominator)
 
 
+def _generate_sayr_phrase(
+    sayr_degrees: list[int],
+    cadence_degrees: list[int] | None,
+    section_quarters: int,
+    energy: float,
+) -> list[dict[str, int]]:
+    """Create a deterministic starter phrase from an explicitly selected reviewed sayr."""
+    _require(len(sayr_degrees) >= 2, "automatic melody requires a sayr with at least two degrees")
+    _require(section_quarters >= 1, "automatic melody requires a positive section duration")
+    count = min(
+        section_quarters,
+        max(1, round(section_quarters * (0.5 + 0.5 * energy))),
+    )
+    endpoint = cadence_degrees[-1] if cadence_degrees else sayr_degrees[-1]
+    endpoint_steps = [i for i, degree in enumerate(sayr_degrees) if degree == endpoint]
+    _require(bool(endpoint_steps),
+             "automatic melody sayr does not contain the selected cadence endpoint")
+    endpoint_step = endpoint_steps[-1]
+    last_index = len(sayr_degrees) - 1
+    events: list[dict[str, int]] = []
+    for index in range(count):
+        if count == 1:
+            step = endpoint_step
+        else:
+            phase = index / (count - 1)
+            contour = 2 * phase if phase <= 0.5 else 2 * (1 - phase)
+            step = round(contour * last_index)
+            if index == count - 1:
+                step = endpoint_step
+        start = (index * section_quarters) // count
+        end = ((index + 1) * section_quarters) // count
+        velocity = min(112, max(55, round(76 + energy * 27 + (7 if index % 4 == 0 else 0))))
+        if index == count - 1:
+            velocity = min(112, velocity + 3)
+        events.append({
+            "start_quarters": start,
+            "duration_quarters": max(1, end - start),
+            "sayr_step": step,
+            "velocity": velocity,
+            "octave": 0,
+        })
+    return events
+
+
 def _validate_provenance(record: dict[str, Any], label: str) -> None:
     sources = record.get("provenance")
     _require(isinstance(sources, list) and bool(sources), f"{label} requires structured provenance")
@@ -152,6 +196,7 @@ def _prepare_plan(plan: Any) -> dict[str, Any]:
 
     sections = plan.get("sections")
     _require(isinstance(sections, list) and bool(sections), "sections must be a non-empty array")
+    sections = [dict(item) for item in sections]
     section_ids: set[str] = set()
     for index, section in enumerate(sections):
         _require(isinstance(section, dict), f"section {index} must be an object")
@@ -171,8 +216,9 @@ def _prepare_plan(plan: Any) -> dict[str, Any]:
         b_id = section.get("bass_progression_id")
         _require(b_id in bass_progressions, f"section {name!r} references unknown bass progression")
         melody = section.get("melody")
-        _require(isinstance(melody, dict) and isinstance(melody.get("events"), list) and melody["events"],
-                 f"section {name!r} requires explicit melody events")
+        _require(isinstance(melody, dict), f"section {name!r} requires a melody object")
+        melody = dict(melody)
+        section["melody"] = melody
         sayr_id = melody.get("sayr_id")
         sayr_degrees = None
         if sayr_id is not None:
@@ -189,6 +235,18 @@ def _prepare_plan(plan: Any) -> dict[str, Any]:
         _require(duration_ticks % PPQ == 0,
                  f"section {name!r} duration must resolve to whole quarter notes for current progression contracts")
         section_quarters = duration_ticks // PPQ
+        if melody.get("auto_generate") is True:
+            _require(not melody.get("events"),
+                     f"section {name!r} cannot combine auto_generate with explicit melody events")
+            _require(sayr_degrees is not None,
+                     f"section {name!r} automatic melody requires a reviewed sayr_id")
+            melody["events"] = _generate_sayr_phrase(
+                sayr_degrees, cadence_degrees, section_quarters, float(energy)
+            )
+            melody["generation_mode"] = "deterministic_sayr_starter"
+        else:
+            _require(isinstance(melody.get("events"), list) and bool(melody["events"]),
+                     f"section {name!r} requires explicit melody events or auto_generate=true")
         for progression in (progressions[h_id],):
             total = sum(step["duration_quarters"] for step in progression["steps"])
             _require(total == section_quarters,
@@ -399,10 +457,14 @@ def compile_arrangement_plan(plan: Any, output_path: str | Path) -> dict[str, An
         "sections": [{"name": item["name"], "bars": item["bars"]} for item in data["sections"]],
         "total_bars": sum(item["bars"] for item in data["sections"]),
         "tracks": ["melody", "bass", "harmony", "drums"],
+        "melody_generation": {
+            item["name"]: item["melody"].get("generation_mode", "explicit")
+            for item in data["sections"]
+        },
         "knowledge_status": "all embedded records passed explicit production review gates",
         "warnings": [
             "Review-status and provenance fields passed schema gates; this is not independent proof of legal rights or musical authenticity.",
-            "This compiler uses explicit reviewed records only; it does not infer harmony, bass roots, or melody degrees.",
+            "Harmony and bass roots remain explicit; automatic melody mode follows the supplied sayr/cadence and is a starter phrase, not expert composition.",
             "Drum sound-to-MIDI mapping is explicitly supplied by the arrangement plan.",
             "Harmony uses an 8-channel MPE lower zone and bass uses a 1-channel MPE upper zone for per-note microtonal pitch.",
             "This MIDI file has not been auditioned in an external DAW.",
