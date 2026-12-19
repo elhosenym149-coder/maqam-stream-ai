@@ -1,0 +1,318 @@
+"""Versioned contracts and deterministic source-map/master-clock resolution.
+
+This module is deliberately independent from musical generation. It turns explicit,
+reviewable orchestration inputs into validated immutable decisions; it never infers
+musical semantics from source-card prose.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Mapping
+
+
+CONTRACT_VERSION = "1.0"
+CLOCK_FIELDS = ("tempo_bpm", "meter", "tonic", "tuning", "swing")
+
+
+@dataclass(frozen=True)
+class Diagnostic:
+    code: str
+    message: str
+    severity: str = "warning"
+    path: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.severity not in {"info", "warning", "error"}:
+            raise ValueError("diagnostic severity must be info, warning, or error")
+
+
+@dataclass(frozen=True)
+class ConstraintSet:
+    """Hard constraints are immutable requirements; soft preferences are advisory."""
+
+    hard: Mapping[str, Any] = field(default_factory=dict)
+    soft: Mapping[str, Any] = field(default_factory=dict)
+    strictness: float = 0.5
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.strictness <= 1.0:
+            raise ValueError("strictness must be between 0 and 1")
+        if set(self.hard) & set(self.soft):
+            raise ValueError("a constraint key cannot be both hard and soft")
+
+
+@dataclass(frozen=True)
+class SongBrief:
+    """Canonical intent contract; natural-language parsing is a separate stage."""
+
+    title: str
+    styles: tuple[str, ...]
+    roles: tuple[str, ...]
+    sections: tuple[str, ...]
+    seed: int
+    knowledge_version: str
+    constraints: ConstraintSet = field(default_factory=ConstraintSet)
+    schema_version: str = CONTRACT_VERSION
+
+    def __post_init__(self) -> None:
+        if self.schema_version != CONTRACT_VERSION:
+            raise ValueError(f"unsupported SongBrief schema_version: {self.schema_version}")
+        if not self.title.strip():
+            raise ValueError("SongBrief title is required")
+        if not self.roles or any(not role.strip() for role in self.roles):
+            raise ValueError("SongBrief requires non-empty role names")
+        if len(set(self.roles)) != len(self.roles):
+            raise ValueError("SongBrief roles must be unique")
+        if not self.sections or any(not section.strip() for section in self.sections):
+            raise ValueError("SongBrief requires non-empty section names")
+        if len(set(self.sections)) != len(self.sections):
+            raise ValueError("SongBrief section names must be unique")
+        if not self.knowledge_version.strip():
+            raise ValueError("knowledge_version is required")
+
+
+@dataclass(frozen=True)
+class SourceChoice:
+    """One source's contribution to a role/section cell.
+
+    influence_strength expresses stylistic influence (0..1).
+    mixture_weight expresses the relative share among selected sources.
+    They are intentionally independent quantities.
+    """
+
+    style_id: str
+    take: str = "default"
+    influence_strength: float = 1.0
+    mixture_weight: float = 1.0
+    source_record_id: str | None = None
+    review_status: str = "research_only"
+
+    def __post_init__(self) -> None:
+        if not self.style_id.strip():
+            raise ValueError("source choice style_id is required")
+        if not self.take.strip():
+            raise ValueError("source choice take is required")
+        if not 0.0 <= self.influence_strength <= 1.0:
+            raise ValueError("influence_strength must be between 0 and 1")
+        if self.mixture_weight < 0.0:
+            raise ValueError("mixture_weight cannot be negative")
+        if self.review_status not in {"research_only", "reviewed", "approved", "blocked"}:
+            raise ValueError("invalid source review_status")
+
+
+@dataclass(frozen=True)
+class SourceMap:
+    """Defaults plus optional overrides keyed by (section, role).
+
+    Overrides replace the whole cell, not merge with defaults. This avoids
+    accidental double-counting and makes each decision explainable.
+    """
+
+    defaults: Mapping[str, tuple[SourceChoice, ...]]
+    overrides: Mapping[tuple[str, str], tuple[SourceChoice, ...]] = field(default_factory=dict)
+    schema_version: str = CONTRACT_VERSION
+
+    def __post_init__(self) -> None:
+        if self.schema_version != CONTRACT_VERSION:
+            raise ValueError(f"unsupported SourceMap schema_version: {self.schema_version}")
+        if not self.defaults:
+            raise ValueError("SourceMap requires at least one role default")
+        for role, choices in self.defaults.items():
+            _validate_cell(role, choices)
+        for key, choices in self.overrides.items():
+            if not isinstance(key, tuple) or len(key) != 2:
+                raise ValueError("SourceMap override keys must be (section, role) tuples")
+            section, role = key
+            if not section or not role:
+                raise ValueError("SourceMap override section and role must be non-empty")
+            _validate_cell(f"{section}.{role}", choices)
+
+
+@dataclass(frozen=True)
+class ResolvedSource:
+    style_id: str
+    take: str
+    influence_strength: float
+    mixture_weight: float
+    source_record_id: str | None
+    review_status: str
+
+
+@dataclass(frozen=True)
+class ResolvedSourceCell:
+    section: str
+    role: str
+    sources: tuple[ResolvedSource, ...]
+    origin: str
+
+
+def _validate_cell(path: str, choices: tuple[SourceChoice, ...]) -> None:
+    if not isinstance(choices, tuple) or not choices:
+        raise ValueError(f"source cell '{path}' must contain a non-empty tuple")
+    if any(not isinstance(choice, SourceChoice) for choice in choices):
+        raise ValueError(f"source cell '{path}' contains an invalid choice")
+    if len({(choice.style_id, choice.take) for choice in choices}) != len(choices):
+        raise ValueError(f"source cell '{path}' contains duplicate style/take choices")
+    if sum(choice.mixture_weight for choice in choices) <= 0:
+        raise ValueError(f"source cell '{path}' mixture weights must sum to more than zero")
+
+
+def resolve_source_cell(source_map: SourceMap, section: str, role: str) -> ResolvedSourceCell:
+    """Resolve one exact section × role cell and normalize only mixture weights."""
+    key = (section, role)
+    if key in source_map.overrides:
+        choices, origin = source_map.overrides[key], "section_role_override"
+    elif role in source_map.defaults:
+        choices, origin = source_map.defaults[role], "role_default"
+    else:
+        raise ValueError(f"no source-map entry for role '{role}' or section '{section}'")
+
+    total = sum(choice.mixture_weight for choice in choices)
+    resolved = tuple(
+        ResolvedSource(
+            style_id=choice.style_id,
+            take=choice.take,
+            influence_strength=choice.influence_strength,
+            mixture_weight=choice.mixture_weight / total,
+            source_record_id=choice.source_record_id,
+            review_status=choice.review_status,
+        )
+        for choice in choices
+    )
+    return ResolvedSourceCell(section, role, resolved, origin)
+
+
+@dataclass(frozen=True)
+class ClockProposal:
+    """A named source proposing one or more master-clock fields."""
+
+    source_id: str
+    values: Mapping[str, Any]
+    hard: bool = False
+
+    def __post_init__(self) -> None:
+        if not self.source_id.strip():
+            raise ValueError("clock proposal source_id is required")
+        unknown = set(self.values) - set(CLOCK_FIELDS)
+        if unknown:
+            raise ValueError(f"unknown master-clock fields: {', '.join(sorted(unknown))}")
+
+
+@dataclass(frozen=True)
+class ClockFieldDecision:
+    field: str
+    value: Any
+    owner: str
+    contenders: tuple[str, ...]
+    conflict: bool
+
+
+@dataclass(frozen=True)
+class MasterClock:
+    decisions: Mapping[str, ClockFieldDecision]
+    diagnostics: tuple[Diagnostic, ...] = ()
+
+    def value(self, field_name: str) -> Any:
+        try:
+            return self.decisions[field_name].value
+        except KeyError as exc:
+            raise KeyError(f"master-clock field '{field_name}' has no resolved value") from exc
+
+
+def resolve_master_clock(
+    proposals: tuple[ClockProposal, ...],
+    precedence: Mapping[str, tuple[str, ...]],
+    *,
+    locked: Mapping[str, Any] | None = None,
+) -> MasterClock:
+    """Resolve each clock field with its own explicit source precedence.
+
+    A lock wins for its field. Otherwise the first proposing source in that
+    field's precedence list wins. Conflicts are reported, never silently hidden.
+    """
+    locked = locked or {}
+    unknown_locks = set(locked) - set(CLOCK_FIELDS)
+    if unknown_locks:
+        raise ValueError(f"unknown locked clock fields: {', '.join(sorted(unknown_locks))}")
+    proposal_ids = [proposal.source_id for proposal in proposals]
+    if len(set(proposal_ids)) != len(proposal_ids):
+        raise ValueError("clock proposal source_id values must be unique")
+
+    decisions: dict[str, ClockFieldDecision] = {}
+    diagnostics: list[Diagnostic] = []
+    by_id = {proposal.source_id: proposal for proposal in proposals}
+
+    for field_name in CLOCK_FIELDS:
+        contenders = tuple(p.source_id for p in proposals if field_name in p.values)
+        if field_name in locked:
+            decisions[field_name] = ClockFieldDecision(
+                field_name, locked[field_name], "user_lock", contenders, bool(contenders)
+            )
+            if contenders:
+                diagnostics.append(Diagnostic(
+                    "CLOCK_LOCK_OVERRIDES_PROPOSALS",
+                    f"User-locked {field_name} overrides proposals from: {', '.join(contenders)}.",
+                    "info", field_name,
+                ))
+            continue
+
+        order = precedence.get(field_name)
+        if not order:
+            if contenders:
+                raise ValueError(f"precedence is required for proposed clock field '{field_name}'")
+            continue
+        unknown_sources = set(order) - set(by_id)
+        if unknown_sources:
+            raise ValueError(
+                f"precedence for '{field_name}' references unknown sources: {', '.join(sorted(unknown_sources))}"
+            )
+        winner = next((source_id for source_id in order if source_id in contenders), None)
+        if winner is None:
+            continue
+        values = {by_id[source_id].values[field_name] for source_id in contenders}
+        conflict = len(values) > 1
+        decisions[field_name] = ClockFieldDecision(
+            field_name, by_id[winner].values[field_name], winner, contenders, conflict
+        )
+        if conflict:
+            diagnostics.append(Diagnostic(
+                "CLOCK_FIELD_CONFLICT",
+                f"Conflicting {field_name} proposals from {', '.join(contenders)}; "
+                f"'{winner}' wins by explicit field precedence.",
+                "warning", field_name,
+            ))
+
+    return MasterClock(decisions, tuple(diagnostics))
+
+
+@dataclass(frozen=True)
+class StageResult:
+    stage: str
+    input_state_id: str
+    output_state_id: str
+    payload: Mapping[str, Any]
+    diagnostics: tuple[Diagnostic, ...] = ()
+    seed: int = 0
+
+    def __post_init__(self) -> None:
+        if not self.stage.strip() or not self.input_state_id.strip() or not self.output_state_id.strip():
+            raise ValueError("StageResult requires stage and state identifiers")
+
+
+@dataclass(frozen=True)
+class SongState:
+    """Immutable orchestration snapshot; stage payloads are stored by reference ID."""
+
+    state_id: str
+    brief: SongBrief
+    source_map: SourceMap
+    master_clock: MasterClock | None = None
+    stage_results: tuple[StageResult, ...] = ()
+    locked_scopes: frozenset[str] = frozenset()
+    parent_state_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.state_id.strip():
+            raise ValueError("SongState state_id is required")
+        if any(not scope.strip() for scope in self.locked_scopes):
+            raise ValueError("locked scopes must be non-empty strings")
