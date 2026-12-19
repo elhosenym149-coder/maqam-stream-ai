@@ -182,6 +182,13 @@ def _state_from_dict(data: Mapping[str, Any]) -> SongState:
     for item in data.get("stage_results", ()):
         if not isinstance(item, Mapping):
             raise ValueError("stage result must be an object")
+        allowed_stage_fields = {
+            "stage", "input_state_id", "output_state_id", "payload",
+            "diagnostics", "seed", "scope",
+        }
+        required_stage_fields = {"stage", "input_state_id", "output_state_id", "payload"}
+        if set(item) - allowed_stage_fields or not required_stage_fields.issubset(item):
+            raise ValueError("stage result has invalid fields")
         stage_results.append(StageResult(
             stage=str(item.get("stage", "")),
             input_state_id=str(item.get("input_state_id", "")),
