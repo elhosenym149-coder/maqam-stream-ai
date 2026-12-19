@@ -144,12 +144,18 @@ class ArrangementCompilerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "drum_map is missing"):
             compile_arrangement_plan(bad, "unused.mid")
 
-    def test_microtonal_harmony_fails_closed(self):
+    def test_microtonal_harmony_uses_mpe_channel_per_note_rendering(self):
         micro_chord = {**CHORD, "intervals_cents": [0, 350]}
-        bad = {**PLAN, "harmony": {"chords": [micro_chord],
+        plan = {**PLAN, "harmony": {"chords": [micro_chord],
                                    "progressions": [HARMONY_PROGRESSION]}}
-        with self.assertRaisesRegex(ValueError, "per-note pitch channels/MPE"):
-            compile_arrangement_plan(bad, "unused.mid")
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "microtonal-harmony.mid"
+            result = compile_arrangement_plan(plan, target)
+            payload = target.read_bytes()
+            self.assertTrue(payload.startswith(b"MThd"))
+            self.assertEqual(int.from_bytes(payload[10:12], "big"), 5)
+            self.assertTrue(any("MPE" in warning for warning in result["warnings"]))
+            self.assertTrue(any(bytes((0xE0 | channel,)) in payload for channel in range(1, 9)))
 
 
     def test_jins_segment_and_ghammaz_landmark_are_enforced(self):
