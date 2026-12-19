@@ -30,13 +30,24 @@ class MPETrack:
         *,
         member_channels: tuple[int, ...] = tuple(range(1, 16)),
         pitch_bend_range_cents: int = 200,
+        master_channel: int = 0,
     ) -> None:
         if not name.strip():
             raise ValueError("MPE track name is required")
         if not member_channels or len(set(member_channels)) != len(member_channels):
             raise ValueError("MPE member channels must be non-empty and unique")
-        if any(type(channel) is not int or not 1 <= channel <= 15 for channel in member_channels):
-            raise ValueError("MPE lower-zone member channels must be MIDI channels 2..16")
+        if any(type(channel) is not int or not 1 <= channel <= 14 for channel in member_channels):
+            raise ValueError("MPE member channels must be MIDI channels 2..15")
+        if type(master_channel) is not int or master_channel not in {0, 15}:
+            raise ValueError("MPE master_channel must be channel 1 (lower zone) or channel 16 (upper zone)")
+        expected = (
+            tuple(range(1, len(member_channels) + 1))
+            if master_channel == 0
+            else tuple(range(15 - len(member_channels), 15))
+        )
+        if tuple(member_channels) != expected:
+            zone = "lower" if master_channel == 0 else "upper"
+            raise ValueError(f"MPE {zone}-zone member channels must be contiguous next to the master channel")
         if type(pitch_bend_range_cents) is not int or pitch_bend_range_cents <= 0:
             raise ValueError("pitch_bend_range_cents must be a positive integer")
         if pitch_bend_range_cents > 12799:
@@ -44,6 +55,7 @@ class MPETrack:
         self.name = name
         self.member_channels = tuple(member_channels)
         self.pitch_bend_range_cents = pitch_bend_range_cents
+        self.master_channel = master_channel
         self.assignments: tuple[MPEAssignment, ...] = ()
         self._rendered: bytes | None = None
 
@@ -66,8 +78,8 @@ class MPETrack:
         name = self.name.encode("utf-8")
         midi_events.append(MidiEvent(0, 0, b"\xff\x03" + _vlq(len(name)) + name))
 
-        # Configure MPE lower-zone member count on master channel 1.
-        master = 0
+        # Configure the selected lower- or upper-zone master channel.
+        master = self.master_channel
         midi_events.extend((
             MidiEvent(0, 0, self._cc(master, 101, 0)),
             MidiEvent(0, 0, self._cc(master, 100, 6)),
