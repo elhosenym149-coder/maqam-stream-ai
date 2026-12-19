@@ -101,3 +101,26 @@ A workstream can be closed only when all applicable items are true:
 ## Current truth
 
 This project has a substantial working foundation and a tested four-track arrangement compiler. It is **not yet a complete autonomous music arranger**. The most important remaining blockers are source semantics and expert review, executable genre/rhythm/maqam libraries, microtonal polyphony, style/AI intelligence, editable project UI, DAW audition, and release validation.
+
+
+## C19 — Full composition orchestration architecture
+
+**Status:** Architecture source preserved and reviewed; implementation not started as an integrated orchestration layer.
+
+- Source: `engine-architecture.yaml` v0.2, embedded in the preserved knowledge archive; standalone upload was confirmed byte-for-byte identical to the embedded YAML.
+- Review: [ENGINE_ARCHITECTURE_INTEGRATION.md](ENGINE_ARCHITECTURE_INTEGRATION.md).
+- Scope: SongBrief/intent parsing; section × role source maps; blend resolution; shared clock; structure and tonal planning; harmony/rhythm/melody generators; arranger; performance and humanizer; production; renderer; explainability; evaluation; locks and remix state.
+- Current code reuse: knowledge index, weighted genre references, source profiles, explicit harmony/bass/rhythm contracts, arrangement-plan compiler, deterministic seed foundations and MIDI export.
+- Remaining: canonical contracts, source-map resolver, field-specific clock, typed stage interfaces, conflict semantics, stage diagnostics, immutable state/version tree, scoped reroll and lock behavior, explain report and golden-song evaluation.
+
+### Mandatory architecture decisions before implementation
+
+1. One canonical SourceMap schema for default, per-section and per-role entries.
+2. Separate `influence_strength` from normalized `mixture_weight`.
+3. Reconcile the two conflicting meanings of `strictness` in the source.
+4. Define precedence independently for tempo, meter, tonic, scale/tuning and swing.
+5. Define behavior when role-specific sources request incompatible tonal material.
+6. Specify polymeter, free-time, triplet/grid conversion and section-boundary timing exactly.
+7. Specify referenced but undefined structures: identity_core, flexible, conflicts, taxonomy.influences and conditionals.
+
+No source example or walkthrough is production data. AI proposals remain advisory; hard validators and user locks remain authoritative.
