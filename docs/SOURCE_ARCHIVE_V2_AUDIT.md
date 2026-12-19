@@ -69,3 +69,8 @@ The source itself also lists unresolved requirements: role-to-card field formali
 ## Repository handling
 
 The new archive was not silently substituted for the previous source archive. The exact user upload remains the source of v2, and this audit records its hash and file-level delta. The original binary still needs to be copied into the repository as a versioned archive; the current GitHub connector path used for this work does not accept a local binary path for repository upload. The extracted design and code work are tracked separately, and source records remain research-only until their review gates pass.
+
+
+## Architecture source preservation update
+
+The exact standalone engine-architecture.yaml has now also been preserved in the repository at knowledge/source/engine-architecture-v0.2.yaml. The v2 binary ZIP itself remains attached to the source audit; the exact file-level diff, archive hash and validation results are recorded here.
