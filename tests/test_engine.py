@@ -87,12 +87,16 @@ class IntegratedEngineTests(unittest.TestCase):
 
     def test_remix_cannot_bypass_production_gate(self):
         session = start_session(self.brief, self.source_map, self.index)
+        index = KnowledgeIndex([
+            genre_record("pop"), genre_record("trap"),
+            genre_record("research", status="unreviewed"),
+        ])
         with self.assertRaisesRegex(ValueError, "not production eligible"):
             apply_source_map_remix(
                 session,
-                self.index,
+                index,
                 lambda source_map, brief: transfer_role_style(
-                    source_map, brief, "verse", "drums", "trap"
+                    source_map, brief, "verse", "drums", "research"
                 ),
                 operation="transfer_style",
                 explanation="Transfer trap style",
