@@ -565,7 +565,10 @@ class StageResult:
             raise ValueError("StageResult seed must be an integer")
         if not isinstance(self.payload, Mapping):
             raise ValueError("StageResult payload must be a mapping")
+        if not isinstance(self.diagnostics, (list, tuple)) or any(not isinstance(item, Diagnostic) for item in self.diagnostics):
+            raise ValueError("StageResult diagnostics must contain Diagnostic values")
         object.__setattr__(self, "payload", _freeze_value(self.payload))
+        object.__setattr__(self, "diagnostics", tuple(self.diagnostics))
 
 
 @dataclass(frozen=True)
@@ -583,8 +586,17 @@ class SongState:
     def __post_init__(self) -> None:
         if not isinstance(self.state_id, str) or not self.state_id.strip():
             raise ValueError("SongState state_id is required")
+        if not isinstance(self.brief, SongBrief) or not isinstance(self.source_map, SourceMap):
+            raise ValueError("SongState requires a SongBrief and SourceMap")
+        if self.master_clock is not None and not isinstance(self.master_clock, MasterClock):
+            raise ValueError("SongState master_clock must be a MasterClock")
+        if not isinstance(self.stage_results, (list, tuple)) or any(not isinstance(item, StageResult) for item in self.stage_results):
+            raise ValueError("SongState stage_results must contain StageResult values")
         if any(not isinstance(scope, str) or not scope.strip() for scope in self.locked_scopes):
             raise ValueError("locked scopes must be non-empty strings")
+        if self.parent_state_id is not None and (not isinstance(self.parent_state_id, str) or not self.parent_state_id.strip()):
+            raise ValueError("parent_state_id must be a non-empty string when supplied")
+        object.__setattr__(self, "stage_results", tuple(self.stage_results))
         object.__setattr__(self, "locked_scopes", frozenset(self.locked_scopes))
 
 
