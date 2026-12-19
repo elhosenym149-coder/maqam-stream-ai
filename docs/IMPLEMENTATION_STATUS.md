@@ -148,3 +148,14 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 - Source archive workflow run `50420212328`: success; all read-only source audits and 206-card genre profile checks passed.
 - Genre duration audit: 49/206 cards have non-empty `form.bars`; 157 have no explicit bar counts. All 206 contain a density curve.
 - Six cards have section-key mismatches between form sections and bar/density maps. They remain unresolved; no aliases, section names, or durations were invented.
+
+
+## Completion control ledger — 19 December 2026
+
+- Added `docs/COMPLETION_CONTROL_LEDGER.md` as the authoritative cross-workstream checklist.
+- It tracks 18 workstreams from source ingestion through chords/progressions, rhythm, maqam, genre arrangement, style/AI, UI, DAW interchange and release.
+- It distinguishes implemented software from verified software, research-only source data, expert-review blockers and hands-on DAW acceptance.
+- The ledger preserves the rule that no source records are promoted without traceable provenance, license evidence, schema validation and qualified review.
+- The ledger is a documentation/control update, not evidence that the remaining musical, MPE, UI, AI or DAW tasks are complete.
+- Latest documentation commits: `9f0b487c5eb52e4a1e84305f60f9a5bd95f50320` (ledger) and `fe56fefd94e510fea7d35882d7e1b2c827d97f74` (roadmap link).
+- No workflow run is recorded yet for these documentation commits. The last verified code evidence remains Python/MIDI run `50420329221` and source archive audit `50420212328`, on the preceding code state.
