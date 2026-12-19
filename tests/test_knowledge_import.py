@@ -123,8 +123,8 @@ class KnowledgeImportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             archive = Path(tmp) / "duplicates.zip"
             with zipfile.ZipFile(archive, "w") as bundle:
-                bundle.writestr("one.yaml", "id: same\n")
-                bundle.writestr("two.yaml", "id: same\n")
+                bundle.writestr("one/genres.yaml", "id: same\n")
+                bundle.writestr("two/genres.yaml", "id: same\n")
             report = load_knowledge_archive(archive)
             self.assertEqual(len(report.records), 2)
             self.assertTrue(any("Duplicate stable ID 'same'" in item for item in report.warnings))
