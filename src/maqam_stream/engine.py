@@ -122,7 +122,7 @@ def start_session(
     require_production: bool = True,
 ) -> EngineSession:
     """Create a session only after source eligibility and style-blend checks."""
-    rulebook = blend_rulebook or session.blend_rulebook
+    rulebook = blend_rulebook or BlendRuleBook(())
     bindings, blend, diagnostics = _inspect_sources(
         brief, source_map, knowledge_index, rulebook, require_production
     )
@@ -175,7 +175,7 @@ def apply_source_map_remix(
     new_map = transform(session.state.source_map, session.state.brief)
     if not isinstance(new_map, SourceMap):
         raise TypeError("remix transform must return a SourceMap")
-    rulebook = blend_rulebook or BlendRuleBook(())
+    rulebook = blend_rulebook or session.blend_rulebook
     bindings, blend, diagnostics = _inspect_sources(
         session.state.brief,
         new_map,
@@ -232,11 +232,12 @@ def redo_session(
 ) -> EngineSession:
     history = redo_version(session.history, child_state_id)
     state = history.snapshots[history.active_state_id]
+    rulebook = blend_rulebook or session.blend_rulebook
     bindings, blend, diagnostics = _inspect_sources(
         state.brief, state.source_map, knowledge_index,
-        blend_rulebook or BlendRuleBook(()), session.require_production,
+        rulebook, session.require_production,
     )
-    return EngineSession(state, history, bindings, blend, diagnostics, session.require_production)
+    return EngineSession(state, history, bindings, blend, diagnostics, session.require_production, rulebook)
 
 
 def checkout_session(
@@ -248,8 +249,9 @@ def checkout_session(
 ) -> EngineSession:
     history = checkout_version(session.history, state_id)
     state = history.snapshots[state_id]
+    rulebook = blend_rulebook or session.blend_rulebook
     bindings, blend, diagnostics = _inspect_sources(
         state.brief, state.source_map, knowledge_index,
-        blend_rulebook or BlendRuleBook(()), session.require_production,
+        rulebook, session.require_production,
     )
-    return EngineSession(state, history, bindings, blend, diagnostics, session.require_production)
+    return EngineSession(state, history, bindings, blend, diagnostics, session.require_production, rulebook)
