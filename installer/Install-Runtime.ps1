@@ -9,6 +9,7 @@ Start-Transcript -Path $LogFile -Append | Out-Null
 try {
   Write-Host 'MAQAM STREAM - LOCAL RUNTIME SETUP' -ForegroundColor Magenta
   $PythonExe = $null
+  $InstalledPython = $false
   if (Get-Command py -ErrorAction SilentlyContinue) {
     foreach ($Version in @('3.12','3.11','3.10')) {
       try {
@@ -27,6 +28,7 @@ try {
       $InstallerArgs = @('/quiet','InstallAllUsers=0',('TargetDir="' + $PythonHome + '"'),'Include_pip=1','Include_launcher=0','Include_test=0','Include_doc=0','Shortcuts=0','PrependPath=0')
       $Proc = Start-Process -FilePath $Installer -ArgumentList $InstallerArgs -Wait -PassThru
       if ($Proc.ExitCode -ne 0 -and $Proc.ExitCode -ne 3010) { throw "Python installer failed with exit code $($Proc.ExitCode)." }
+      $InstalledPython = $true
     }
   }
   if (-not (Test-Path $PythonExe)) { throw 'A supported Python runtime could not be found or installed.' }
@@ -35,6 +37,9 @@ try {
     Write-Host 'Creating isolated Sound Lab environment...' -ForegroundColor Cyan
     & $PythonExe -m venv $Venv
     if ($LASTEXITCODE -ne 0) { throw 'Could not create the isolated Python environment.' }
+  }
+  if ($InstalledPython) {
+    Set-Content -Path (Join-Path $LogRoot 'python-installed-by-maqam.flag') -Value '1' -Encoding ascii
   }
   Write-Host 'Local web runtime is ready.' -ForegroundColor Green
   Stop-Transcript | Out-Null
