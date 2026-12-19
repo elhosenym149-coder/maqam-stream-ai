@@ -32,10 +32,12 @@ def validate_plan_against_session(session: EngineSession, plan: Mapping[str, Any
 
     clock = session.state.master_clock
     if clock is not None:
-        clock_tempo = clock.value("tempo_bpm")
+        tempo_decision = clock.decisions.get("tempo_bpm")
+        clock_tempo = tempo_decision.value if tempo_decision is not None else None
         if clock_tempo is not None and tempo != clock_tempo:
             raise ValueError("render plan tempo conflicts with resolved MasterClock")
-        clock_meter = clock.value("meter")
+        meter_decision = clock.decisions.get("meter")
+        clock_meter = meter_decision.value if meter_decision is not None else None
         plan_meter = plan.get("meter")
         if clock_meter is not None:
             if not isinstance(plan_meter, Mapping) or (
