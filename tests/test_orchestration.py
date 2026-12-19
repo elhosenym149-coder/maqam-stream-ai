@@ -422,8 +422,8 @@ class OrchestrationContractTests(unittest.TestCase):
             ),
             {"tempo_bpm": ("drums", "bass"), "meter": ("drums", "bass"), "tonic": ("drums", "bass")},
             section_meter_proposals=(
-                SectionMeterProposal("drums", "verse", (4, 4), hard=True),
-                SectionMeterProposal("bass", "verse", (6, 8), hard=False),
+                SectionMeterProposal("verse", "drums", (4, 4), hard=True),
+                SectionMeterProposal("verse", "bass", (6, 8), hard=False),
             ),
             section_precedence=("drums", "bass"),
             user_section_meter_locks={"chorus": (3, 4)},
