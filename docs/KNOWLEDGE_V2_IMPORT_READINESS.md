@@ -30,6 +30,14 @@
 1. [x] Add archive-aware loading with safe ZIP path handling and stable source hashes (`load_knowledge_archive`, `KnowledgeIndex.from_archive`).
 2. [x] Normalize source category and record IDs while retaining original payload, path, and member hash.
 3. [in progress] Export a source-context-preserving lane review template with `tools/export_lane_review_template.py`; human-reviewed role assignments and provenance are still required before use.
+
+Generate the TSV from the supplied v2 ZIP with:
+
+```bash
+python tools/export_lane_review_template.py path/to/maqam-daw-knowledge-v2.zip
+```
+
+The template preserves the source file + exact lane label as the identity key, lists pattern IDs and observed raw symbols, and leaves `canonical_role`, provenance and confidence blank. Every row starts as `research_only`; no role is inferred.
 4. Add a rhythm event schema with symbol semantics per source library; reject unknown symbols.
 5. Connect reviewed patterns to the rhythm compiler only after grid, meter, subdivision, accent, and lane mapping validation.
 6. Add maqam/raga-specific melodic grammar separately from interval lists (sayr, ascent/descent, characteristic phrases, cadence, tuning system).
