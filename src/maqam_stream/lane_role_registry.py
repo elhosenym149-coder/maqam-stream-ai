@@ -1,0 +1,102 @@
+"""Exact-match, review-gated source rhythm lane to engine role resolver.
+
+No aliases are inferred from spelling. Unknown, unreviewed, or conflicting
+mappings are rejected for production use.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Iterable, Mapping, Any
+
+
+CANONICAL_ROLES = frozenset({
+    "drums", "percussion", "bass", "harmony", "pad",
+    "melody", "vocal", "fx", "production",
+})
+REVIEW_STATES = frozenset({"research_only", "reviewed", "approved", "blocked"})
+
+
+@dataclass(frozen=True)
+class LaneRoleMapping:
+    source_lane: str
+    canonical_role: str
+    review_status: str = "research_only"
+    provenance: str | None = None
+    confidence: float | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.source_lane, str) or not self.source_lane.strip():
+            raise ValueError("source_lane must be a non-empty exact source label")
+        if self.canonical_role not in CANONICAL_ROLES:
+            raise ValueError(f"unsupported canonical role {self.canonical_role!r}")
+        if self.review_status not in REVIEW_STATES:
+            raise ValueError(f"unsupported review_status {self.review_status!r}")
+        if self.confidence is not None:
+            if isinstance(self.confidence, bool) or not isinstance(self.confidence, (int, float)):
+                raise ValueError("confidence must be a number in [0, 1]")
+            if not 0 <= self.confidence <= 1:
+                raise ValueError("confidence must be a number in [0, 1]")
+
+
+@dataclass(frozen=True)
+class LaneRoleResolution:
+    status: str
+    source_lane: str
+    canonical_role: str | None
+    candidate: LaneRoleMapping | None
+    warnings: tuple[str, ...]
+
+
+def resolve_lane_role(
+    source_lane: str,
+    mappings: Iterable[LaneRoleMapping | Mapping[str, Any]],
+    *,
+    require_production: bool = True,
+) -> LaneRoleResolution:
+    """Resolve an exact lane label; never guess from substrings or similar names."""
+    if not isinstance(source_lane, str) or not source_lane.strip():
+        raise ValueError("source_lane must be a non-empty string")
+    candidates: list[LaneRoleMapping] = []
+    for item in mappings:
+        mapping = item if isinstance(item, LaneRoleMapping) else LaneRoleMapping(**dict(item))
+        if mapping.source_lane == source_lane:
+            candidates.append(mapping)
+    if not candidates:
+        return LaneRoleResolution(
+            "not_found", source_lane, None, None,
+            (f"No exact lane-role mapping exists for {source_lane!r}",),
+        )
+    if len(candidates) > 1:
+        return LaneRoleResolution(
+            "ambiguous", source_lane, None, None,
+            (f"Multiple mappings exist for exact source lane {source_lane!r}",),
+        )
+    candidate = candidates[0]
+    if candidate.review_status == "blocked":
+        return LaneRoleResolution(
+            "blocked", source_lane, None, candidate,
+            ("Lane-role mapping is explicitly blocked",),
+        )
+    if candidate.review_status not in {"reviewed", "approved"}:
+        return LaneRoleResolution(
+            "research_only", source_lane, None, candidate,
+            ("Lane-role mapping has not passed human review",),
+        )
+    if not candidate.provenance or not candidate.provenance.strip():
+        return LaneRoleResolution(
+            "blocked", source_lane, None, candidate,
+            ("Reviewed lane-role mapping has no provenance; production gate remains closed",),
+        )
+    if candidate.confidence is None:
+        return LaneRoleResolution(
+            "blocked", source_lane, None, candidate,
+            ("Reviewed lane-role mapping has no explicit confidence; production gate remains closed",),
+        )
+    if require_production and candidate.review_status != "approved":
+        return LaneRoleResolution(
+            "research_only", source_lane, None, candidate,
+            ("Mapping is reviewed but not approved for production",),
+        )
+    return LaneRoleResolution(
+        "found", source_lane, candidate.canonical_role, candidate, (),
+    )
