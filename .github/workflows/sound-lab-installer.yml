@@ -23,6 +23,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node for local Sound Lab build
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build the bundled local Sound Lab
+        working-directory: sound-lab
+        run: |
+          npm install
+          npm run build
+
       - name: Setup Python for artwork generation
         uses: actions/setup-python@v5
         with:
