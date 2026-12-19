@@ -2,19 +2,28 @@
 
 The current engine is a reviewed-source MIDI composition pipeline. It does not yet turn arbitrary free text directly into a finished audio mix.
 
-## 1. Load the knowledge directory
+## 1. Load a versioned ZIP knowledge pack
 
-Extract the versioned knowledge archive first, then:
+The archive importer reads the ZIP without extracting it, rejects unsafe member paths, and preserves both the archive hash and each source member hash:
+
+```python
+from maqam_stream.knowledge_index import KnowledgeIndex
+
+index = KnowledgeIndex.from_archive("path/to/maqam-daw-knowledge-v2.zip")
+print(index.archive_sha256)
+print(index.import_warnings)
+```
+
+For an already-extracted directory, the existing loader remains available:
 
 ```python
 from maqam_stream.knowledge_import import load_knowledge_directory
-from maqam_stream.knowledge_index import KnowledgeIndex
 
 report = load_knowledge_directory("knowledge/maqam-daw")
 index = KnowledgeIndex(report.records)
 ```
 
-Keep importer warnings. Do not discard unknown records or promote research-only entries.
+Keep importer warnings and source hashes. Do not discard unknown records or promote research-only entries.
 
 ## 2. Describe intent and build the default source map
 
