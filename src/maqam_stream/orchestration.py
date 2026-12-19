@@ -9,10 +9,33 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import math
 from typing import Any, Mapping
+from types import MappingProxyType
 
 
 CONTRACT_VERSION = "1.0"
 CLOCK_FIELDS = ("tempo_bpm", "meter", "tonic", "tuning", "swing")
+
+
+def _freeze_value(value: Any) -> Any:
+    """Recursively freeze JSON-like containers held by immutable contracts."""
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze_value(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze_value(item) for item in value)
+    if isinstance(value, (set, frozenset)):
+        return frozenset(_freeze_value(item) for item in value)
+    return value
+
+
+def _thaw_value(value: Any) -> Any:
+    """Convert frozen contract values back to JSON-compatible containers."""
+    if isinstance(value, Mapping):
+        return {key: _thaw_value(item) for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_thaw_value(item) for item in value]
+    if isinstance(value, (set, frozenset)):
+        return sorted((_thaw_value(item) for item in value), key=repr)
+    return value
 
 
 @dataclass(frozen=True)
@@ -38,8 +61,12 @@ class ConstraintSet:
     def __post_init__(self) -> None:
         if not isinstance(self.strictness, (int, float)) or isinstance(self.strictness, bool) or not math.isfinite(self.strictness) or not 0.0 <= self.strictness <= 1.0:
             raise ValueError("strictness must be a finite number between 0 and 1")
+        if not isinstance(self.hard, Mapping) or not isinstance(self.soft, Mapping):
+            raise ValueError("hard and soft constraints must be mappings")
         if set(self.hard) & set(self.soft):
             raise ValueError("a constraint key cannot be both hard and soft")
+        object.__setattr__(self, "hard", _freeze_value(self.hard))
+        object.__setattr__(self, "soft", _freeze_value(self.soft))
 
 
 @dataclass(frozen=True)
@@ -58,6 +85,12 @@ class SongBrief:
     def __post_init__(self) -> None:
         if self.schema_version != CONTRACT_VERSION:
             raise ValueError(f"unsupported SongBrief schema_version: {self.schema_version}")
+        if not isinstance(self.title, str) or not isinstance(self.knowledge_version, str):
+            raise ValueError("SongBrief title and knowledge_version must be strings")
+        if not isinstance(self.seed, int) or isinstance(self.seed, bool):
+            raise ValueError("SongBrief seed must be an integer")
+        if any(not isinstance(value, str) for value in (*self.styles, *self.roles, *self.sections)):
+            raise ValueError("SongBrief styles, roles and sections must contain only strings")
         if not self.title.strip():
             raise ValueError("SongBrief title is required")
         if not self.roles or any(not role.strip() for role in self.roles):
@@ -116,6 +149,8 @@ class SourceMap:
     def __post_init__(self) -> None:
         if self.schema_version != CONTRACT_VERSION:
             raise ValueError(f"unsupported SourceMap schema_version: {self.schema_version}")
+        if not isinstance(self.defaults, Mapping) or not isinstance(self.overrides, Mapping):
+            raise ValueError("SourceMap defaults and overrides must be mappings")
         if not self.defaults:
             raise ValueError("SourceMap requires at least one role default")
         for role, choices in self.defaults.items():
@@ -127,6 +162,8 @@ class SourceMap:
             if not section or not role:
                 raise ValueError("SourceMap override section and role must be non-empty")
             _validate_cell(f"{section}.{role}", choices)
+        object.__setattr__(self, "defaults", _freeze_value(self.defaults))
+        object.__setattr__(self, "overrides", _freeze_value(self.overrides))
 
 
 @dataclass(frozen=True)
@@ -192,11 +229,16 @@ class ClockProposal:
     hard: bool = False
 
     def __post_init__(self) -> None:
-        if not self.source_id.strip():
+        if not isinstance(self.source_id, str) or not self.source_id.strip():
             raise ValueError("clock proposal source_id is required")
+        if not isinstance(self.hard, bool):
+            raise ValueError("clock proposal hard must be a boolean")
+        if not isinstance(self.values, Mapping):
+            raise ValueError("clock proposal values must be a mapping")
         unknown = set(self.values) - set(CLOCK_FIELDS)
         if unknown:
             raise ValueError(f"unknown master-clock fields: {', '.join(sorted(unknown))}")
+        object.__setattr__(self, "values", _freeze_value(self.values))
 
 
 @dataclass(frozen=True)
@@ -212,6 +254,9 @@ class ClockFieldDecision:
 class MasterClock:
     decisions: Mapping[str, ClockFieldDecision]
     diagnostics: tuple[Diagnostic, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "decisions", _freeze_value(self.decisions))
 
     def value(self, field_name: str) -> Any:
         try:
@@ -309,6 +354,11 @@ class StageResult:
     def __post_init__(self) -> None:
         if not self.stage.strip() or not self.input_state_id.strip() or not self.output_state_id.strip():
             raise ValueError("StageResult requires stage and state identifiers")
+        if not isinstance(self.seed, int) or isinstance(self.seed, bool):
+            raise ValueError("StageResult seed must be an integer")
+        if not isinstance(self.payload, Mapping):
+            raise ValueError("StageResult payload must be a mapping")
+        object.__setattr__(self, "payload", _freeze_value(self.payload))
 
 
 @dataclass(frozen=True)
@@ -324,10 +374,11 @@ class SongState:
     parent_state_id: str | None = None
 
     def __post_init__(self) -> None:
-        if not self.state_id.strip():
+        if not isinstance(self.state_id, str) or not self.state_id.strip():
             raise ValueError("SongState state_id is required")
-        if any(not scope.strip() for scope in self.locked_scopes):
+        if any(not isinstance(scope, str) or not scope.strip() for scope in self.locked_scopes):
             raise ValueError("locked scopes must be non-empty strings")
+        object.__setattr__(self, "locked_scopes", frozenset(self.locked_scopes))
 
 
 
@@ -374,8 +425,8 @@ def song_brief_to_dict(brief: SongBrief) -> dict[str, Any]:
         "seed": brief.seed,
         "knowledge_version": brief.knowledge_version,
         "constraints": {
-            "hard": dict(brief.constraints.hard),
-            "soft": dict(brief.constraints.soft),
+            "hard": _thaw_value(brief.constraints.hard),
+            "soft": _thaw_value(brief.constraints.soft),
             "strictness": brief.constraints.strictness,
         },
     }
@@ -404,10 +455,13 @@ def song_brief_from_dict(data: Mapping[str, Any]) -> SongBrief:
     for field_name in ("styles", "roles", "sections"):
         if not isinstance(data.get(field_name, []), (list, tuple)):
             raise ValueError(f"SongBrief {field_name} must be an array")
-    try:
-        seed = int(data.get("seed", 0))
-    except (TypeError, ValueError) as exc:
-        raise ValueError("SongBrief seed must be an integer") from exc
+    seed_value = data.get("seed", 0)
+    if not isinstance(seed_value, int) or isinstance(seed_value, bool):
+        raise ValueError("SongBrief seed must be an integer (booleans and floats are not accepted)")
+    seed = seed_value
+    for field_name in ("styles", "roles", "sections"):
+        if any(not isinstance(value, str) for value in data.get(field_name, [])):
+            raise ValueError(f"SongBrief {field_name} entries must be strings")
     return SongBrief(
         title=str(data.get("title", "")),
         styles=tuple(str(value) for value in data.get("styles", ())),
@@ -422,6 +476,79 @@ def song_brief_from_dict(data: Mapping[str, Any]) -> SongBrief:
         ),
         schema_version=str(data.get("schema_version", CONTRACT_VERSION)),
     )
+
+
+@dataclass(frozen=True)
+class SourceMapKnowledgeBinding:
+    section: str
+    role: str
+    style_id: str
+    knowledge_id: str
+    review_status: str
+    production_eligible: bool
+    mixture_weight: float
+    influence_strength: float
+
+
+@dataclass(frozen=True)
+class SourceMapKnowledgeResolution:
+    bindings: tuple[SourceMapKnowledgeBinding, ...]
+    diagnostics: tuple[Diagnostic, ...]
+
+
+def resolve_source_map_knowledge(
+    source_map: SourceMap,
+    brief: SongBrief,
+    knowledge_index: Any,
+    *,
+    require_production: bool = True,
+) -> SourceMapKnowledgeResolution:
+    """Bind every selected style to an exact genre record without trusting caller status.
+
+    In production mode, research-only, blocked, ambiguous and missing records fail
+    closed. Research mode returns traceable bindings and warning diagnostics.
+    """
+    bindings: list[SourceMapKnowledgeBinding] = []
+    diagnostics: list[Diagnostic] = []
+    for cell in validate_source_map_for_brief(source_map, brief):
+        for choice in cell.sources:
+            if choice.review_status == "blocked":
+                raise ValueError(
+                    f"blocked source choice {choice.style_id!r} in {cell.section}.{cell.role}"
+                )
+            resolution = knowledge_index.lookup(
+                "genre", choice.style_id, include_research=not require_production
+            )
+            record = resolution.record
+            if record is None:
+                raise ValueError(
+                    f"cannot bind genre {choice.style_id!r} in {cell.section}.{cell.role}: "
+                    f"{resolution.status}; {'; '.join(resolution.warnings)}"
+                )
+            if choice.source_record_id and choice.source_record_id != record.knowledge_id:
+                raise ValueError(
+                    f"source_record_id mismatch for {choice.style_id!r}: "
+                    f"expected {record.knowledge_id!r}, got {choice.source_record_id!r}"
+                )
+            if require_production and not record.production_eligible:
+                raise ValueError(f"genre {choice.style_id!r} is not production eligible")
+            bindings.append(SourceMapKnowledgeBinding(
+                section=cell.section,
+                role=cell.role,
+                style_id=choice.style_id,
+                knowledge_id=record.knowledge_id,
+                review_status=record.review_status,
+                production_eligible=record.production_eligible,
+                mixture_weight=choice.mixture_weight,
+                influence_strength=choice.influence_strength,
+            ))
+            if not record.production_eligible:
+                diagnostics.append(Diagnostic(
+                    "SOURCE_RESEARCH_ONLY",
+                    f"{record.knowledge_id} is bound for research inspection only.",
+                    "warning", f"{cell.section}.{cell.role}",
+                ))
+    return SourceMapKnowledgeResolution(tuple(bindings), tuple(diagnostics))
 
 
 def source_map_to_dict(source_map: SourceMap) -> dict[str, Any]:
