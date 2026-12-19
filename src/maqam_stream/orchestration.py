@@ -292,8 +292,8 @@ class ClockProposal:
             raise ValueError("clock proposal source_id is required")
         if not isinstance(self.hard, bool):
             raise ValueError("clock proposal hard must be a boolean")
-        if not isinstance(self.values, Mapping):
-            raise ValueError("clock proposal values must be a mapping")
+        if not isinstance(self.values, Mapping) or not self.values:
+            raise ValueError("clock proposal values must be a non-empty mapping")
         unknown = set(self.values) - set(CLOCK_FIELDS)
         if unknown:
             raise ValueError(f"unknown master-clock fields: {', '.join(sorted(unknown))}")
@@ -460,6 +460,16 @@ def attach_section_meters(
         diagnostics=(*clock.diagnostics, *resolution.diagnostics),
         section_meters=resolution.decisions,
     )
+
+
+def user_clock_locks_from_brief(brief: SongBrief) -> dict[str, Any]:
+    """Extract exact user clock values; a BPM range remains a preference, not a lock."""
+    locks: dict[str, Any] = {}
+    if isinstance(brief.tempo_preference, (int, float)):
+        locks["tempo_bpm"] = float(brief.tempo_preference)
+    if brief.tonic is not None:
+        locks["tonic"] = brief.tonic
+    return locks
 
 
 def resolve_master_clock(
