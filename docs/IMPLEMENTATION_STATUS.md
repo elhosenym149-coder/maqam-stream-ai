@@ -171,3 +171,13 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 - Not implemented as one integrated system yet: natural-language intent parser, per-role/per-section blend resolver, full master-clock resolver, complete structure planner, typed orchestration state, locks/remix history, explain report, production renderer and golden-song evaluation.
 - Identified design conflicts to resolve before coding: strictness semantics, source-map shape, strength versus normalized mixture weights, field-specific clock precedence, role-level tonal incompatibility, and exact free-time/polymeter/grid timing.
 - No runtime code was changed in this source-integration step. No new CI verification is claimed.
+
+
+## Orchestration contract/resolver implementation
+
+- Added `src/maqam_stream/orchestration.py` with versioned SongBrief, ConstraintSet, SourceMap, SongState, StageResult, Diagnostic, source-choice resolution, field-specific master-clock resolution and basic transport validation.
+- Added `tests/test_orchestration.py` covering the initial contract and resolver behaviors.
+- Mixture weight normalization is independent from influence strength. Section/role overrides replace the default cell. User clock locks override proposals; field conflicts are surfaced.
+- Research-only status is retained in resolved source choices; no automatic production promotion occurs.
+- Strictness remains stored but intentionally has no execution semantics until the architecture ambiguity is formally resolved.
+- Runtime tests have not yet been executed in this environment. No CI result is claimed for these commits.
