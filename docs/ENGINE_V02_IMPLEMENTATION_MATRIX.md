@@ -1,0 +1,38 @@
+# Engine v0.2 implementation matrix
+
+This matrix separates implemented code from design-only or research-only behavior. A module existing does not mean the full architecture stage is complete.
+
+| Architecture stage | Current implementation | Remaining work / boundary |
+|---|---|---|
+| M1 Intent parser | Strict structured candidate payload parser; expanded SongBrief with style weights, mood, tempo, tonic, maqam, vocal, lyrics and references | Natural-language extraction is supplied by the calling model; no local NLP parser or automatic follow-up question generator |
+| M2 Blend resolver | Per-section/per-role SourceMap; normalized mixture weights; separate influence strength; reviewed compatibility rules; source binding and role-profile extraction | Full identity-core/flexible-field merge rules and automatic technique/production blending |
+| M3 Structure planner | Explicit section plans, density curves, validation and explicit extend/cut/reorder operations | Automatic form generation and source-conditioned section sampling |
+| M4 Tonal planner | Source scale adapter, exact cents pitch tables, requested maqam knowledge gate, tonic/tempo clock locks | Maqam sayr, ajnas/jins transitions, ghammāz/cadence grammar, tuning-system resolver and automatic key compatibility |
+| M5 Harmony | Explicit chord definitions/progressions, inversion and timing compiler; MPE channel renderer exists separately | Roman-numeral parsing, inferred chord quality, source progression normalization and MPE-aware harmonic compilation |
+| M6 Rhythm | Meter-aware explicit rhythm events and subdivisions; source glyphs preserved | Raw source glyph alphabet still has unresolved semantics; no automatic glyph-to-MIDI translation or source-pattern validation promotion |
+| M7 Melody | Seeded generic contour generator connected to scale cents and instrument validation | Reviewed maqam sayr/jins grammar, ornament library, melodic cadence and lyric prosody |
+| M8 Arranger | Role-to-card mapping; core/common/optional selection; explicit probability overrides and conditional rules | Physical instrument/library patch mapping; duplicate style-source identity merge rules |
+| M9 Performance | Instrument range/technique validation, articulation events, MPE zones and note-level pitch bend rendering | Broader instrument-specific performance grammars and DAW audition across instrument libraries |
+| M10 Humanizer | Existing deterministic humanization primitives | Style-specific calibrated humanization profiles and broader source-backed timing/velocity distributions |
+| M11 Production | Mix/production source fields are preserved for research and role extraction | Actual DSP chain, gain staging, EQ/compression/reverb execution, loudness and audio-stem rendering |
+| M12 Renderer | Editable MIDI Type 1 render-plan output; MPE track helper; portable JSON project/session persistence | Full MPE integration through every harmony/arrangement path, audio stems and DAW-native project export |
+
+## Cross-cutting implementation
+
+- SongBrief, SourceMap, SongState, MasterClock and StageResult contracts.
+- Deterministic weighted probability with conditional traces and hard eligibility.
+- Exact source-envelope binding and research/production separation.
+- Section-aware meter resolution, tempo half/double-time, rational grid mapping, swing ownership and tonic transposition helpers.
+- Deterministic stage runner, reroll index, branch-aware undo/redo, checkout and remix operations.
+- Portable project JSON save/load; every saved branch is revalidated against the current knowledge index on restore.
+- CI validates Python tests and the committed source archive. The newer attached v2 ZIP was structurally audited separately; its binary archive is not yet stored in this repository. The exact standalone engine architecture v0.2 YAML is stored at knowledge/source/engine-architecture-v0.2.yaml.
+
+## Release gate
+
+Do not mark the engine production-ready until:
+1. the new source archive is versioned into the repository and all file-level diffs are reconciled;
+2. research-only cards, scales, rhythms and progressions have explicit review decisions and provenance;
+3. source-backed harmony/rhythm/maqam/melody generation is integrated end-to-end;
+4. the MPE path is wired through the complete arranger and MIDI renderer;
+5. production audio processing and stems are implemented or explicitly delegated to a DAW;
+6. integration tests are auditioned in FL Studio and Cubase.
