@@ -339,3 +339,16 @@ Added session_renderer.py. It checks the arrangement plan against the active Son
 Branch HEAD c9cc01d526250d4f9a340cfc5d2051728efff881: 315 unit tests passed; the existing example MIDI generation smoke test and MIDI Type 1 header check passed; repository source-archive validation passed. This does not mean the newly attached v2 ZIP has been committed—the v2 archive remains separately audited and its binary still needs repository import/versioning.
 
 StageResult now stores the exact execution scope as part of its immutable provenance and project save/load format, so lock boundaries remain auditable after restore.
+
+
+## Knowledge archive v2 import and provenance pipeline
+
+Added a safe ZIP knowledge loader that reads supported members without extracting them, rejects traversal/symlink entries, preserves archive-relative member paths, records the archive SHA-256 and each member SHA-256, and reports duplicate stable IDs. `KnowledgeIndex.from_archive(path)` now builds the review-gated index directly from a ZIP; adapted records retain source-member hashes. The Quickstart documents the direct path.
+
+The v2 archive has 53 members (5 added, 5 changed, 43 unchanged, 0 removed). Its extracted source validator passed with 260 genre cards, 182 rhythms, 44 maqam/scale records, 24 chords and 35 progressions; taxonomy coverage is 260/260. The v2 binary is not yet in Git, but its archive/member manifest and file-level audits are committed under `knowledge/source/` and `docs/`.
+
+The graph audit found six unresolved rhythm IDs, fourteen unique progression labels (26 references), and two chord vocabulary labels (18 references). These remain unresolved and production-blocking; no aliases or musical interpretations were inferred. See `docs/KNOWLEDGE_V2_REFERENCE_AUDIT.md`.
+
+## Latest verified CI checkpoint
+
+Branch HEAD `89f63a149ed773ba87429694d5ee3bb74634ad70`: 328 unit tests passed; example MIDI generation and MIDI Type 1 header verification passed; the repository source-archive validation workflow passed. This validates the current committed code and the older committed archive, not the uncommitted v2 ZIP binary or its musical correctness.
