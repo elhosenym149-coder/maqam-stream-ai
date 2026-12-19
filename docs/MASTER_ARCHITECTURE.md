@@ -134,3 +134,8 @@ The target pipeline includes intent parsing, per-section/per-role source blendin
 This is an architecture direction, not a claim that these stages already exist. The current render-plan compiler remains the stable explicit-plan backend. New orchestration must generate validated plans for it and must not silently replace the legacy `generate` path.
 
 Before implementation, normalize the source's inconsistent source-map shapes, separate influence strength from normalized mixture weights, reconcile strictness semantics, and define field-specific master-clock precedence. The newly uploaded ZIP is not yet copied over the older repository archive: its size/hash differ. Its separate versioned binary addition and file-by-file diff remain pending. The source YAML retains its original `design_only` status.
+
+
+## Engine v0.2 implementation status
+
+See `ENGINE_V02_IMPLEMENTATION_MATRIX.md` for the stage-by-stage status, implemented contracts, remaining research gaps and production release gate. The exact design source is preserved at `../knowledge/source/engine-architecture-v0.2.yaml`.
