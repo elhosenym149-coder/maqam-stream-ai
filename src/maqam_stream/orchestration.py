@@ -257,19 +257,30 @@ def resolve_master_clock(
                 ))
             continue
 
-        order = precedence.get(field_name)
-        if not order:
-            if contenders:
-                raise ValueError(f"precedence is required for proposed clock field '{field_name}'")
-            continue
-        unknown_sources = set(order) - set(by_id)
-        if unknown_sources:
-            raise ValueError(
-                f"precedence for '{field_name}' references unknown sources: {', '.join(sorted(unknown_sources))}"
-            )
-        winner = next((source_id for source_id in order if source_id in contenders), None)
-        if winner is None:
-            continue
+        hard_contenders = tuple(
+            source_id for source_id in contenders if by_id[source_id].hard
+        )
+        if hard_contenders:
+            hard_values = [by_id[source_id].values[field_name] for source_id in hard_contenders]
+            if any(value != hard_values[0] for value in hard_values[1:]):
+                raise ValueError(
+                    f"conflicting hard proposals for '{field_name}' from: {', '.join(hard_contenders)}"
+                )
+            winner = hard_contenders[0]
+        else:
+            order = precedence.get(field_name)
+            if not order:
+                if contenders:
+                    raise ValueError(f"precedence is required for proposed clock field '{field_name}'")
+                continue
+            unknown_sources = set(order) - set(by_id)
+            if unknown_sources:
+                raise ValueError(
+                    f"precedence for '{field_name}' references unknown sources: {', '.join(sorted(unknown_sources))}"
+                )
+            winner = next((source_id for source_id in order if source_id in contenders), None)
+            if winner is None:
+                continue
         proposed_values = [by_id[source_id].values[field_name] for source_id in contenders]
         conflict = any(value != proposed_values[0] for value in proposed_values[1:])
         decisions[field_name] = ClockFieldDecision(
@@ -302,7 +313,7 @@ class StageResult:
 
 @dataclass(frozen=True)
 class SongState:
-    """Immutable orchestration snapshot; stage payloads are stored by reference ID."""
+    """Frozen orchestration snapshot shell; nested mappings are treated as read-only by contract."""
 
     state_id: str
     brief: SongBrief
