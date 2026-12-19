@@ -22,9 +22,10 @@ from .rhythm_schema import validate_rhythm_record
 
 PPQ = 480
 REVIEWED = {"reviewed", "approved"}
-# Lower-zone MPE harmony uses channels 2..9; reserve channel 10 for GM drums
-# and channel 16 for bass. Melody remains on the MPE master channel.
-ROLE_CHANNELS = {"melody": 0, "bass": 15, "harmony": 2, "drums": 9}
+# Lower-zone MPE harmony uses channels 2..9. Reserve channel 10 for GM drums,
+# channel 15 for the independently pitch-bent melody, and channel 16 for bass.
+# The MPE master channel 1 is not shared with melodic note events.
+ROLE_CHANNELS = {"melody": 14, "bass": 15, "harmony": 2, "drums": 9}
 
 
 def _require(condition: bool, message: str) -> None:
