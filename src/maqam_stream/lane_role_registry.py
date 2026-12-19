@@ -27,6 +27,7 @@ class LaneRoleMapping:
     review_status: str = "research_only"
     provenance: str | None = None
     confidence: float | None = None
+    source_path: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.source_lane, str) or not self.source_lane.strip():
@@ -37,6 +38,8 @@ class LaneRoleMapping:
             raise ValueError(f"unsupported review_status {self.review_status!r}")
         if self.provenance is not None and not isinstance(self.provenance, str):
             raise ValueError("provenance must be a string when supplied")
+        if self.source_path is not None and (not isinstance(self.source_path, str) or not self.source_path.strip()):
+            raise ValueError("source_path must be a non-empty exact source path when supplied")
         if self.confidence is not None:
             if isinstance(self.confidence, bool) or not isinstance(self.confidence, (int, float)):
                 raise ValueError("confidence must be a number in [0, 1]")
@@ -103,15 +106,23 @@ def resolve_lane_role(
     source_lane: str,
     mappings: Iterable[LaneRoleMapping | Mapping[str, Any]],
     *,
+    source_path: str | None = None,
     require_production: bool = True,
 ) -> LaneRoleResolution:
     """Resolve an exact lane label; never guess from substrings or similar names."""
     if not isinstance(source_lane, str) or not source_lane.strip():
         raise ValueError("source_lane must be a non-empty string")
+    if source_path is not None and (not isinstance(source_path, str) or not source_path.strip()):
+        raise ValueError("source_path must be a non-empty string when supplied")
+    normalized_path = source_path.replace("\\\\", "/") if source_path is not None else None
     candidates: list[LaneRoleMapping] = []
     for item in mappings:
         mapping = item if isinstance(item, LaneRoleMapping) else LaneRoleMapping(**dict(item))
-        if mapping.source_lane == source_lane:
+        if mapping.source_lane != source_lane:
+            continue
+        if mapping.source_path is None:
+            candidates.append(mapping)
+        elif normalized_path is not None and mapping.source_path.replace("\\\\", "/") == normalized_path:
             candidates.append(mapping)
     if not candidates:
         return LaneRoleResolution(
