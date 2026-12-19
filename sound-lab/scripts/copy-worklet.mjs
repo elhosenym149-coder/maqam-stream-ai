@@ -1,0 +1,10 @@
+import { copyFile, mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { dirname, resolve } from "node:path";
+const require = createRequire(import.meta.url);
+const packageJson = require.resolve("spessasynth_lib/package.json");
+const source = resolve(dirname(packageJson), "dist/spessasynth_processor.min.js");
+const destination = resolve("public/spessasynth_processor.min.js");
+await mkdir("public", { recursive: true });
+await copyFile(source, destination);
+console.log("Copied SpessaSynth AudioWorklet processor.");
