@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131b">
+  <title>MAQAM Stream · Sound Lab</title>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">M</span><div><strong>MAQAM STREAM</strong><small>SOUND LAB · OPEN SOURCE INSTRUMENTS</small></div></div>
+      <span class="local-tag">تشغيل محلي داخل المتصفح</span>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">MIDI → SOUND ENGINE → AUDIO</div>
+        <h1>اختبر عزفك بصوت حقيقي</h1>
+        <p>حمّل ملف MIDI الناتج من المحرك، واختر SoundFont من جهازك، ثم اسمع التوزيع مباشرة وبدّل صوت الآلة.</p>
+      </section>
+      <section class="workspace">
+        <div class="panel files-panel">
+          <div class="panel-heading"><span class="step">01</span><div><h2>مصادر الصوت والملفات</h2><p>الملفات تبقى على جهازك ولا تُرفع إلى خادم.</p></div></div>
+          <label class="file-drop" for="midiFile"><span class="file-icon">♫</span><strong>ملف MIDI</strong><small id="midiName">اختر ملف .mid من جهازك</small><input id="midiFile" type="file" accept=".mid,.midi,audio/midi"></label>
+          <label class="file-drop" for="soundFont"><span class="file-icon">◈</span><strong>SoundFont / بنك أصوات</strong><small id="fontName">اختر SF2 أو SF3 أو DLS</small><input id="soundFont" type="file" accept=".sf2,.sf3,.dls,.sfont"></label>
+          <div class="source-note"><strong>محرك الصوت:</strong> SpessaSynth (Apache-2.0)<br><a href="https://github.com/spessasus/spessasynth_lib" target="_blank" rel="noreferrer">المصدر والتوثيق</a></div>
+        </div>
+        <div class="panel player-panel">
+          <div class="panel-heading"><span class="step">02</span><div><h2>مشغل MIDI</h2><p id="engineStatus" role="status">حمّل بنك الأصوات وملف MIDI للبدء.</p></div></div>
+          <div class="track-card"><div class="disc">♫</div><div class="track-meta"><strong id="trackTitle">لا يوجد ملف محمّل</strong><small id="trackInfo">بانتظار ملف MIDI</small></div><span class="live-dot" id="liveDot"></span></div>
+          <div class="transport">
+            <button id="playBtn" class="primary" disabled>▶ تشغيل</button>
+            <button id="pauseBtn" disabled>Ⅱ إيقاف مؤقت</button>
+            <button id="stopBtn" disabled>■ إيقاف</button>
+          </div>
+          <div class="progress-row"><span id="elapsed">00:00</span><input id="seek" type="range" min="0" max="1000" value="0" disabled><span id="duration">00:00</span></div>
+          <div class="instrument-box">
+            <label for="instrument">تجربة صوت آلة على القناة الأولى</label>
+            <select id="instrument" disabled></select>
+            <button id="applyInstrument" disabled>تطبيق الصوت</button>
+            <small>تغيير البرنامج هنا للتجربة السريعة؛ قد يعيد ملف MIDI اختيار الآلة أثناء التشغيل.</small>
+          </div>
+          <div class="keyboard-box"><div class="keyboard-head"><strong>اختبار الآلة مباشرة</strong><small>اضغط على المفاتيح لسماع النوتة</small></div><div id="keyboard" class="keyboard"></div></div>
+        </div>
+      </section>
+      <section class="panel next-panel">
+        <div class="panel-heading"><span class="step">03</span><div><h2>مكتبات وأصوات مفتوحة</h2><p>مصادر خارجية؛ راجع ترخيص بنك الأصوات نفسه قبل إعادة التوزيع.</p></div></div>
+        <div class="resource-grid">
+          <a href="https://musescore.org/en/handbook/3/soundfonts-and-sfz-files" target="_blank" rel="noreferrer"><strong>MuseScore SoundFonts</strong><small>قائمة بنوك أصوات وتراخيصها</small></a>
+          <a href="https://github.com/Meowchestra/SoundFonts" target="_blank" rel="noreferrer"><strong>MS Basic SoundFont</strong><small>مصدر مفتوح · راجع ملف الترخيص</small></a>
+          <a href="https://www.fluidsynth.org/" target="_blank" rel="noreferrer"><strong>FluidSynth</strong><small>محرك SoundFont مستقل</small></a>
+        </div>
+      </section>
+      <footer>نسخة تجريبية أولى · تشغيل MIDI وSF2 محليًا · لا يوجد رفع ملفات أو إرسال بيانات للخارج.</footer>
+    </main>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
