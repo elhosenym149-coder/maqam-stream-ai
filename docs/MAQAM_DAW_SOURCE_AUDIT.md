@@ -83,3 +83,36 @@ A full-archive CI audit observed the rhythm skeleton symbol alphabet `.`, `B`, `
 The source-aware resolver inspected all 206 normalized genre cards and their weighted rhythm, maqam, progression, and chord-vocabulary references. CI found 2,014 links: 1,964 resolve to source records and remain `research_only`; 50 return `not_found`. Unresolved labels include `major`, `minor`, several progression names, and rhythm labels such as `boom_bap_basic` and `nubian_clap`. These must be triaged as aliases, inline descriptors, or genuinely missing source records; they are not automatically converted into new records.
 
 The Muwashshah sample card has 14 weighted references, all resolving to research-only source records.
+
+
+## 9. Maqam source field audit
+
+A dedicated read-only CI audit now prints all 36 records and summarizes their actual field coverage. The current archive snapshot reports:
+
+| Source property | Observed coverage |
+|---|---:|
+| Maqam/scale records | 36 |
+| Records with a `cents` array ending at 1200 | 36 |
+| Records marked `microtonal: true` | 9 |
+| Records containing `ajnas` | 12 |
+| Records containing `alt_upper` | 3 |
+| Records with `verify: true` | 4 |
+| Records with a `todo` field | 4 |
+| Records with a `sayr` field | 0 |
+| Records with a `ghammaz` field | 0 |
+| Records with a `cadences` field | 0 |
+| Records with an `ornaments` field | 0 |
+
+The source list contains 19 named maqam/dastgah-style entries followed by 17 general scale records. Cent-array lengths are: 29 records with 8 values, 2 with 6, 3 with 7, and 2 with 9; every array includes the 1200-cent octave endpoint. The existing source resolver explicitly removes that endpoint only when it accepts a reviewed record. The staging profile preserves the original array and records `octave_endpoint_present`; the raw archive is unchanged.
+
+The source `ajnas` entries contain a jins label and a single `degree` value. They do not provide jins interval definitions or an explicit degree-numbering convention. The three `alt_upper` entries are retained as alternate-upper-jins descriptors, not converted into executable transitions. The source has no sayr, ghammāz, cadence, or ornament fields. Four records (`shur`, `chahargah`, `homayun`, and `huseyni`) carry explicit verification/TODO flags; these flags remain open. The `tonic_default` values, including `E-half-flat`, remain source metadata and are not silently converted to MIDI roots.
+
+### Mapping decision
+
+- `cents`: preserve as source tuning candidate; octave closure is explicit. A reviewed variant and source/region context are still required.
+- `tonic_default`: preserve as a source string; arrangement plans continue to require an explicit `root_midi`.
+- `ajnas` and `alt_upper`: preserve as source descriptors; do not turn a start-degree field into a degree-membership array without confirming numbering and semantics.
+- `microtonal`: preserve as a source flag; do not use it as a substitute for interval validation or a regional tuning model.
+- `verify`, `todo`, and `notes`: retain as review evidence; never clear them during normalization.
+
+These source records are not sufficient to populate the full executable maqam contract. In particular, sayr, ghammāz, cadence, ornament behavior, regional tuning variants, structured provenance/licensing, and qualified review must be supplied before an executable arrangement can rely on them.

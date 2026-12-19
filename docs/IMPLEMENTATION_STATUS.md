@@ -1,6 +1,6 @@
 # Implementation Status
 
-**Last updated:** 18 December 2026  
+**Last updated:** 19 December 2026  
 **Working branch:** `knowledge/import-maqam-daw-source`  
 **Pull request:** #1 (draft, open; not merged)
 
@@ -104,3 +104,14 @@ Boundaries: source YAML records are not automatically promoted or translated; th
 - The original `generate` path remains unchanged. No external DAW audition or independent legal/musical certification is claimed.
 
 - CLI smoke test for `maqam-stream render-plan` passed; the local API endpoint was also exercised end-to-end.
+
+
+## Latest source progression and maqam audit — 19 December 2026
+
+- Branch commit: `98f286d1a8ead46ecbeaafc3d89c6ed435c094dc`.
+- Added a lossless symbolic progression formula lexer for hyphen-delimited formulas such as `i-bVII-bVI-V`; it retains unknown/empty terms and never assigns pitches, chord qualities, durations, or MIDI notes.
+- Added a read-only CI audit of every source maqam record and its exact fields.
+- Python/MIDI workflow run `50418800790`: success; 144 tests passed, example MIDI generated, and MIDI header verified.
+- Source archive workflow run `50418800820`: success; ZIP restoration, harmony audit, all 36 maqam records, source inventory, and adapter/index coverage passed.
+- Current maqam source snapshot: 36 records; 36 cents arrays include the 1200-cent octave endpoint; 9 microtonal flags; 12 ajnas fields; 3 alternate-upper-jins fields; 4 verify/TODO records; no sayr, ghammāz, cadence, or ornament fields.
+- The existing resolver's octave-endpoint handling is already tested. No source record was promoted; production eligibility remains closed.
