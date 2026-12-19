@@ -15,7 +15,7 @@ class MPETrackTests(unittest.TestCase):
         )
         raw_track = track.render_events(events)
         self.assertEqual(len({item.channel for item in track.assignments}), 3)
-        self.assertEqual(track.assignments[1].pitch_bend, 8192 + round(150 / 200 * 8192))
+        self.assertEqual(track.assignments[1].pitch_bend, 8192 + round(-50 / 200 * 8192))
         self.assertTrue(raw_track.startswith(b"MTrk"))
         midi = build_midi([track], 120, 4, 4)
         self.assertTrue(midi.startswith(b"MThd"))
