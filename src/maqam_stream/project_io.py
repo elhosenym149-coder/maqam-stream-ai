@@ -1,0 +1,322 @@
+"""Portable JSON project serialization for complete engine sessions and version trees."""
+from __future__ import annotations
+
+import json
+from typing import Any, Mapping
+
+from .blend import BlendCompatibilityRule, BlendRuleBook
+from .engine import EngineSession, restore_session
+from .history import VersionNode, VersionTree
+from .knowledge_index import KnowledgeIndex
+from .orchestration import (
+    ClockFieldDecision,
+    Diagnostic,
+    MasterClock,
+    SectionMeterDecision,
+    SongState,
+    StageResult,
+    song_brief_from_dict,
+    song_brief_to_dict,
+    source_map_from_dict,
+    source_map_to_dict,
+)
+
+
+PROJECT_SCHEMA_VERSION = "1.0"
+
+
+def _jsonable(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {str(key): _jsonable(item) for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_jsonable(item) for item in value]
+    if isinstance(value, (set, frozenset)):
+        return sorted((_jsonable(item) for item in value), key=repr)
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    raise TypeError(f"project contains non-JSON value {type(value).__name__}")
+
+
+def _diagnostic_to_dict(item: Diagnostic) -> dict[str, Any]:
+    return {
+        "code": item.code,
+        "message": item.message,
+        "severity": item.severity,
+        "path": item.path,
+    }
+
+
+def _diagnostic_from_dict(data: Mapping[str, Any]) -> Diagnostic:
+    allowed = {"code", "message", "severity", "path"}
+    if set(data) - allowed or not {"code", "message"}.issubset(data):
+        raise ValueError("invalid project diagnostic fields")
+    return Diagnostic(
+        str(data["code"]), str(data["message"]),
+        str(data.get("severity", "warning")), data.get("path"),
+    )
+
+
+def _clock_to_dict(clock: MasterClock | None) -> dict[str, Any] | None:
+    if clock is None:
+        return None
+    return {
+        "decisions": {
+            name: {
+                "field": decision.field,
+                "value": _jsonable(decision.value),
+                "owner": decision.owner,
+                "contenders": list(decision.contenders),
+                "conflict": decision.conflict,
+            }
+            for name, decision in clock.decisions.items()
+        },
+        "diagnostics": [_diagnostic_to_dict(item) for item in clock.diagnostics],
+        "section_meters": {
+            name: {
+                "section": decision.section,
+                "meter": list(decision.meter),
+                "owner": decision.owner,
+                "locked": decision.locked,
+                "contenders": list(decision.contenders),
+            }
+            for name, decision in clock.section_meters.items()
+        },
+    }
+
+
+def _clock_from_dict(data: Mapping[str, Any] | None) -> MasterClock | None:
+    if data is None:
+        return None
+    if not isinstance(data, Mapping) or set(data) - {"decisions", "diagnostics", "section_meters"}:
+        raise ValueError("invalid master-clock project object")
+    decisions_raw = data.get("decisions", {})
+    meters_raw = data.get("section_meters", {})
+    if not isinstance(decisions_raw, Mapping) or not isinstance(meters_raw, Mapping):
+        raise ValueError("master-clock decisions and section_meters must be objects")
+    decisions: dict[str, ClockFieldDecision] = {}
+    for name, item in decisions_raw.items():
+        if not isinstance(item, Mapping):
+            raise ValueError("clock field decision must be an object")
+        value = item.get("value")
+        if name == "meter" and isinstance(value, list):
+            value = tuple(value)
+        decisions[name] = ClockFieldDecision(
+            str(item.get("field", name)), value, str(item.get("owner", "")),
+            tuple(item.get("contenders", ())), bool(item.get("conflict", False)),
+        )
+    section_meters: dict[str, SectionMeterDecision] = {}
+    for name, item in meters_raw.items():
+        if not isinstance(item, Mapping):
+            raise ValueError("section meter decision must be an object")
+        meter = item.get("meter")
+        if isinstance(meter, list):
+            meter = tuple(meter)
+        if not isinstance(meter, tuple):
+            raise ValueError("section meter must be a two-integer array")
+        section_meters[name] = SectionMeterDecision(
+            str(item.get("section", name)), meter, str(item.get("owner", "")),
+            bool(item.get("locked", False)), tuple(item.get("contenders", ())),
+        )
+    diagnostics = tuple(_diagnostic_from_dict(item) for item in data.get("diagnostics", ()))
+    return MasterClock(decisions, diagnostics, section_meters)
+
+
+def _state_to_dict(state: SongState) -> dict[str, Any]:
+    return {
+        "state_id": state.state_id,
+        "brief": song_brief_to_dict(state.brief),
+        "source_map": source_map_to_dict(state.source_map),
+        "master_clock": _clock_to_dict(state.master_clock),
+        "stage_results": [
+            {
+                "stage": item.stage,
+                "input_state_id": item.input_state_id,
+                "output_state_id": item.output_state_id,
+                "payload": _jsonable(item.payload),
+                "diagnostics": [_diagnostic_to_dict(diagnostic) for diagnostic in item.diagnostics],
+                "seed": item.seed,
+            }
+            for item in state.stage_results
+        ],
+        "locked_scopes": sorted(state.locked_scopes),
+        "parent_state_id": state.parent_state_id,
+    }
+
+
+def _state_from_dict(data: Mapping[str, Any]) -> SongState:
+    allowed = {
+        "state_id", "brief", "source_map", "master_clock", "stage_results",
+        "locked_scopes", "parent_state_id",
+    }
+    if set(data) - allowed or not {"state_id", "brief", "source_map"}.issubset(data):
+        raise ValueError("invalid project state fields")
+    stage_results = []
+    for item in data.get("stage_results", ()):
+        if not isinstance(item, Mapping):
+            raise ValueError("stage result must be an object")
+        stage_results.append(StageResult(
+            stage=str(item.get("stage", "")),
+            input_state_id=str(item.get("input_state_id", "")),
+            output_state_id=str(item.get("output_state_id", "")),
+            payload=item.get("payload", {}),
+            diagnostics=tuple(_diagnostic_from_dict(d) for d in item.get("diagnostics", ())),
+            seed=item.get("seed", 0),
+        ))
+    return SongState(
+        state_id=str(data["state_id"]),
+        brief=song_brief_from_dict(data["brief"]),
+        source_map=source_map_from_dict(data["source_map"]),
+        master_clock=_clock_from_dict(data.get("master_clock")),
+        stage_results=tuple(stage_results),
+        locked_scopes=frozenset(data.get("locked_scopes", ())),
+        parent_state_id=data.get("parent_state_id"),
+    )
+
+
+def project_to_dict(session: EngineSession) -> dict[str, Any]:
+    """Serialize source decisions, state snapshots, clock, stage outputs and undo branches."""
+    return {
+        "project_schema_version": PROJECT_SCHEMA_VERSION,
+        "require_production": session.require_production,
+        "blend_rulebook": [
+            {
+                "style_a": rule.style_a,
+                "style_b": rule.style_b,
+                "compatibility": rule.compatibility,
+                "allowed": rule.allowed,
+                "review_status": rule.review_status,
+                "provenance_id": rule.provenance_id,
+            }
+            for rule in session.blend_rulebook.rules
+        ],
+        "history": {
+            "root_state_id": session.history.root_state_id,
+            "active_state_id": session.history.active_state_id,
+            "nodes": [
+                {
+                    "state_id": node.state_id,
+                    "parent_id": node.parent_id,
+                    "operation": node.operation,
+                    "explanation": node.explanation,
+                    "children": list(node.children),
+                }
+                for node in session.history.nodes.values()
+            ],
+            "snapshots": [
+                _state_to_dict(state) for state in session.history.snapshots.values()
+            ],
+        },
+    }
+
+
+def project_to_json(session: EngineSession, *, indent: int = 2) -> str:
+    return json.dumps(
+        project_to_dict(session), ensure_ascii=False, sort_keys=True,
+        indent=indent, allow_nan=False,
+    )
+
+
+def project_from_dict(
+    data: Mapping[str, Any],
+    knowledge_index: KnowledgeIndex,
+) -> EngineSession:
+    """Restore a project and re-run all source, role, scale and blend gates."""
+    if not isinstance(data, Mapping):
+        raise ValueError("project must be an object")
+    allowed = {"project_schema_version", "require_production", "blend_rulebook", "history"}
+    if set(data) - allowed:
+        raise ValueError(f"unknown project fields: {sorted(set(data) - allowed)}")
+    if data.get("project_schema_version") != PROJECT_SCHEMA_VERSION:
+        raise ValueError("unsupported project schema version")
+    require_production = data.get("require_production", True)
+    if type(require_production) is not bool:
+        raise ValueError("require_production must be a boolean")
+
+    rules_raw = data.get("blend_rulebook", ())
+    if not isinstance(rules_raw, (list, tuple)):
+        raise ValueError("blend_rulebook must be an array")
+    rules = tuple(BlendCompatibilityRule(
+        style_a=item["style_a"],
+        style_b=item["style_b"],
+        compatibility=item["compatibility"],
+        allowed=item["allowed"],
+        review_status=item["review_status"],
+        provenance_id=item["provenance_id"],
+    ) for item in rules_raw)
+    rulebook = BlendRuleBook(rules)
+
+    history_raw = data.get("history")
+    if not isinstance(history_raw, Mapping):
+        raise ValueError("project history must be an object")
+    if set(history_raw) - {"root_state_id", "active_state_id", "nodes", "snapshots"}:
+        raise ValueError("unknown project history fields")
+    nodes_raw = history_raw.get("nodes", ())
+    snapshots_raw = history_raw.get("snapshots", ())
+    if not isinstance(nodes_raw, (list, tuple)) or not isinstance(snapshots_raw, (list, tuple)):
+        raise ValueError("history nodes and snapshots must be arrays")
+    nodes: dict[str, VersionNode] = {}
+    for item in nodes_raw:
+        if not isinstance(item, Mapping):
+            raise ValueError("version node must be an object")
+        node = VersionNode(
+            str(item["state_id"]), item.get("parent_id"),
+            str(item["operation"]), str(item["explanation"]),
+            tuple(item.get("children", ())),
+        )
+        if node.state_id in nodes:
+            raise ValueError("duplicate version node ID")
+        nodes[node.state_id] = node
+    snapshots: dict[str, SongState] = {}
+    for item in snapshots_raw:
+        if not isinstance(item, Mapping):
+            raise ValueError("state snapshot must be an object")
+        state = _state_from_dict(item)
+        if state.state_id in snapshots:
+            raise ValueError("duplicate state snapshot ID")
+        snapshots[state.state_id] = state
+    tree = VersionTree(
+        str(history_raw.get("root_state_id", "")),
+        str(history_raw.get("active_state_id", "")),
+        nodes,
+        snapshots,
+    )
+    _validate_history_tree(tree)
+    return restore_session(
+        tree, knowledge_index,
+        blend_rulebook=rulebook,
+        require_production=require_production,
+    )
+
+
+def _validate_history_tree(tree: VersionTree) -> None:
+    root = tree.nodes[tree.root_state_id]
+    if root.parent_id is not None or tree.snapshots[tree.root_state_id].parent_state_id is not None:
+        raise ValueError("version tree root must not have a parent")
+    for state_id, node in tree.nodes.items():
+        state = tree.snapshots[state_id]
+        if state.parent_state_id != node.parent_id:
+            raise ValueError(f"state/node parent mismatch for {state_id!r}")
+        if node.parent_id is not None:
+            if node.parent_id not in tree.nodes or state_id not in tree.nodes[node.parent_id].children:
+                raise ValueError(f"broken parent-child link for {state_id!r}")
+        for child_id in node.children:
+            if child_id not in tree.nodes or tree.nodes[child_id].parent_id != state_id:
+                raise ValueError(f"broken child link from {state_id!r} to {child_id!r}")
+    visited: set[str] = set()
+    stack = [tree.root_state_id]
+    while stack:
+        current = stack.pop()
+        if current in visited:
+            raise ValueError("version tree contains a cycle or duplicate child path")
+        visited.add(current)
+        stack.extend(tree.nodes[current].children)
+    if visited != set(tree.nodes):
+        raise ValueError("version tree contains unreachable snapshots")
+
+
+def project_from_json(text: str, knowledge_index: KnowledgeIndex) -> EngineSession:
+    try:
+        data = json.loads(text)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise ValueError("invalid project JSON") from exc
+    return project_from_dict(data, knowledge_index)
