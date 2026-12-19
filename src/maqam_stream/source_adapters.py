@@ -192,9 +192,19 @@ def _normalize_fields(record: KnowledgeRecord, category: str) -> dict[str, Any]:
             "steps_per_bar": payload.get("steps_per_bar"),
             "skeleton_source": payload.get("skeleton"),
             "fill_variants_source": deepcopy(_as_list(payload.get("fill_variants"))),
+            "grid_source": deepcopy(payload.get("grid")),
+            "lanes_source": deepcopy(payload.get("lanes")),
+            "tempo_range_source": deepcopy(payload.get("tempo_range")),
+            "notes_source": deepcopy(payload.get("notes")),
+            "todo_source": deepcopy(payload.get("todo")),
+            "verify_source": deepcopy(payload.get("verify")),
+            "feel_source": deepcopy(payload.get("feel")),
+            "swing_ratio_source": deepcopy(payload.get("swing_ratio")),
             "tempo_min_bpm": tempo[0] if len(tempo) >= 2 else None,
             "tempo_max_bpm": tempo[1] if len(tempo) >= 2 else None,
             "stroke_alphabet_review_required": True,
+            "grid_review_required": True,
+            "lanes_review_required": True,
         }
     if category == "maqam":
         name = _as_dict(payload.get("name"))

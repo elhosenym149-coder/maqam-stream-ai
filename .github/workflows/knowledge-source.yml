@@ -50,6 +50,21 @@ jobs:
               "rhythm": sum(item.normalized_fields.get("record_type") == "rhythm_pattern" for item in adapted if item.normalized_fields),
               "maqam": sum(item.normalized_fields.get("record_type") == "maqam_scale_source" for item in adapted if item.normalized_fields),
           }
+          rhythm_profiles = [item for item in adapted if item.normalized_fields and item.normalized_fields.get("record_type") == "rhythm_pattern"]
+          for item in rhythm_profiles:
+              profile = item.normalized_fields
+              source = item.source_payload
+              for source_key, profile_key in (
+                  ("grid", "grid_source"), ("lanes", "lanes_source"),
+                  ("tempo_range", "tempo_range_source"), ("notes", "notes_source"),
+                  ("todo", "todo_source"), ("verify", "verify_source"),
+                  ("feel", "feel_source"), ("swing_ratio", "swing_ratio_source"),
+              ):
+                  assert profile[profile_key] == source.get(source_key), f"{item.knowledge_id}: lost {source_key}"
+              assert profile["stroke_alphabet_review_required"]
+              assert profile["grid_review_required"] and profile["lanes_review_required"]
+          print(f"Lossless rhythm profile fields verified: {len(rhythm_profiles)}")
+          assert len(rhythm_profiles) == 157
           print(f"Adapter category counts: {counts}")
           print(f"Normalized source profiles: {profile_counts}")
           print(f"Nested harmony records: {chord_count} chords; {progression_count} progressions")

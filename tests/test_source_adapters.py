@@ -53,13 +53,26 @@ class SourceAdapterTests(unittest.TestCase):
         source = self.record("rhythms.arabic.yaml", "rhythms.arabic", "maqsum", {
             "name": {"ar": "مقسوم", "en": "Maqsum"}, "meter": "4/4", "steps_per_bar": 8,
             "skeleton": "DT.TD.T.", "fill_variants": ["DTkTDkTk"], "tempo_range": [70, 140],
+            "grid": "sixteenth", "lanes": {"kick": "K...K...", "bass": "BbBbBbBb"},
+            "notes": "source note", "todo": "needs review", "verify": True,
+            "feel": "straight", "swing_ratio": 0.5,
         })
         profile = adapt_record(source).normalized_fields
         self.assertEqual(profile["meter_numerator"], 4)
         self.assertEqual(profile["meter_denominator"], 4)
         self.assertEqual(profile["skeleton_source"], "DT.TD.T.")
         self.assertEqual(profile["fill_variants_source"], ["DTkTDkTk"])
+        self.assertEqual(profile["grid_source"], "sixteenth")
+        self.assertEqual(profile["lanes_source"], {"kick": "K...K...", "bass": "BbBbBbBb"})
+        self.assertEqual(profile["tempo_range_source"], [70, 140])
+        self.assertEqual(profile["notes_source"], "source note")
+        self.assertEqual(profile["todo_source"], "needs review")
+        self.assertTrue(profile["verify_source"])
+        self.assertEqual(profile["feel_source"], "straight")
+        self.assertEqual(profile["swing_ratio_source"], 0.5)
         self.assertTrue(profile["stroke_alphabet_review_required"])
+        self.assertTrue(profile["grid_review_required"])
+        self.assertTrue(profile["lanes_review_required"])
 
     def test_maqam_profile_preserves_octave_endpoint_and_degree_ambiguity(self):
         source = self.record("maqamat.yaml", "maqamat", "rast", {
