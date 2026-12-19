@@ -21,6 +21,7 @@ from maqam_stream.orchestration import (
     SectionMeterProposal,
     resolve_section_meters,
     attach_section_meters,
+    user_clock_locks_from_brief,
 )
 
 
@@ -357,6 +358,22 @@ class OrchestrationContractTests(unittest.TestCase):
                 source_map, brief, KnowledgeIndex([record]), require_production=False
             )
 
+
+    def test_user_clock_locks_extract_only_exact_values(self):
+        exact = SongBrief(
+            "Exact", ("pop",), ("drums",), ("verse",), 1, "v1",
+            tempo_preference=100, tonic="D",
+        )
+        ranged = SongBrief(
+            "Range", ("pop",), ("drums",), ("verse",), 1, "v1",
+            tempo_preference=(90, 110), tonic="D",
+        )
+        self.assertEqual(user_clock_locks_from_brief(exact), {"tempo_bpm": 100.0, "tonic": "D"})
+        self.assertEqual(user_clock_locks_from_brief(ranged), {"tonic": "D"})
+
+    def test_empty_clock_proposal_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "non-empty"):
+            ClockProposal("empty", {})
 
     def test_extended_song_brief_fields_round_trip(self):
         brief = SongBrief(
