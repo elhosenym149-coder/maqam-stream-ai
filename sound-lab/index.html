@@ -58,7 +58,7 @@
         <div class="ai-model-card">
           <div class="ai-model-head"><div><span class="model-status">نموذج مفتوح · MIT</span><h3>LiveSynth</h3><p>Text-to-Instrument · Audio Cloning · Timbre Morphing</p></div><span class="ai-orb">AI</span></div>
           <p class="ai-description">يأخذ ملف MIDI ويحوّله إلى صوت 48kHz باستخدام وصف نصي لخامة الآلة أو تسجيل مرجعي قصير أو أحد الـ53 preset المدمجين. النموذج يعمل محليًا على جهازك عبر خدمة Python منفصلة.</p>
-          <div class="ai-connect-row"><label for="aiApiUrl">عنوان محرك الذكاء الاصطناعي المحلي</label><div class="ai-connect-controls"><input id="aiApiUrl" value="http://127.0.0.1:8765" spellcheck="false"><button id="aiConnectBtn">فحص الاتصال</button></div><small id="aiStatus" role="status">يلزم تشغيل خدمة LiveSynth على كمبيوتر يدعم NVIDIA GPU أو Apple Silicon.</small></div>
+          <div class="ai-connect-row"><label for="aiApiUrl">عنوان محرك الذكاء الاصطناعي المحلي</label><div class="ai-connect-controls"><input id="aiApiUrl" value="http://127.0.0.1:8765" spellcheck="false"><button id="aiConnectBtn">فحص الاتصال</button></div><small id="aiStatus" role="status">شغّل خدمة LiveSynth على Windows؛ بطاقة NVIDIA موصى بها للتسريع، ويمكن التشغيل على CPU لكن التوليد قد يكون أبطأ.</small></div>
           <div class="ai-controls">
             <div><label for="aiPrompt">وصف صوت الآلة</label><input id="aiPrompt" placeholder="مثال: warm expressive oud, plucked strings, woody resonance"></div>
             <div><label for="aiPreset">أو اختر خامة جاهزة من النموذج</label><select id="aiPreset" disabled><option value="">افحص الاتصال لتحميل الـ53 خامة</option></select></div>
