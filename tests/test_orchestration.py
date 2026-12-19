@@ -420,7 +420,7 @@ class OrchestrationContractTests(unittest.TestCase):
                 ClockProposal("drums", {"tempo_bpm": 120, "meter": (4, 4)}, hard=True),
                 ClockProposal("bass", {"tempo_bpm": 110}, hard=False),
             ),
-            ("drums", "bass"),
+            {"tempo_bpm": ("drums", "bass"), "meter": ("drums", "bass"), "tonic": ("drums", "bass")},
             section_meter_proposals=(
                 SectionMeterProposal("drums", "verse", (4, 4), hard=True),
                 SectionMeterProposal("bass", "verse", (6, 8), hard=False),
@@ -441,7 +441,7 @@ class OrchestrationContractTests(unittest.TestCase):
         clock = resolve_brief_master_clock(
             brief,
             (ClockProposal("drums", {"tempo_bpm": 104}, hard=True),),
-            ("drums",),
+            {"tempo_bpm": ("drums",)},
         )
         self.assertEqual(clock.value("tempo_bpm"), 104)
 
