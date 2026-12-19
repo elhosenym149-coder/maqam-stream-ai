@@ -91,6 +91,27 @@ class OrchestrationContractTests(unittest.TestCase):
         self.assertEqual(clock.value("swing"), 0.5)
         self.assertEqual(clock.decisions["swing"].owner, "user_lock")
 
+    def test_hard_clock_proposal_overrides_soft_precedence(self):
+        proposals = (
+            ClockProposal("brief", {"tempo_bpm": 120}),
+            ClockProposal("section", {"tempo_bpm": 90}, hard=True),
+        )
+        clock = resolve_master_clock(
+            proposals, {"tempo_bpm": ("brief", "section")}
+        )
+        self.assertEqual(clock.value("tempo_bpm"), 90)
+        self.assertEqual(clock.decisions["tempo_bpm"].owner, "section")
+
+    def test_conflicting_hard_clock_proposals_fail_closed(self):
+        proposals = (
+            ClockProposal("section_a", {"meter": (4, 4)}, hard=True),
+            ClockProposal("section_b", {"meter": (7, 8)}, hard=True),
+        )
+        with self.assertRaisesRegex(ValueError, "conflicting hard proposals"):
+            resolve_master_clock(
+                proposals, {"meter": ("section_a", "section_b")}
+            )
+
     def test_missing_precedence_is_not_guessed(self):
         proposals = (ClockProposal("genre", {"tempo_bpm": 120}),)
         with self.assertRaisesRegex(ValueError, "precedence is required"):
