@@ -38,7 +38,11 @@ def main() -> None:
     skeleton_lengths: Counter[int] = Counter()
     fill_variant_counts: Counter[int] = Counter()
     grid_shapes: Counter[str] = Counter()
+    grid_values: Counter[str] = Counter()
     lane_shapes: Counter[str] = Counter()
+    lane_roles: Counter[str] = Counter()
+    lane_symbols: set[str] = set()
+    lane_pattern_lengths: Counter[int] = Counter()
     verify_count = 0
     todo_count = 0
     explicit_event_count = 0
@@ -81,10 +85,19 @@ def main() -> None:
         lanes = payload.get("lanes")
         if grid is not None:
             grid_shapes[describe_shape(grid)] += 1
+            if isinstance(grid, str):
+                grid_values[grid] += 1
             if len(grid_samples) < 8:
                 grid_samples.append(f"{item.stable_id or item.index}: {grid!r}"[:1000])
         if lanes is not None:
             lane_shapes[describe_shape(lanes)] += 1
+            if isinstance(lanes, dict):
+                for role, pattern in lanes.items():
+                    lane_roles[str(role)] += 1
+                    if isinstance(pattern, str):
+                        compact_lane = [char for char in pattern if not char.isspace()]
+                        lane_pattern_lengths[len(compact_lane)] += 1
+                        lane_symbols.update(compact_lane)
             if len(lane_samples) < 8:
                 lane_samples.append(f"{item.stable_id or item.index}: {lanes!r}"[:1000])
         verify_count += payload.get("verify") is True
@@ -117,7 +130,11 @@ def main() -> None:
     print(f"Zero-step records: {zero_step_count}")
     print(f"Step/skeleton length mismatches: {step_skeleton_mismatches}")
     print(f"Grid shapes: {dict(sorted(grid_shapes.items()))}")
+    print(f"Grid values: {dict(sorted(grid_values.items()))}")
     print(f"Lane shapes: {dict(sorted(lane_shapes.items()))}")
+    print(f"Lane roles (field names): {dict(sorted(lane_roles.items()))}")
+    print(f"Lane pattern lengths: {dict(sorted(lane_pattern_lengths.items()))}")
+    print(f"Lane symbol alphabet (unmapped): {sorted(lane_symbols)}")
     print("Grid examples:")
     for sample in grid_samples:
         print(f"  {sample}")
