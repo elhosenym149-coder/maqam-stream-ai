@@ -162,6 +162,7 @@ def _state_to_dict(state: SongState) -> dict[str, Any]:
                 "payload": _jsonable(item.payload),
                 "diagnostics": [_diagnostic_to_dict(diagnostic) for diagnostic in item.diagnostics],
                 "seed": item.seed,
+                "scope": item.scope,
             }
             for item in state.stage_results
         ],
@@ -188,6 +189,7 @@ def _state_from_dict(data: Mapping[str, Any]) -> SongState:
             payload=item.get("payload", {}),
             diagnostics=tuple(_diagnostic_from_dict(d) for d in item.get("diagnostics", ())),
             seed=item.get("seed", 0),
+            scope=item.get("scope", "song"),
         ))
     return SongState(
         state_id=str(data["state_id"]),
