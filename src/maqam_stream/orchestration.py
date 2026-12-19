@@ -557,12 +557,15 @@ class StageResult:
     payload: Mapping[str, Any]
     diagnostics: tuple[Diagnostic, ...] = ()
     seed: int = 0
+    scope: str = "song"
 
     def __post_init__(self) -> None:
         if not self.stage.strip() or not self.input_state_id.strip() or not self.output_state_id.strip():
             raise ValueError("StageResult requires stage and state identifiers")
         if not isinstance(self.seed, int) or isinstance(self.seed, bool):
             raise ValueError("StageResult seed must be an integer")
+        if not isinstance(self.scope, str) or not self.scope.strip():
+            raise ValueError("StageResult scope is required")
         if not isinstance(self.payload, Mapping):
             raise ValueError("StageResult payload must be a mapping")
         if not isinstance(self.diagnostics, (list, tuple)) or any(not isinstance(item, Diagnostic) for item in self.diagnostics):
