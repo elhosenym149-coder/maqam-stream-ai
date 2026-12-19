@@ -139,3 +139,5 @@ Before implementation, normalize the source's inconsistent source-map shapes, se
 ## Engine v0.2 implementation status
 
 See `ENGINE_V02_IMPLEMENTATION_MATRIX.md` for the stage-by-stage status, implemented contracts, remaining research gaps and production release gate. The exact design source is preserved at `../knowledge/source/engine-architecture-v0.2.yaml`.
+
+The practical setup and usage path is documented in `ENGINE_V02_QUICKSTART.md`.
