@@ -7,6 +7,7 @@ musical semantics from source-card prose.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import math
 from typing import Any, Mapping
 
 
@@ -35,8 +36,8 @@ class ConstraintSet:
     strictness: float = 0.5
 
     def __post_init__(self) -> None:
-        if not 0.0 <= self.strictness <= 1.0:
-            raise ValueError("strictness must be between 0 and 1")
+        if not isinstance(self.strictness, (int, float)) or isinstance(self.strictness, bool) or not math.isfinite(self.strictness) or not 0.0 <= self.strictness <= 1.0:
+            raise ValueError("strictness must be a finite number between 0 and 1")
         if set(self.hard) & set(self.soft):
             raise ValueError("a constraint key cannot be both hard and soft")
 
@@ -92,10 +93,10 @@ class SourceChoice:
             raise ValueError("source choice style_id is required")
         if not self.take.strip():
             raise ValueError("source choice take is required")
-        if not 0.0 <= self.influence_strength <= 1.0:
-            raise ValueError("influence_strength must be between 0 and 1")
-        if self.mixture_weight < 0.0:
-            raise ValueError("mixture_weight cannot be negative")
+        if not isinstance(self.influence_strength, (int, float)) or isinstance(self.influence_strength, bool) or not math.isfinite(self.influence_strength) or not 0.0 <= self.influence_strength <= 1.0:
+            raise ValueError("influence_strength must be a finite number between 0 and 1")
+        if not isinstance(self.mixture_weight, (int, float)) or isinstance(self.mixture_weight, bool) or not math.isfinite(self.mixture_weight) or self.mixture_weight < 0.0:
+            raise ValueError("mixture_weight must be a finite non-negative number")
         if self.review_status not in {"research_only", "reviewed", "approved", "blocked"}:
             raise ValueError("invalid source review_status")
 
