@@ -97,7 +97,7 @@ No phase may be marked complete solely because a parser, schema, UI, or test exi
 
 ## New architecture integration — composition orchestration
 
-The user-supplied `engine-architecture.yaml` v0.2 has been preserved within the source archive and mapped against existing repository code. See [ENGINE_ARCHITECTURE_INTEGRATION.md](ENGINE_ARCHITECTURE_INTEGRATION.md).
+The user-supplied `engine-architecture.yaml` v0.2 has been inspected in the newly uploaded ZIP and mapped against existing repository code. The newly uploaded ZIP differs from the older archive already in the branch; a separately versioned binary addition and file-by-file diff remain pending. See [ENGINE_ARCHITECTURE_INTEGRATION.md](ENGINE_ARCHITECTURE_INTEGRATION.md).
 
 This adds a target orchestration layer above the existing deterministic render-plan compiler. It does not replace the compiler or authorize changes to the legacy generate path.
 
