@@ -352,3 +352,10 @@ The graph audit found six unresolved rhythm IDs, fourteen unique progression lab
 ## Latest verified CI checkpoint
 
 Branch HEAD `89f63a149ed773ba87429694d5ee3bb74634ad70`: 328 unit tests passed; example MIDI generation and MIDI Type 1 header verification passed; the repository source-archive validation workflow passed. This validates the current committed code and the older committed archive, not the uncommitted v2 ZIP binary or its musical correctness.
+
+
+## Rhythm lane inventory and review preparation
+
+The v2 rhythm source contains 132 distinct lane labels across 189 source-file/lane pairs and 148 patterns with lane maps. Added `collect_lane_review_inventory` and `tools/export_lane_review_template.py`. The inventory identity includes the source path so the same lane label in different libraries is not silently merged. The generated TSV records pattern IDs and observed raw symbols, leaves canonical role/provenance/confidence blank, and defaults every row to `research_only`. The existing exact-match lane-role resolver requires explicit review state, provenance and confidence; it does not infer roles from lane names.
+
+A review template generated from the attached v2 archive is available as a separate TSV deliverable. No lane mapping has been approved, and rhythm glyphs remain uninterpreted for MIDI rendering.
