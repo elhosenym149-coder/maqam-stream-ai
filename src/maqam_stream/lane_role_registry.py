@@ -5,8 +5,12 @@ mappings are rejected for production use.
 """
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 from typing import Iterable, Mapping, Any
+
+from .knowledge_import import KnowledgeRecord
 
 
 CANONICAL_ROLES = frozenset({
@@ -47,6 +51,52 @@ class LaneRoleResolution:
     canonical_role: str | None
     candidate: LaneRoleMapping | None
     warnings: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class LaneReviewItem:
+    source_path: str
+    source_lane: str
+    pattern_ids: tuple[str, ...]
+    observed_symbols: tuple[str, ...]
+
+
+def collect_lane_review_inventory(
+    records: Iterable[KnowledgeRecord],
+) -> tuple[LaneReviewItem, ...]:
+    """Collect exact source lane labels without assigning or guessing engine roles.
+
+    The source path is part of the key because identically named lanes can have
+    different semantics in different rhythm libraries.
+    """
+    grouped: dict[tuple[str, str], dict[str, Any]] = defaultdict(
+        lambda: {"patterns": [], "symbols": set()}
+    )
+    for record in records:
+        source_path = record.source_path.replace("\\", "/")
+        filename = PurePosixPath(source_path).name.casefold()
+        if not filename.startswith("rhythms."):
+            continue
+        lanes = record.payload.get("lanes")
+        if not isinstance(lanes, dict):
+            continue
+        pattern_id = record.stable_id or f"index-{record.index}"
+        for lane, sequence in lanes.items():
+            if not isinstance(lane, str) or not lane.strip():
+                continue
+            item = grouped[(source_path, lane)]
+            item["patterns"].append(pattern_id)
+            if isinstance(sequence, str):
+                item["symbols"].update(sequence)
+    return tuple(
+        LaneReviewItem(
+            source_path=source_path,
+            source_lane=lane,
+            pattern_ids=tuple(sorted(set(data["patterns"]))),
+            observed_symbols=tuple(sorted(data["symbols"])),
+        )
+        for (source_path, lane), data in sorted(grouped.items())
+    )
 
 
 def resolve_lane_role(
