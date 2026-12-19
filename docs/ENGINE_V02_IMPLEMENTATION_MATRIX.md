@@ -22,6 +22,7 @@ This matrix separates implemented code from design-only or research-only behavio
 - SongBrief, SourceMap, SongState, MasterClock and StageResult contracts.
 - Deterministic weighted probability with conditional traces and hard eligibility.
 - Exact source-envelope binding and research/production separation.
+- ZIP knowledge intake via `load_knowledge_archive` and `KnowledgeIndex.from_archive`; archive/member SHA-256 provenance is retained through adapted records, while unresolved references and research-only records remain gated.
 - Section-aware meter resolution, tempo half/double-time, rational grid mapping, swing ownership and tonic transposition helpers.
 - Deterministic stage runner, reroll index, branch-aware undo/redo, checkout and remix operations.
 - Portable project JSON save/load; every saved branch is revalidated against the current knowledge index on restore.
