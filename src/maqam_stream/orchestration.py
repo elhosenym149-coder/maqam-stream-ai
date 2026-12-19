@@ -913,3 +913,30 @@ def build_source_map_from_brief_styles(
             for style_id in brief.styles
         )
     return SourceMap(defaults=defaults)
+
+
+
+def resolve_brief_master_clock(
+    brief: SongBrief,
+    proposals: Sequence[ClockProposal],
+    precedence: Sequence[str],
+    *,
+    section_meter_proposals: Sequence[SectionMeterProposal] = (),
+    section_precedence: Sequence[str] = (),
+    user_section_meter_locks: Mapping[str, tuple[int, int]] | None = None,
+    extra_user_locks: Mapping[str, Any] | None = None,
+) -> MasterClock:
+    """Resolve one shared clock while preserving exact user BPM/tonic locks."""
+    user_locks = user_clock_locks_from_brief(brief)
+    if extra_user_locks:
+        user_locks.update(extra_user_locks)
+    clock = resolve_master_clock(proposals, precedence, user_locks=user_locks)
+    if section_meter_proposals or user_section_meter_locks:
+        section_meters = resolve_section_meters(
+            brief,
+            section_meter_proposals,
+            section_precedence,
+            user_locks=user_section_meter_locks,
+        )
+        clock = attach_section_meters(clock, section_meters)
+    return clock
