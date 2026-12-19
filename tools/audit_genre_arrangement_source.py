@@ -22,6 +22,7 @@ def main() -> None:
     cards = [
         item for item in report.records
         if isinstance(item.payload, dict)
+        and Path(item.source_path).name.casefold() != "genre-card.template.yaml"
         and isinstance(item.payload.get("names"), dict)
         and isinstance(item.payload.get("taxonomy"), dict)
     ]
