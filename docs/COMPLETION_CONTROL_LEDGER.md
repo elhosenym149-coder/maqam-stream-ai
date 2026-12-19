@@ -138,3 +138,6 @@ No source example or walkthrough is production data. AI proposals remain advisor
 - Tests added in `tests/test_orchestration.py`.
 
 **Still open:** define strictness behavior; production eligibility gate for source records; tonic/tuning domain validation; immutable nested payload enforcement; JSON serialization contract; integration with actual genre knowledge records; stage orchestration; explain report; state history and scoped reroll.
+
+- Clock proposals now distinguish hard from soft: hard proposals override soft precedence; conflicting hard proposals are rejected.
+- Nested mapping deep-freeze and canonical serialization remain open; frozen dataclasses alone do not guarantee deep immutability.
