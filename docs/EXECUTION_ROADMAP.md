@@ -125,3 +125,16 @@ Next:
 3. Define clock field semantics for tonic/tuning and section-level tempo/meter changes.
 4. Implement typed stage runner and immutable state transitions.
 5. Add explainability and state/version history before scoped rerolls.
+
+
+### C19 — implemented orchestration follow-through
+
+The orchestration foundation now includes:
+- Deep-frozen nested contract data and strict integer seed validation.
+- Knowledge-index-backed source-map binding with production fail-closed behavior and explicit research inspection mode.
+- Deterministic stage execution with stable stage seeds, immutable state lineage, scope locks/unlocks and machine-readable explain reports.
+- A review-gated genre structure compiler that requires explicit bar counts and does not guess missing section durations or execute unreviewed natural-language rules.
+
+The new structure compiler does not make the 206 imported cards production-ready. The source archive remains research-only, and source semantics still require expert review. Explicit user bar overrides can fill missing values for a particular plan but are not written back into source knowledge.
+
+**Next execution work:** define a typed, versioned density/energy schema; settle tonic/tuning and section-clock semantics; then connect reviewed harmony, rhythm and maqam definitions to typed stage functions and the existing render-plan compiler. MPE and external DAW audition remain separate acceptance gates.
