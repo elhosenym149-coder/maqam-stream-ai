@@ -3,6 +3,7 @@ import "./style.css";
 
 const $ = (id) => document.getElementById(id);
 const status = (message) => { $("engineStatus").textContent = message; };
+const DEFAULT_SOUNDFONT_URL = "https://raw.githubusercontent.com/spessasus/SpessaSynth/master/soundfonts/GeneralUserGS.sf3";
 const gmNames = [
 "بيانو كبير","بيانو ساطع","بيانو كهربائي 1","بيانو كهربائي 2","هارپسیکورد","كلافينيت","سيلستا","غلوكنشبيل",
 "صندوق موسيقي","فيبرافون","ماريمبا","زيلوفون","أجراس أنبوبية","دولسيمر","أورغن هاموند","أورغن بير",
@@ -38,19 +39,40 @@ async function ensureSynth() {
   synth.connect(audioContext.destination);
   await synth.isReady;
 }
-async function loadSoundFont(file) {
-  fontBuffer = await file.arrayBuffer();
+async function loadSoundFontBuffer(buffer, name) {
   await ensureSynth();
-  status("تحميل بنك الأصوات إلى المحرك…");
-  await synth.soundBankManager.addSoundBank(fontBuffer, "user-soundbank");
+  status("تحميل بنك الأصوات إلى محرك العزف…");
+  fontBuffer = buffer;
+  await synth.soundBankManager.addSoundBank(fontBuffer, name);
   await synth.isReady;
-  $("fontName").textContent = file.name;
-  status("تم تحميل بنك الأصوات. حمّل ملف MIDI أو شغّل اختبار المفاتيح.");
+  $("fontName").textContent = name;
+  status(`تم تجهيز بنك الأصوات: ${name}. يمكنك الآن تحميل MIDI أو تجربة المفاتيح.`);
   updateControls();
+}
+async function loadSoundFont(file) {
+  await loadSoundFontBuffer(await file.arrayBuffer(), file.name);
+}
+async function loadDefaultSoundFont() {
+  const button = $("defaultFontBtn");
+  button.disabled = true;
+  $("defaultFontStatus").textContent = "جارٍ جلب بنك الأصوات (حوالي 8.4 MB)…";
+  try {
+    const response = await fetch(DEFAULT_SOUNDFONT_URL);
+    if (!response.ok) throw new Error(`تعذر تنزيل البنك (HTTP ${response.status})`);
+    const buffer = await response.arrayBuffer();
+    await loadSoundFontBuffer(buffer, "GeneralUser GS · SF3");
+    $("defaultFontStatus").textContent = "تم تجهيز البنك بنجاح. لم تحتج إلى تحميله يدويًا.";
+  } catch (error) {
+    $("defaultFontStatus").textContent = `فشل التحميل التلقائي: ${error.message}. جرّب فتح صفحة SpessaSynth الرسمية أو تحميل بنك آخر.`;
+    status("لم يكتمل تحميل بنك الأصوات. تحقق من اتصال الإنترنت ثم أعد المحاولة.");
+    console.error(error);
+  } finally {
+    button.disabled = false;
+  }
 }
 async function loadMidi(file) {
   midiBuffer = await file.arrayBuffer();
-  if (!synth) throw new Error("حمّل بنك أصوات SF2/SF3/DLS أولًا.");
+  if (!synth) throw new Error("اضغط «تحميل وتجهيز الأصوات تلقائيًا» أولًا.");
   if (sequencer) sequencer.pause();
   sequencer = new Sequencer(synth);
   sequencer.autoNextSong = false;
@@ -63,6 +85,7 @@ async function loadMidi(file) {
   updateControls();
   status("ملف MIDI جاهز. اضغط تشغيل للاستماع.");
 }
+$("defaultFontBtn").addEventListener("click", loadDefaultSoundFont);
 $("soundFont").addEventListener("change", async (event) => {
   const file=event.target.files?.[0]; if (!file) return;
   try { await loadSoundFont(file); } catch (error) { status(`تعذر تحميل بنك الأصوات: ${error.message}`); console.error(error); }
@@ -94,4 +117,4 @@ tick=setInterval(()=>{
   if(sequencer.paused)$("liveDot").classList.remove("playing");
 },150);
 window.addEventListener("beforeunload",()=>{clearInterval(tick);sequencer?.pause();synth?.destroy();});
-status("ابدأ بتحميل SoundFont بصيغة SF2 أو SF3 أو DLS من جهازك.");
+status("اضغط «تحميل وتجهيز الأصوات تلقائيًا» للبدء ببنك GeneralUser GS الجاهز.");
