@@ -148,5 +148,21 @@ class SourceAdapterTests(unittest.TestCase):
         self.assertEqual(sum(map(len, grouped.values())), 2)
         self.assertEqual(len(adapt_records(records)), 2)
 
+    def test_source_member_hash_is_retained_in_parent_and_nested_harmony(self):
+        source = KnowledgeRecord(
+            "maqam-daw/harmony.yaml",
+            "harmony",
+            0,
+            None,
+            {
+                "chords": {"maj": {"intervals": [0, 400, 700]}},
+                "progressions": {"I_V": {"degrees": [1, 5]}},
+            },
+            source_sha256="a" * 64,
+        )
+        adapted = adapt_records([source])
+        self.assertEqual(len(adapted), 3)
+        self.assertTrue(all(item.source_sha256 == "a" * 64 for item in adapted))
+
 if __name__ == "__main__":
     unittest.main()
