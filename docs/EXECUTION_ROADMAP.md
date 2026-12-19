@@ -138,3 +138,15 @@ The orchestration foundation now includes:
 The new structure compiler does not make the 206 imported cards production-ready. The source archive remains research-only, and source semantics still require expert review. Explicit user bar overrides can fill missing values for a particular plan but are not written back into source knowledge.
 
 **Next execution work:** define a typed, versioned density/energy schema; settle tonic/tuning and section-clock semantics; then connect reviewed harmony, rhythm and maqam definitions to typed stage functions and the existing render-plan compiler. MPE and external DAW audition remain separate acceptance gates.
+
+
+## Style blend compatibility slice
+
+Added src/maqam_stream/blend.py and tests/test_blend.py.
+
+- Pairwise style compatibility is represented by explicit, provenance-linked BlendCompatibilityRule records.
+- A missing pair rule fails closed by default; inspection mode can return a BLEND_RULE_MISSING diagnostic without inventing a score.
+- Blocked or incompatible pairs fail; production resolution requires reviewed/approved rules.
+- Mixture weights and influence strengths remain separate and are not collapsed into an undocumented "effective" score.
+- The resolver covers every section × role cell in the brief.
+- No compatibility matrix has been invented for the 206 imported genre cards. Until reviewed rules are supplied, multi-style blends cannot be certified for production.
