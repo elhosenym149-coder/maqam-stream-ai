@@ -1,7 +1,7 @@
 name: Python tests
 on:
   push:
-    branches: [main]
+    branches: [main, knowledge/import-maqam-daw-source]
   pull_request:
     branches: [main]
   workflow_dispatch:
