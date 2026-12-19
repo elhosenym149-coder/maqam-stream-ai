@@ -1,6 +1,11 @@
 import unittest
 
-from maqam_stream.lane_role_registry import LaneRoleMapping, resolve_lane_role
+from maqam_stream.knowledge_import import KnowledgeRecord
+from maqam_stream.lane_role_registry import (
+    LaneRoleMapping,
+    collect_lane_review_inventory,
+    resolve_lane_role,
+)
 
 
 class LaneRoleRegistryTests(unittest.TestCase):
@@ -53,6 +58,33 @@ class LaneRoleRegistryTests(unittest.TestCase):
             LaneRoleMapping("foo", "bass", "approved", "review:1", 1.5)
         with self.assertRaises(ValueError):
             LaneRoleMapping("foo", "bass", "approved", 123, 0.9)
+
+
+    def test_lane_inventory_preserves_library_context_and_never_guesses_roles(self):
+        records = [
+            KnowledgeRecord(
+                "maqam-daw/rhythms.african.yaml", "rhythms.african", 0,
+                "highlife", {"lanes": {"guitar_pick": "X.X.", "kick": "K..."}},
+            ),
+            KnowledgeRecord(
+                "maqam-daw/rhythms.african.yaml", "rhythms.african", 1,
+                "afrobeat", {"lanes": {"guitar_pick": ".XX.", "kick": "K.K."}},
+            ),
+            KnowledgeRecord(
+                "maqam-daw/rhythms.rock.yaml", "rhythms.rock", 0,
+                "rock", {"lanes": {"guitar_pick": "XXXX"}},
+            ),
+        ]
+        inventory = collect_lane_review_inventory(records)
+        self.assertEqual(len(inventory), 3)
+        african_guitar = next(
+            item for item in inventory
+            if item.source_path.endswith("rhythms.african.yaml")
+            and item.source_lane == "guitar_pick"
+        )
+        self.assertEqual(african_guitar.pattern_ids, ("afrobeat", "highlife"))
+        self.assertEqual(african_guitar.observed_symbols, (".", "X"))
+        self.assertFalse(hasattr(african_guitar, "canonical_role"))
 
 
 if __name__ == "__main__":
