@@ -127,10 +127,10 @@ The opt-in `maqam_stream.arrangement` compiler coordinates reviewed maqam tuning
 
 ## Engine architecture v0.2 — integrated direction
 
-The separately supplied `engine-architecture.yaml` is preserved inside the source archive and reviewed in [ENGINE_ARCHITECTURE_INTEGRATION.md](ENGINE_ARCHITECTURE_INTEGRATION.md). It expands the target from a deterministic event compiler into a staged, data-driven composition and arrangement system.
+The separately supplied `engine-architecture.yaml` is byte-for-byte identical to the copy inside the newly uploaded ZIP and reviewed in [ENGINE_ARCHITECTURE_INTEGRATION.md](ENGINE_ARCHITECTURE_INTEGRATION.md). It expands the target from a deterministic event compiler into a staged, data-driven composition and arrangement system.
 
 The target pipeline includes intent parsing, per-section/per-role source blending, structure, tonality, harmony, rhythm, melody, arranging, instrument performance, humanization, production and rendering. Cross-cutting contracts include deterministic seeds, versioned knowledge, hard/soft constraints, explainability, golden-song evaluation, and user-controlled locks/remix operations.
 
 This is an architecture direction, not a claim that these stages already exist. The current render-plan compiler remains the stable explicit-plan backend. New orchestration must generate validated plans for it and must not silently replace the legacy `generate` path.
 
-Before implementation, normalize the source's inconsistent source-map shapes, separate influence strength from normalized mixture weights, reconcile strictness semantics, and define field-specific master-clock precedence. The source YAML retains its original `design_only` status.
+Before implementation, normalize the source's inconsistent source-map shapes, separate influence strength from normalized mixture weights, reconcile strictness semantics, and define field-specific master-clock precedence. The newly uploaded ZIP is not yet copied over the older repository archive: its size/hash differ. Its separate versioned binary addition and file-by-file diff remain pending. The source YAML retains its original `design_only` status.
