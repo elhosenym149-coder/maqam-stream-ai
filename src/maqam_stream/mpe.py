@@ -36,8 +36,8 @@ class MPETrack:
             raise ValueError("MPE track name is required")
         if not member_channels or len(set(member_channels)) != len(member_channels):
             raise ValueError("MPE member channels must be non-empty and unique")
-        if any(type(channel) is not int or not 1 <= channel <= 14 for channel in member_channels):
-            raise ValueError("MPE member channels must be MIDI channels 2..15")
+        if any(type(channel) is not int or not 1 <= channel <= 15 for channel in member_channels):
+            raise ValueError("MPE member channels must be MIDI channels 2..16")
         if type(master_channel) is not int or master_channel not in {0, 15}:
             raise ValueError("MPE master_channel must be channel 1 (lower zone) or channel 16 (upper zone)")
         expected = (
