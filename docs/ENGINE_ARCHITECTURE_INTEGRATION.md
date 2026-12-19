@@ -101,3 +101,22 @@ Initial tests cover version/duplicate validation, constraint separation, source 
 
 - Hard clock proposals are authoritative over soft proposals; mutually conflicting hard proposals fail closed rather than being resolved by arbitrary precedence.
 - The dataclasses freeze their top-level fields; nested mappings are contractually read-only but are not yet deep-frozen or serialized canonically.
+
+
+## Second executable orchestration slice — implemented
+
+The initial contract layer has been hardened and connected to the knowledge index.
+
+- Nested mappings in ConstraintSet, SourceMap, ClockProposal, MasterClock, and StageResult are recursively frozen; callers cannot mutate contract state through nested dictionaries/lists.
+- SongBrief now rejects boolean, float and string seeds rather than coercing/truncating them. Contract arrays are validated as strings.
+- ClockProposal.hard must be an actual boolean.
+- resolve_source_map_knowledge binds every section × role style choice to an exact genre knowledge envelope. The knowledge index, not caller-supplied review_status, decides eligibility. Production mode fails closed for research-only, ambiguous, missing or blocked records; research mode returns traceable bindings and diagnostics.
+- src/maqam_stream/pipeline.py adds deterministic stage seeds, pure stage callbacks, immutable child-state transitions, lock/unlock snapshots, stable explain reports and fail-before-commit JSON payload validation.
+- src/maqam_stream/structure.py adds a review-gated genre form compiler. It uses explicit section names and explicit positive bar counts only. Missing durations fail closed unless supplied as explicit user overrides. It does not execute natural-language rules, conditionals or density curves.
+- Tests added in tests/test_pipeline.py and tests/test_structure.py; orchestration regression tests expanded.
+
+Remaining boundaries:
+- No source record is promoted by these modules. The actual imported genre corpus remains research-only until its review/provenance/license gates pass.
+- Genre structure execution is therefore available only for records that are already production eligible; the current source cards do not become production templates automatically.
+- Energy/density values are not inferred. They must be supplied explicitly until a reviewed density-curve schema exists.
+- Tonic/tuning domain semantics, section-level meter/free-time timing, full musical stage engines, performance/MPE, production rendering, golden-song evaluation and DAW audition remain open.
