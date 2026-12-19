@@ -41,3 +41,15 @@ Do not mark the engine production-ready until:
 ### Session-to-MIDI render bridge
 
 Added session_renderer.py. It checks the arrangement plan against the active SongBrief and MasterClock (title, section order, exact/ranged tempo, tonic when numeric, maqam ID, global/section meter support), blocks research-mode sessions, and runs the existing reviewed-record MIDI compiler as a recorded renderer stage. The current arrangement compiler has one global meter; section-specific meter changes are explicitly rejected until renderer support exists.
+
+
+## v2 source graph audit (2026-12-19)
+
+The new attached v2 archive contains 260 genre cards, 182 rhythm patterns, 44 maqam/scale records, 24 chord definitions and 35 progressions. Structural validation passes, but source-link resolution is not complete. The exact reference audit is recorded in [KNOWLEDGE_V2_REFERENCE_AUDIT.md](KNOWLEDGE_V2_REFERENCE_AUDIT.md).
+
+- 556 rhythm references and 1,072 maqam/scale references were enumerated from genre cards.
+- Six rhythm references are unresolved: `nubian_clap`, `trap_basic`, `boom_bap_basic`, `rock_basic`, and `nu_jazz_break` (with `boom_bap_basic` used twice).
+- Fourteen unique progression labels (26 references) do not exactly match the progression registry. No Roman-numeral or name-based inference is permitted.
+- Two chord-vocabulary labels (`major`, `minor`; 18 references) do not exactly match registry IDs. No automatic aliasing is approved.
+- These links remain blocked for production until explicit reviewed mappings or source definitions exist.
+- The v2 binary ZIP is still not committed: the current GitHub write interface accepts text/blob content but cannot read the local attachment path. Its exact hash and file-by-file delta are preserved in the source archive audit; do not claim the binary is versioned in Git.
