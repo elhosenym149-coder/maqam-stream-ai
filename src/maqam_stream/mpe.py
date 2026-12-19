@@ -134,4 +134,10 @@ class MPETrack:
             payload.extend(event.data)
             previous_tick = event.tick
         payload.extend(b"\x00\xff\x2f\x00")
-        return _chunk(b"MTrk", bytes(payload))
+        self._rendered = _chunk(b"MTrk", bytes(payload))
+        return self._rendered
+
+    def render(self) -> bytes:
+        if self._rendered is None:
+            raise RuntimeError("call render_events before passing this MPETrack to build_midi")
+        return self._rendered
