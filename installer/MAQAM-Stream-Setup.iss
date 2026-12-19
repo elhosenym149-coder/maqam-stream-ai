@@ -65,6 +65,7 @@ arabic.LaunchName=فتح مختبر الأصوات
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 Name: "installai"; Description: "{cm:InstallAI}"; GroupDescription: "{cm:AISetupTitle}:"; Flags: checkedonce
+Name: "launchlab"; Description: "{cm:StartLab}"; GroupDescription: "After installation:"; Flags: unchecked
 
 [Files]
 Source: "..\sound-lab\ai-bridge\server.py"; DestDir: "{app}\ai-bridge"; Flags: ignoreversion
@@ -73,6 +74,7 @@ Source: "Install-AI.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Launch-MAQAM.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Stop-MAQAM.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "assets\\maqam.ico"; DestDir: "{app}\\assets"; Flags: ignoreversion
 Source: "LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
@@ -83,7 +85,7 @@ Name: "{autodesktop}\MAQAM Stream Sound Lab"; Filename: "powershell.exe"; Parame
 
 [Run]
 Filename: "powershell.exe"; Parameters: "-NoLogo -NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-AI.ps1"""; Description: "{cm:InstallAI}"; Flags: postinstall waituntilterminated skipifsilent; Tasks: installai
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Launch-MAQAM.ps1"""; Description: "{cm:StartLab}"; Flags: postinstall nowait skipifsilent unchecked
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Launch-MAQAM.ps1"""; Description: "{cm:StartLab}"; Flags: postinstall nowait skipifsilent; Tasks: launchlab
 
 [UninstallRun]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Stop-MAQAM.ps1"""; Flags: runhidden
