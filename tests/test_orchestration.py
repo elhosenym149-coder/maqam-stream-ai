@@ -23,6 +23,7 @@ from maqam_stream.orchestration import (
     attach_section_meters,
     user_clock_locks_from_brief,
     build_source_map_from_brief_styles,
+    resolve_brief_master_clock,
 )
 
 
@@ -407,6 +408,42 @@ class OrchestrationContractTests(unittest.TestCase):
             build_source_map_from_brief_styles(brief, take_by_role={"bass": "all"})
         with self.assertRaisesRegex(ValueError, "styles absent"):
             build_source_map_from_brief_styles(brief, influence_strength_by_style={"jazz": 0.5})
+
+    def test_brief_master_clock_combines_exact_user_locks_and_section_meters(self):
+        brief = SongBrief(
+            "Clock", ("pop",), ("drums",), ("verse", "chorus"), 1, "v1",
+            tempo_preference=100, tonic="D",
+        )
+        clock = resolve_brief_master_clock(
+            brief,
+            (
+                ClockProposal("drums", {"tempo_bpm": 120, "meter": (4, 4)}, hard=True),
+                ClockProposal("bass", {"tempo_bpm": 110}, hard=False),
+            ),
+            ("drums", "bass"),
+            section_meter_proposals=(
+                SectionMeterProposal("drums", "verse", (4, 4), hard=True),
+                SectionMeterProposal("bass", "verse", (6, 8), hard=False),
+            ),
+            section_precedence=("drums", "bass"),
+            user_section_meter_locks={"chorus": (3, 4)},
+        )
+        self.assertEqual(clock.value("tempo_bpm"), 100.0)
+        self.assertEqual(clock.value("tonic"), "D")
+        self.assertEqual(clock.meter_for("verse"), (4, 4))
+        self.assertEqual(clock.meter_for("chorus"), (3, 4))
+
+    def test_brief_tempo_range_does_not_become_an_arbitrary_lock(self):
+        brief = SongBrief(
+            "Clock", ("pop",), ("drums",), ("verse",), 1, "v1",
+            tempo_preference=(90, 110),
+        )
+        clock = resolve_brief_master_clock(
+            brief,
+            (ClockProposal("drums", {"tempo_bpm": 104}, hard=True),),
+            ("drums",),
+        )
+        self.assertEqual(clock.value("tempo_bpm"), 104)
 
     def test_user_clock_locks_extract_only_exact_values(self):
         exact = SongBrief(
