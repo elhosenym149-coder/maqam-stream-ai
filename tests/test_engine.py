@@ -44,6 +44,8 @@ class IntegratedEngineTests(unittest.TestCase):
     def test_start_session_binds_approved_sources_and_creates_history(self):
         session = start_session(self.brief, self.source_map, self.index)
         self.assertEqual(len(session.source_bindings), 2)
+        self.assertEqual(len(session.role_profiles), 2)
+        self.assertTrue(all(item.profile.role == "drums" for item in session.role_profiles))
         self.assertTrue(all(item.production_eligible for item in session.source_bindings))
         self.assertEqual(session.history.root_state_id, session.state.state_id)
 
