@@ -49,7 +49,7 @@ class IntegratedEngineTests(unittest.TestCase):
 
     def test_unreviewed_source_is_research_only_and_not_production(self):
         index = KnowledgeIndex([genre_record("pop", status="unreviewed")])
-        with self.assertRaisesRegex(ValueError, "not production eligible"):
+        with self.assertRaisesRegex(ValueError, "cannot bind genre"):
             start_session(self.brief, self.source_map, index)
         session = start_session(
             self.brief, self.source_map, index, require_production=False
@@ -91,7 +91,7 @@ class IntegratedEngineTests(unittest.TestCase):
             genre_record("pop"), genre_record("trap"),
             genre_record("research", status="unreviewed"),
         ])
-        with self.assertRaisesRegex(ValueError, "not production eligible"):
+        with self.assertRaisesRegex(ValueError, "cannot bind genre"):
             apply_source_map_remix(
                 session,
                 index,
