@@ -1,6 +1,6 @@
 #define MyAppName "MAQAM Stream Sound Lab"
 #ifndef AppVersion
-  #define AppVersion "0.2.1"
+  #define AppVersion "0.2.2"
 #endif
 #define MyPublisher "MAQAM Stream"
 #define MyURL "https://github.com/elhosenym149-coder/maqam-stream-ai"
@@ -82,6 +82,7 @@ Source: "Serve-Web.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Install-AI.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Launch-MAQAM.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Stop-MAQAM.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Uninstall-MAQAM.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "assets\maqam.ico"; DestDir: "{app}\assets"; Flags: ignoreversion
 Source: "LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
@@ -89,15 +90,16 @@ Source: "LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\{cm:ShortcutName}"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Launch-MAQAM.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\assets\maqam.ico"
 Name: "{group}\{cm:LaunchName}"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Launch-MAQAM.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\assets\maqam.ico"
+Name: "{group}\Install or Repair AI Engine"; Filename: "powershell.exe"; Parameters: "-NoLogo -NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-AI.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\assets\maqam.ico"
 Name: "{group}\Stop Local AI Engine"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Stop-MAQAM.ps1"""; WorkingDir: "{app}"
 Name: "{autodesktop}\MAQAM Stream Sound Lab"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Launch-MAQAM.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\assets\maqam.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "powershell.exe"; Parameters: "-NoLogo -NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-Runtime.ps1"""; Description: "Prepare local Sound Lab runtime"; Flags: postinstall waituntilterminated skipifsilent
+Filename: "powershell.exe"; Parameters: "-NoLogo -NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-Runtime.ps1"""; Description: "Prepare local Sound Lab runtime"; Flags: waituntilterminated skipifsilent
 Filename: "powershell.exe"; Parameters: "-NoLogo -NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-AI.ps1"""; Description: "{cm:InstallAI}"; Flags: postinstall waituntilterminated skipifsilent; Tasks: installai
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Launch-MAQAM.ps1"""; Description: "{cm:StartLab}"; Flags: postinstall nowait skipifsilent; Tasks: launchlab
 [UninstallRun]
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Stop-MAQAM.ps1"""; Flags: runhidden
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Uninstall-MAQAM.ps1"""; Flags: runhidden
 
 [Code]
 function InitializeSetup(): Boolean;
