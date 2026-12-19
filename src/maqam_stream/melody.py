@@ -9,6 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 import random
 
+from .performance import InstrumentProfile, PerformanceEvent, validate_performance
+from .scale import ScaleDefinition
+
 
 @dataclass(frozen=True)
 class PhraseNote:
@@ -17,6 +20,18 @@ class PhraseNote:
     degree: int
     octave: int
     velocity_factor: float
+
+    def __post_init__(self) -> None:
+        if type(self.tick) is not int or self.tick < 0:
+            raise ValueError("phrase note tick must be a non-negative integer")
+        if type(self.duration) is not int or self.duration <= 0:
+            raise ValueError("phrase note duration must be a positive integer")
+        if type(self.degree) is not int or self.degree < 0:
+            raise ValueError("phrase note degree must be a non-negative integer")
+        if type(self.octave) is not int or self.octave < 0:
+            raise ValueError("phrase note octave must be a non-negative integer")
+        if isinstance(self.velocity_factor, bool) or not isinstance(self.velocity_factor, (int, float)) or not 0 <= self.velocity_factor <= 1:
+            raise ValueError("velocity_factor must be numeric in [0, 1]")
 
 
 def build_section_phrases(
@@ -83,3 +98,79 @@ def build_section_phrases(
         notes.append(PhraseNote(onset, duration, target, octave, velocity_factor))
 
     return notes
+
+
+
+def phrase_to_performance_events(
+    phrase: list[PhraseNote] | tuple[PhraseNote, ...],
+    scale: ScaleDefinition,
+    root_midi: int,
+    *,
+    require_production: bool = True,
+) -> tuple[PerformanceEvent, ...]:
+    """Convert phrase degrees into absolute cents without equal-tempered rounding."""
+    if require_production and not scale.production_eligible:
+        raise ValueError(f"scale {scale.scale_id!r} is not production eligible")
+    if type(root_midi) is not int or not 0 <= root_midi <= 127:
+        raise ValueError("root_midi must be an integer in [0, 127]")
+    degrees = scale.pitch_class_cents
+    events: list[PerformanceEvent] = []
+    ordered = tuple(sorted(phrase, key=lambda item: (item.tick, item.degree, item.octave)))
+    for index, note in enumerate(ordered):
+        if note.degree >= len(degrees):
+            raise ValueError(f"phrase degree {note.degree} is outside scale {scale.scale_id!r}")
+        pitch_cents = root_midi * 100 + note.octave * 1200 + degrees[note.degree]
+        velocity = max(1, min(127, round(note.velocity_factor * 127)))
+        duration = note.duration
+        if index + 1 < len(ordered):
+            gap = ordered[index + 1].tick - note.tick
+            if gap <= 0:
+                raise ValueError("phrase notes must have strictly increasing onset ticks")
+            duration = min(duration, gap)
+        events.append(PerformanceEvent(
+            event_id=f"melody:{index}:{note.tick}:{note.degree}",
+            start_tick=note.tick,
+            duration_ticks=duration,
+            pitch_cents=round(pitch_cents),
+            velocity=velocity,
+            technique="normal",
+            articulation="sustain",
+        ))
+    return tuple(events)
+
+
+def generate_melody_performance_events(
+    *,
+    start_tick: int,
+    bars: int,
+    bar_ticks: int,
+    beat_ticks: int,
+    energy: float,
+    scale: ScaleDefinition,
+    root_midi: int,
+    instrument: InstrumentProfile,
+    seed: int,
+    require_production: bool = True,
+) -> tuple[PerformanceEvent, ...]:
+    """Generate a generic contour phrase and validate it against the instrument.
+
+    This is not a maqam sayr, jins-transition, ornament or prosody interpreter.
+    """
+    if type(seed) is not int:
+        raise ValueError("melody seed must be an integer")
+    if require_production and not scale.production_eligible:
+        raise ValueError(f"scale {scale.scale_id!r} is not production eligible")
+    rng = random.Random(seed)
+    phrase = build_section_phrases(
+        start_tick=start_tick,
+        bars=bars,
+        bar_ticks=bar_ticks,
+        beat_ticks=beat_ticks,
+        degree_count=len(scale.pitch_class_cents),
+        energy=energy,
+        rng=rng,
+    )
+    events = phrase_to_performance_events(
+        phrase, scale, root_midi, require_production=require_production
+    )
+    return validate_performance(events, instrument)

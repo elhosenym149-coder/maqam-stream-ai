@@ -57,11 +57,27 @@ def validate_rhythm_record(record: Any) -> dict[str, Any]:
                  "stroke.sound must be dum, tak, other, or rest")
         _require(stroke.get("accent") in allowed_accents,
                  "stroke.accent must be weak, medium, or strong")
+        if "velocity" in stroke:
+            _require(type(stroke["velocity"]) is int and 1 <= stroke["velocity"] <= 127,
+                     "stroke.velocity must be an integer between 1 and 127")
+        if "duration_ticks" in stroke:
+            _require(type(stroke["duration_ticks"]) is int and stroke["duration_ticks"] > 0,
+                     "stroke.duration_ticks must be a positive integer")
+        if "articulation" in stroke:
+            _require(isinstance(stroke["articulation"], str) and stroke["articulation"].strip(),
+                     "stroke.articulation must be a non-empty string")
+        if "variant" in stroke:
+            _require(isinstance(stroke["variant"], str) and stroke["variant"].strip(),
+                     "stroke.variant must be a non-empty string")
 
     labels = record["variant_labels"]
     _require(isinstance(labels, list), "variant_labels must be an array")
     _require(all(isinstance(x, str) and x.strip() for x in labels),
              "variant_labels entries must be non-empty strings")
+    for stroke in strokes:
+        if "variant" in stroke:
+            _require(stroke["variant"] in labels,
+                     "stroke.variant must match an entry in variant_labels")
 
     tempo = record["tempo_range_bpm"]
     _require(tempo is None or isinstance(tempo, dict),

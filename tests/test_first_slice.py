@@ -1,10 +1,13 @@
 import tempfile
+from dataclasses import replace
 import unittest
 from pathlib import Path
 
 from maqam_stream.brief import parse_brief
 from maqam_stream.generator import generate_arrangement
 from maqam_stream.knowledge import get_maqam
+from maqam_stream.knowledge_import import KnowledgeRecord
+from maqam_stream.knowledge_index import KnowledgeIndex
 
 
 EXAMPLE = {
@@ -70,6 +73,70 @@ class MidiGenerationTests(unittest.TestCase):
             self.assertIn(b"\xb0\x65\x00", data)
             self.assertIn(b"\xb0\x06\x02", data)
             self.assertIn(b"\xe0", data)
+
+    def test_generator_blocks_unreviewed_source_maqam_and_reports_seed_fallback(self):
+        brief = parse_brief(EXAMPLE)
+        source = KnowledgeRecord(
+            "maqamat.yaml", "maqamat", 0, "rast",
+            {"name": {"en": "Rast"}, "cents": [0, 200, 350, 500, 700, 900, 1050, 1200],
+             "ajnas": [], "alt_upper": [], "tonic_default": "C", "microtonal": True},
+        )
+        index = KnowledgeIndex([source])
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "source-gated.mid"
+            result = generate_arrangement(brief, str(target), knowledge_index=index)
+            self.assertTrue(target.exists())
+            self.assertEqual(result["maqam_source"], "starter_seed")
+            self.assertTrue(any("research-only" in warning for warning in result["warnings"]))
+            self.assertTrue(any("starter approximations" in warning for warning in result["warnings"]))
+
+    def test_generator_uses_reviewed_source_maqam_when_gate_passes(self):
+        brief = parse_brief(EXAMPLE)
+        source = KnowledgeRecord(
+            "maqamat.yaml", "maqamat", 0, "rast",
+            {"name": {"en": "Rast Source"}, "cents": [0, 200, 350, 500, 700, 900, 1050, 1200],
+             "ajnas": [], "alt_upper": [], "tonic_default": "C", "microtonal": True,
+             "review_status": "approved",
+             "provenance": [{"source_id": "book", "locator": "page:12", "license": "permission"}]},
+        )
+        index = KnowledgeIndex([source])
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "reviewed-source.mid"
+            result = generate_arrangement(brief, str(target), knowledge_index=index)
+            self.assertTrue(target.exists())
+            self.assertEqual(result["maqam_source"], "reviewed_source")
+            self.assertEqual(result["maqam"], "Rast Source")
+            self.assertIsNotNone(result["maqam_knowledge_id"])
+            self.assertFalse(any("starter approximations" in warning for warning in result["warnings"]))
+            self.assertTrue(any("passed review/provenance" in warning for warning in result["warnings"]))
+
+    def test_generator_blocks_unreviewed_genre_profile(self):
+        brief = replace(parse_brief(EXAMPLE), style=("arabic.classical_forms.muwashshah",))
+        source = KnowledgeRecord(
+            "styles/muwashshah.yaml", "styles", 0, "arabic.classical_forms.muwashshah",
+            {"names": {"ar": "موشح", "en": "Muwashshah"}, "taxonomy": {"level": "subgenre"},
+             "tempo": {"bpm": {"min": 50, "max": 140, "typical": 90}}, "meter": ["10/8"]},
+        )
+        index = KnowledgeIndex([source])
+        with tempfile.TemporaryDirectory() as tmp:
+            result = generate_arrangement(brief, str(Path(tmp) / "blocked-style.mid"), knowledge_index=index)
+        self.assertEqual(result["style_profiles_used"], [])
+        self.assertTrue(any("research-only" in warning for warning in result["warnings"]))
+
+    def test_generator_uses_approved_genre_profile_as_constraints_only(self):
+        brief = replace(parse_brief(EXAMPLE), tempo_bpm=130, style=("pop",))
+        source = KnowledgeRecord(
+            "styles/pop.yaml", "styles", 0, "pop",
+            {"names": {"en": "Pop"}, "taxonomy": {"level": "genre"},
+             "tempo": {"bpm": {"min": 60, "max": 100, "typical": 90}},
+             "meter": ["4/4"], "review_status": "approved",
+             "provenance": [{"source_id": "book", "locator": "page:12", "license": "permission"}]},
+        )
+        index = KnowledgeIndex([source])
+        with tempfile.TemporaryDirectory() as tmp:
+            result = generate_arrangement(brief, str(Path(tmp) / "approved-style.mid"), knowledge_index=index)
+        self.assertEqual(result["style_profiles_used"][0]["style_id"], "pop")
+        self.assertTrue(any("above style 'pop' maximum 100 BPM" in warning for warning in result["warnings"]))
 
     def test_generation_is_deterministic(self):
         brief = parse_brief(EXAMPLE)

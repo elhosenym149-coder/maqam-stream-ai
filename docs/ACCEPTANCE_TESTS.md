@@ -24,13 +24,24 @@
 ## Local API — authored integration tests
 - `GET /health` returns service status.
 - `POST /v1/generate` creates a MIDI file and returns structured metadata.
+- `POST /v1/render-plan` rejects invalid plans and renders a valid reviewed four-track arrangement plan.
 - Invalid musical briefs return HTTP 400.
 - Cross-origin requests are blocked.
 - Unsupported content types are rejected.
 - Request size is bounded.
 
+## Integrated arrangement compiler — authored tests
+- All embedded maqam, harmony, bass, and rhythm records pass explicit review/provenance gates.
+- Tuning variant, Sayr step, cadence endpoint, jins segment, and ghammāz landmark references are checked.
+- Harmony and bass progression lengths exactly fill each section.
+- Rhythm meter, subdivisions, variant selection, sound map, and bar-boundary event lengths are checked.
+- Melody remains monophonic; microtonal harmony/bass fail closed.
+- Four editable role tracks are written to MIDI.
+- CLI and local API render-plan paths are exercised.
+- Invalid review status, unknown references, meter/duration mismatch, invalid cadence/jins/ghammāz, and missing drum mappings are rejected.
+
 ## Verification status
-Tests have been committed, but a passing CI run and target-DAW audition have not yet been confirmed. Do not mark the vertical slice release-ready until both are verified.
+Python CI passed 142 unit/integration tests on commit `ef865d62495391529b4be0cbaf4ad9d277d5d49d`; the source archive validation workflow also passed on that commit. This verifies software structure and deterministic rendering, not musical authenticity, legal rights, or external DAW compatibility. A target-DAW import and listening review are still outstanding.
 
 ## Musical review — required before calling this an arrangement engine
 - A musician reviews maqam intervals and phrase behavior.

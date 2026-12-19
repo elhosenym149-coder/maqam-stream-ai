@@ -33,17 +33,43 @@ The versioned record contract captures rhythm ID/names, meter, subdivisions per 
 **Current phrase layer:** `build_section_phrases` creates deterministic two-bar phrase units with a broad arc (stability, exploration, rise, return to tonic), energy-scaled movement density, seeded variation and phrase anchors. The MIDI generator now consumes these phrase events for the monophonic lead.  
 **Boundary:** this is a generic contour grammar, not source-backed maqam sayr, jins behavior, ghammāz handling, cadence grammar or ornament interpretation. It must not be described as expert maqam phrasing. The maqam record schema/registry is not yet connected to this engine.
 
-## 7. Bass and Harmony Engines
-Generate role-aware accompaniment while respecting tonal and section constraints. First slice uses conservative scale-tone accompaniment; advanced maqam harmony requires expert-reviewed rules.
+## 7. Harmony and Bass Engines
+
+## Harmony registry
+
+`maqam_stream.harmony_registry.load_harmony_records(path)` loads JSON chord/progression definitions, validates each against the explicit schema, retains structurally valid research-only records, and exposes separate production-eligible tuples. Duplicate IDs are rejected deterministically. This registry does not ingest the source YAML directly or promote source records automatically.
+**Harmony modules:** `maqam_stream.harmony_schema`, `maqam_stream.harmony`. The schema validates explicit interval-cents chord definitions and progressions made from stable chord IDs. The compiler creates deterministic absolute pitch-cents events, supports inversion, and sequences explicit quarter-note durations. Both progression and referenced chords must be reviewed/approved with structured provenance. MIDI rendering accepts only semitone-aligned chord tones; microtonal polyphony is refused until per-note channel/MPE support exists. No Roman-numeral parsing or chord-quality inference is performed.
+
+**Bass:** an explicit opt-in bass pattern compiler is implemented and is connected by the integrated arrangement-plan compiler. The legacy `generate` path still uses its tonic scaffold. Automatic bass voice-leading and source-pattern translation are not implemented. Advanced maqam harmony requires expert-reviewed rules.
 
 ## 8. Arrangement Engine
 Maps sections to energy/density/role changes. First slice creates section-aware variations using the energy value.
 
 ## 9. MIDI Exporter
-Writes Standard MIDI File Type 1 with tempo, time signature, track names, note events, and pitch bends. The initial implementation supports a monophonic microtonal lead track and equal-tempered accompaniment.
+Writes Standard MIDI File Type 1 with tempo, time signature, track names, note events, and pitch bends. The initial implementation supports a monophonic microtonal lead track and equal-tempered accompaniment. The harmony renderer rejects microtonal chord tones rather than applying a shared bend to simultaneous notes.
 
 ## 10. Validation and QA
 Checks event ranges, durations, note overlaps where unsupported, MIDI structure, and deterministic output. Later stages add music-theory and human evaluation.
 
 ## 11. Optional AI Proposal Engine
 A model may propose melodies, rhythms, or arrangement candidates. It must return the same event/brief contracts, expose model/version/license, and pass deterministic validators. If unavailable, the deterministic engine remains functional.
+
+
+## Bass engine (implemented opt-in slice)
+
+The bass engine compiles reviewed monophonic patterns whose events specify quarter-note start/duration, cents offset from an explicit root, and velocity. Progression steps bind an explicit `bass_root_midi` and `bass_pattern_id`. Pattern/progression provenance and review gates are mandatory. The MIDI renderer rejects microtonal notes until pitch-bend/MPE handling is available. This engine is not yet wired into the default generator.
+
+
+## 8.1 Integrated reviewed arrangement compiler
+
+**Module:** `maqam_stream.arrangement`; CLI: `maqam-stream render-plan`.
+
+The compiler validates a single arrangement plan and embedded reviewed records, then coordinates:
+- A selected maqam tuning variant for absolute-cent melody pitch.
+- Optional source-backed Sayr paths, cadence endpoints, and explicit jins-segment degree constraints.
+- Explicit chord definitions and harmony progressions with exact section-duration matching.
+- Explicit bass progression roots and named reviewed bass patterns.
+- A reviewed rhythmic-cycle grid, meter/subdivision validation, variant selection, and caller-supplied sound-to-MIDI mapping.
+- Four editable MIDI role tracks with fail-closed microtonal harmony/bass behavior.
+
+No progression symbols, source rhythm glyphs, chord names, bass roots, or melody degrees are guessed. The original `generate` path remains unchanged. Current limitation: harmony/bass progression step durations use whole quarter notes; section lengths must therefore resolve to whole quarter-note counts.

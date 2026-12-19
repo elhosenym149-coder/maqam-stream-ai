@@ -1,0 +1,164 @@
+name: MAQAM DAW source archive validation
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  validate-source-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package and YAML support
+        run: python -m pip install -e ".[knowledge]"
+      - name: Verify original ZIP and extract safely
+        run: python tools/restore_maqam_daw_archive.py knowledge/source/maqam-daw-knowledge.zip
+      - name: Audit source harmony field semantics (read-only)
+        run: python tools/audit_harmony_source.py knowledge/source/extracted/maqam-daw
+      - name: Audit source maqam definitions (read-only)
+        run: python tools/audit_maqam_source.py knowledge/source/extracted/maqam-daw
+      - name: Audit source rhythm definitions (read-only)
+        run: python tools/audit_rhythm_source.py knowledge/source/extracted/maqam-daw
+      - name: Audit genre form and arrangement source (read-only)
+        run: python tools/audit_genre_arrangement_source.py knowledge/source/extracted/maqam-daw
+      - name: Verify imported source inventory
+        run: |
+          python - <<'PY'
+          from maqam_stream.knowledge_import import load_knowledge_directory
+          report = load_knowledge_directory("knowledge/source/extracted/maqam-daw")
+          print(f"Imported source items: {len(report.records)}")
+          for warning in report.warnings:
+              print(f"WARNING: {warning}")
+          assert len(report.records) == 411, f"Expected 411 source items, got {len(report.records)}"
+          assert len(report.warnings) == 4, f"Expected 4 structural no-ID warnings, got {len(report.warnings)}"
+          PY
+      - name: Verify source-specific adapter coverage
+        run: |
+          python - <<'PY'
+          from maqam_stream.knowledge_import import load_knowledge_directory
+          from maqam_stream.source_adapters import CATEGORIES, adapt_records, group_by_category
+          from maqam_stream.knowledge_index import KnowledgeIndex
+          from maqam_stream.knowledge_resolver import resolve_maqam
+          report = load_knowledge_directory("knowledge/source/extracted/maqam-daw")
+          adapted = adapt_records(report.records)
+          grouped = group_by_category(report.records)
+          counts = {category: len(items) for category, items in grouped.items()}
+          chord_count = sum(item.source_collection == "harmony.chords" for item in adapted)
+          progression_count = sum(item.source_collection == "harmony.progressions" for item in adapted)
+          profile_counts = {
+              "genre": sum(item.normalized_fields.get("record_type") == "genre_style_card" for item in adapted if item.normalized_fields),
+              "rhythm": sum(item.normalized_fields.get("record_type") == "rhythm_pattern" for item in adapted if item.normalized_fields),
+              "maqam": sum(item.normalized_fields.get("record_type") == "maqam_scale_source" for item in adapted if item.normalized_fields),
+          }
+          rhythm_profiles = [item for item in adapted if item.normalized_fields and item.normalized_fields.get("record_type") == "rhythm_pattern"]
+          genre_profiles = [item for item in adapted if item.normalized_fields and item.normalized_fields.get("record_type") == "genre_style_card"]
+          for item in genre_profiles:
+              profile = item.normalized_fields
+              source = item.source_payload
+              form = source.get("form") if isinstance(source.get("form"), dict) else {}
+              arrangement = source.get("arrangement") if isinstance(source.get("arrangement"), dict) else {}
+              for source_value, profile_key in (
+                  (source.get("tempo"), "tempo_source"),
+                  (source.get("meter"), "meter_source"),
+                  (form.get("bars"), "form_bars_source"),
+                  (arrangement.get("density_curve"), "density_curve_source"),
+                  (source.get("origin"), "origin_source"),
+                  (source.get("mixes"), "mixes_source"),
+                  (source.get("verify"), "verify_source"),
+                  (source.get("notes"), "notes_source"),
+              ):
+                  assert profile[profile_key] == source_value, f"{item.knowledge_id}: lost genre source field {profile_key}"
+              assert profile["arrangement_rules_review_required"]
+              assert profile["conditionals_review_required"] and profile["instrument_ids_review_required"]
+          print(f"Lossless genre form/arrangement fields verified: {len(genre_profiles)}")
+          assert len(genre_profiles) == 206
+          for item in rhythm_profiles:
+              profile = item.normalized_fields
+              source = item.source_payload
+              for source_key, profile_key in (
+                  ("grid", "grid_source"), ("lanes", "lanes_source"),
+                  ("tempo_range", "tempo_range_source"), ("notes", "notes_source"),
+                  ("todo", "todo_source"), ("verify", "verify_source"),
+                  ("feel", "feel_source"), ("swing_ratio", "swing_ratio_source"),
+              ):
+                  assert profile[profile_key] == source.get(source_key), f"{item.knowledge_id}: lost {source_key}"
+              assert profile["stroke_alphabet_review_required"]
+              assert profile["grid_review_required"] and profile["lanes_review_required"]
+          print(f"Lossless rhythm profile fields verified: {len(rhythm_profiles)}")
+          assert len(rhythm_profiles) == 157
+          print(f"Adapter category counts: {counts}")
+          print(f"Normalized source profiles: {profile_counts}")
+          print(f"Nested harmony records: {chord_count} chords; {progression_count} progressions")
+          source_chords = [item for item in adapted if item.source_collection == "harmony.chords"]
+          source_progressions = [item for item in adapted if item.source_collection == "harmony.progressions"]
+          candidate_chords = [item for item in source_chords if item.normalized_fields and item.normalized_fields.get("candidate_intervals_cents")]
+          progression_profiles = [item for item in source_progressions if item.normalized_fields and item.normalized_fields.get("source_units")]
+          token_statuses = {}
+          for item in progression_profiles:
+              for unit in item.normalized_fields["source_units"]:
+                  for token in unit["tokens"]:
+                      key = token["parse_status"]
+                      token_statuses[key] = token_statuses.get(key, 0) + 1
+          print(f"Research-only harmony candidates: {len(candidate_chords)}/{len(source_chords)} chords; {len(progression_profiles)}/{len(source_progressions)} progression profiles; token statuses={token_statuses}")
+          assert len(candidate_chords) == 24, "Expected all 24 explicit source semitone arrays to pass structural candidate checks"
+          assert len(progression_profiles) == 33, "Expected all 33 source progression records to retain normalized source units"
+          assert all(item.normalized_fields.get("review_required") for item in source_chords + source_progressions)
+          assert all("duration_quarters" not in unit for item in progression_profiles for unit in item.normalized_fields["source_units"]), "Source bar units must not acquire inferred durations"
+          assert set(grouped) == set(CATEGORIES)
+          assert len(adapted) == len(report.records) + 57, "Expected 57 keyed harmony children in addition to all parent records"
+          assert sum(counts.values()) == len(adapted), "Adapters dropped or duplicated source records"
+          assert chord_count == 24 and progression_count == 33, "Harmony vocabulary was not expanded completely"
+          assert profile_counts == {"genre": 206, "rhythm": 157, "maqam": 36}, f"Unexpected source profile coverage: {profile_counts}"
+          assert all(isinstance(item.source_payload, dict) for item in adapted), "Adapter payload is not a preserved object"
+          assert all(item.knowledge_id for item in adapted), "Adapter emitted an empty envelope ID"
+          assert all(item.parent_knowledge_id for item in adapted if item.source_collection.startswith("harmony.")), "Nested harmony child lost its parent link"
+          index = KnowledgeIndex(report.records)
+          sample = next(item for item in index.research_records if item.source_stable_id is not None)
+          blocked = index.lookup(sample.category, sample.source_stable_id)
+          research = index.lookup(sample.category, sample.source_stable_id, include_research=True)
+          print(f"Adapted source items: {len(adapted)}; production eligible: {sum(item.production_eligible for item in adapted)}")
+          print(f"Knowledge index: {len(index.research_records)} research records; {len(index.records)} production records; sample lookup={blocked.status}/{research.status}")
+          assert len(index.research_records) == 468
+          assert len(index.records) == 0
+          assert blocked.status == "blocked" and blocked.record is None
+          assert research.status == "research_only" and research.record is not None
+          genre_graph = index.resolve_genre_profile("arabic.classical_forms.muwashshah", include_research=True)
+          link_statuses = {}
+          for link in genre_graph.references:
+              link_statuses[link.resolution.status] = link_statuses.get(link.resolution.status, 0) + 1
+          print(f"Genre reference graph: {len(genre_graph.references)} weighted links; resolution statuses={link_statuses}")
+          assert genre_graph.genre.status == "research_only"
+          assert genre_graph.references, "Expected the source genre profile to expose rhythm/maqam/harmony links"
+          all_genres = [item for item in index.research_records if item.normalized_fields and item.normalized_fields.get("record_type") == "genre_style_card"]
+          all_link_statuses = {}
+          missing_links = {}
+          missing_link_fields = {}
+          total_links = 0
+          for genre_item in all_genres:
+              graph = index.resolve_genre_profile(genre_item.source_stable_id, include_research=True)
+              for link in graph.references:
+                  total_links += 1
+                  all_link_statuses[link.resolution.status] = all_link_statuses.get(link.resolution.status, 0) + 1
+                  if link.resolution.status == "not_found":
+                      key = (link.category, link.source_ref)
+                      missing_links[key] = missing_links.get(key, 0) + 1
+                      field_key = (link.category, link.source_ref, link.field)
+                      missing_link_fields[field_key] = missing_link_fields.get(field_key, 0) + 1
+          print(f"All genre reference graph: {len(all_genres)} cards; {total_links} weighted links; statuses={all_link_statuses}")
+          print(f"ALL unresolved references: {sorted(missing_links.items(), key=lambda item: (-item[1], item[0]))}")
+          print(f"UNRESOLVED REFERENCE FIELDS: {sorted(missing_link_fields.items(), key=lambda item: (-item[1], item[0]))}")
+          assert len(all_genres) == 206
+          resolved_rast = resolve_maqam("rast", index)
+          print(f"Generator maqam resolver: {resolved_rast.source}; warnings={len(resolved_rast.warnings)}")
+          assert resolved_rast.source == "starter_seed"
+          assert any("research-only" in warning for warning in resolved_rast.warnings)
+          rhythm_records = [item for item in report.records if item.source_path.casefold().split("/")[-1].startswith("rhythms.")]
+          rhythm_symbols = sorted({symbol for item in rhythm_records
+                                   for text_value in [item.payload.get("skeleton", ""), *item.payload.get("fill_variants", [])]
+                                   if isinstance(text_value, str) for symbol in text_value})
+          manual_note_count = sum(note.source_path.casefold().endswith("notes.manual.yaml") for note in report.records)
+          print(f"Rhythm source symbol alphabet (unmapped): {rhythm_symbols}")
+          print(f"Manual source review notes retained: {manual_note_count}")
+          PY

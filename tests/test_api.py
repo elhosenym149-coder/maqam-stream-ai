@@ -7,6 +7,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
 from maqam_stream.api import create_server
+from test_arrangement import PLAN as ARRANGEMENT_PLAN
 
 
 BRIEF = {
@@ -62,6 +63,49 @@ class ApiTests(unittest.TestCase):
             with self.assertRaises(HTTPError) as caught:
                 urlopen(request)
             self.assertEqual(caught.exception.code, 400)
+        self.with_server(check)
+
+    def test_render_plan_endpoint_generates_four_track_midi(self):
+        def check(base):
+            request = Request(
+                base + "/v1/render-plan",
+                data=json.dumps(ARRANGEMENT_PLAN).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urlopen(request) as response:
+                result = json.loads(response.read())
+                self.assertEqual(result["status"], "generated")
+                self.assertEqual(result["tracks"], ["melody", "bass", "harmony", "drums"])
+                self.assertTrue(Path(result["output"]).exists())
+        self.with_server(check)
+
+    def test_render_plan_endpoint_rejects_invalid_plan(self):
+        def check(base):
+            request = Request(
+                base + "/v1/render-plan",
+                data=b'{"schema_version":"0.0"}',
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(HTTPError) as caught:
+                urlopen(request)
+            self.assertEqual(caught.exception.code, 400)
+            payload = json.loads(caught.exception.read())
+            self.assertEqual(payload["error"], "invalid_arrangement_plan")
+        self.with_server(check)
+
+    def test_render_plan_endpoint_blocks_cross_origin(self):
+        def check(base):
+            request = Request(
+                base + "/v1/render-plan",
+                data=b'{}',
+                headers={"Content-Type": "application/json", "Origin": "http://evil.example"},
+                method="POST",
+            )
+            with self.assertRaises(HTTPError) as caught:
+                urlopen(request)
+            self.assertEqual(caught.exception.code, 403)
         self.with_server(check)
 
     def test_cross_origin_request_is_blocked(self):

@@ -1,0 +1,376 @@
+# ============================================================
+# MAQAM DAW — معمارية المحرك (نسخة 0.1، تصميم بدون كود)
+# الهدف: من وصف أغنية (brief) لأغنية كاملة (MIDI + صوت + ستيمز)، اعتمادًا فقط على المعرفة الموجودة في الحزمة.
+# المبدأ: كل مرحلة بتقرأ حقول محددة من البطاقات (reads) وبتنتج بيانات محددة (writes)، وبتأخد عينات من توزيعات احتمالية مش قرارات ثابتة.
+# القاعدة الذهبية: لا شيء في المحرك hardcoded عن نوع بعينه. المحرك يقرأ البطاقة، والمعرفة هي اللي تتغير.
+# ============================================================
+
+version: 0.2
+status: design_only      # لا كود قبل ما نقفل المرحلة 3-6 ونراجع الملاحظات المفتوحة
+
+# ---------------------------------------------------------------
+# 0) قرارات المستخدم (من المحادثة) — مصدر الحقيقة لتصميم التحكم
+# ---------------------------------------------------------------
+user_decisions:
+  - المستخدم هيختار بطريقتين: (أ) كتابة برومبت، أو (ب) اختيار من خيارات جاهزة بتطلعها الأداة (زي ميزات توليد الأغاني الحديثة، وفيه ميزة ذكرها المستخدم باسم غير واضح ومحتاج تأكيد)
+  - لازم المزج يكون على مستوى الدور (طبقة): الدرامز من نمط، والباص من نمط تاني، واللحن من تالت، مش مجرد وزن واحد للأغنية كلها
+  - لازم يكون فيه معيار توزيع (Arrangement Criterion) قابل للتعديل: مين ياخد إيه، وبأي قوة
+  - لازم إعادة الخلط (Remix): تغيير الاحتمالات، وتبديل الأدوار بين الأنواع، وإعادة توليد مرحلة أو طبقة بس مع تثبيت الباقي
+  - النتيجة: المزج مش قرار تحليل واحد في أول الخط، بل خريطة مصادر (source_map) بتتعدل في أي وقت
+
+# ---------------------------------------------------------------
+# 1) المدخل: وصف الأغنية (SongBrief)
+# ---------------------------------------------------------------
+song_brief:
+  genres:                # مزيج بأوزان، نوع واحد لو مفيش مزج
+    - {id: "arabic.egyptian_popular.mahraganat", weight: 0.7}
+    - {id: "hiphop.trap", weight: 0.3}
+  mood: []               # وسوم اختيارية (حزين، حماسي، رومانسي...) بتغيّر الأوزان عبر جدول mood_modifiers
+  tempo_bpm: null        # لو فاضي يتختار من tempo.bpm بعد المزج
+  tonic: null            # لو فاضي يتختار
+  scale_or_maqam: null   # لو فاضي يتختار من melody.scales
+  length_bars_or_seconds: null
+  vocal: {present: true, language: ar, lyrics: null}
+  source_map:            # مزج على مستوى الدور والقسم (اختياري). لو فاضي يتحول المزج العام (genres) لخريطة تلقائية
+    # مثال: الدرامز من نوع، والباص من نوع تاني، واللحن من تالت، وقسم الكورس من نوع غير المقطع
+    default: {drums: "hiphop.trap", bass: "african.afrobeats", harmony: "arabic.egyptian_popular.mahraganat", melody: "arabic.egyptian_popular.mahraganat", vocal: "arabic.egyptian_popular.mahraganat"}
+    per_section: {chorus: {drums: "electronic.house.deep"}}
+    strength: {drums: 0.9, bass: 0.6}     # قوة تأثير المصدر على الدور (1.0 = يلتزم بالكارت، أقل = يمتزج مع المصادر التانية)
+  arrangement_criterion: # معيار التوزيع الذي يحكم الاستثناءات (انظر القسم 4)
+    strictness: 0.7      # 1.0 = القيود الصارمة فقط تحكم، 0 = حرية كاملة
+  seed: 0                # نفس الـ seed ونفس نسخة المعرفة = نفس الأغنية بالظبط
+  constraints: []        # مثال: "no_microtonal_instruments", "max_density: 0.7", "instruments_allowed: [...]"
+  references: []         # أغاني مرجعية اختيارية (لاحقًا: تحليل صوتي)
+
+# ---------------------------------------------------------------
+# 2) خط الإنتاج (Pipeline): كل مرحلة مستقلة وممكن تتبدل
+# ---------------------------------------------------------------
+pipeline:
+  - id: m1_intent_parser
+    name: محلل النية (برومبت أو اختيارات)
+    does: يحوّل برومبت نصي أو اختيارات المستخدم إلى SongBrief، وبيولّد عدة بدائل يختار منها المستخدم
+    reads: [genre-tree.names, genre-tree.aliases, taxonomy, blend]
+    writes: [SongBrief, CandidateBriefs]
+    logic:
+      - الوضع (أ) برومبت: استخراج الأنواع والأدوار والمود والسرعة والآلات (مثلًا "درامز تراب وباص أفروبيتس ولحن مهرجانات") وتحويلها لـ source_map
+      - الوضع (ب) اختيارات: المحرك يطلّع 3-4 بدائل (candidates) بأوزان مصدر مختلفة والمستخدم يختار أو يدمج بينها
+      - الوضع (ج) معيار توزيع: المستخدم يضبط خريطة الأدوار والقوة يدويًا
+      - الأسماء العربية والإنجليزية والـ aliases من الشجرة تُستخدم لمطابقة النص
+      - لو البرومبت غامض، المحرك يختار قراءة معقولة ويكتبها في explain_report بدل ما يوقف
+    needs_new_knowledge: [nlp_aliases_and_synonyms, mood_modifiers.yaml, role_vocabulary_ar_en]
+
+  - id: 0_blend_resolver
+    name: محلل المزج
+    does: يحوّل brief متعدد الأنواع لـ ResolvedProfile واحد
+    reads: [blend.identity_core, blend.flexible, blend.conflicts, taxonomy.influences, rhythms, melody.scales, harmony.progression_refs, instruments, production]
+    writes: [ResolvedProfile]
+    logic:
+      - المزج هنا على مستوى (القسم × الدور) مش على مستوى الأغنية، والناتج source_map نهائي لكل خلية (section, role)
+      - كل خلية بتاخد بروفايل مصدر أساسي بالإضافة لمصادر ثانوية بأوزان (strength)، ويتجمع منها الإيقاع والمكون اللحني والتقنيات والإنتاج للدور ده
+      - ساعة مشتركة (master clock): التيمبو والميزان والمفتاح بيتحددوا مرة واحدة للأغنية، وكل دور بيتكيّف معاها (انظر القسم 5)
+      - الحقول اللي في identity_core عند أي نوع متروكة له (الوزن الأكبر بيكسب الحقل الواحد)
+      - الحقول flexible بتتدمج بأوزان النوع (تجميع refs وإعادة تطبيع الأوزان لمجموع 1.0)
+      - أي conflict مسجّل بيطبّق fix تلقائيًا (ربع تون على آلات 12 نغمة، تثليث ضد ستاشر، حر ضد شبكة)
+      - أي تعارض مش مسجّل بيتحوّل لتحذير ويتحط في تقرير الشرح (explain report)
+    open_questions: [مزج 3 أنواع أو أكتر، وتفضيل نوع لقسم دون قسم (مثلًا مقطع مهرجان وكورس تراب)]
+
+  - id: 1_structure_planner
+    name: مخطط البنية
+    does: يختار الشكل والأقسام وعدد المازورات ومنحنى الكثافة
+    reads: [form.sections, form.typical_structure, form.bars, arrangement.density_curve, tempo, meter]
+    writes: [SongPlan.sections]
+    logic:
+      - عينة من typical_structure (مع تنويعات)، وتمديد أو قص حسب الطول المطلوب
+      - توزيع الكثافة على الأقسام من density_curve، والذروة في آخر ثلث
+      - لو الشكل حر (تقسيم، موال) تتحوّل الأقسام لجمل وزمنها مش بالمازورات
+    open_questions: [قوالب الوصلة والمتتاليات (suite) تحتاج نوع بيانات للتسلسل]
+
+  - id: 2_tonal_planner
+    name: مخطط الطبقة الصوتية
+    does: يختار الجذر والسلم أو المقام ونظام التنغيم والتحويلات
+    reads: [melody.scales, melody.systems, melody.microtonal, harmony.type]
+    writes: [SongPlan.tonality]
+    logic:
+      - اختيار السلم من أوزان scales وتحويله لجدول نغمات بالسِّنت (maqamat.yaml)
+      - لو microtonal يتولّد tuning table يستعمله الأداء (pitch-bend أو MPE أو آلات حرة)
+      - جدول تحويلات بين المقامات (ينتظر ملف السير ومكتبة الأجناس jins.yaml)
+    needs_new_knowledge: [maqam_seyir.yaml, jins.yaml, intonation_by_school]
+
+  - id: 3_harmony_generator
+    name: مولد الهارموني
+    does: يولّد التتابعات لكل قسم
+    reads: [harmony.type, harmony.progression_refs, harmony.chord_vocabulary]
+    writes: [SongPlan.chords_per_section]
+    logic:
+      - نوع loop أو vamp أو functional أو modal أو drone أو atonal يختار مولّد مختلف
+      - في الـ functional عينة من progression_refs ثم تنويع (بدائل، تبديل ثلاثي، دومينانت ثانوي)
+      - في المقامي بدل الأكوردات: درون ونقاط ارتكاز وتغيير الجنس
+    needs_new_knowledge: [substitution_rules.yaml, voicing_rules.yaml]
+
+  - id: 4_rhythm_generator
+    name: مولد الإيقاع
+    does: يبني الأنماط على الشبكة لكل أداة إيقاعية
+    reads: [rhythms, tempo.swing_ratio, tempo.feel, meter, conditionals]
+    writes: [SongPlan.rhythm_tracks]
+    logic:
+      - اختيار الإيقاع من الأوزان، وتطبيق lanes على أدوات الإيقاع، وإدخال fill_variants في نهايات الجمل
+      - السوينج بيتطبق على الشبكة حسب swing_ratio، والتثليث يستعمل شبكة 12
+      - تغيير الميزان لكل قسم (7/8 ثم 4/4) بتحدده الأقسام، مش داخل القسم
+      - الإيقاع الحر (free_time) بيدخل وضع زمن مرسل بدل الشبكة
+    needs_new_knowledge: [fills_library, tension_release_rules, tala_theka_full_definitions]
+
+  - id: 5_melody_generator
+    name: مولد اللحن
+    does: يولّد اللحن الرئيسي والفرعي (غنائي أو آلي)
+    reads: [melody.systems, melody.scales, melody.ornaments, form, harmony]
+    writes: [SongPlan.melody_lines]
+    logic:
+      - قيود: السلم + هارموني القسم + نطاق الصوت أو الآلة + قواعد المفردة (خطوات، قفزات، قفلات)
+      - شكل اللحن (contour) من نموذج لكل نوع: قوس، سلم نازل، ترديد (motif + تنويع)
+      - الزخارف تتوزع باحتمال حسب النوع، وبتتنفذ عبر مكتبة الزخارف
+      - لو فيه كلمات: تطابق مقطعي (prosody) بين المقاطع الصوتية والنبرات
+    needs_new_knowledge: [ornaments.yaml, melodic_grammar_per_family, prosody_rules_arabic_and_others]
+
+  - id: 6_arranger
+    name: المرتب (الأوركسترة والتوزيع)
+    does: يوزّع الأدوار على الآلات حسب القسم والكثافة
+    reads: [instruments, arrangement.rules, arrangement.density_curve, conditionals]
+    writes: [SongPlan.arrangement]
+    logic:
+      - الآلات core دايمًا، common باحتمال عالي، optional باحتمال أقل، وبتتغير بالقسم
+      - كل دور (melody, harmony, bass, percussion, pad, fx, vocal) له مولّد توصيف (comping, walking, ostinato...)
+      - الشروط (conditionals) بتغيّر الاحتمالات: لو اختار الإيقاع س تزيد الأداة ص
+      - قواعد arrangement.rules تتحول لقيود قابلة للتحقق (قدر الإمكان) وإلا تتحول لتلميحات
+    needs_new_knowledge: [orchestration_rules.yaml, frequency_range_roles, rules_to_constraints_translation]
+
+  - id: 7_performance_engine
+    name: محرك الأداء والتقنيات
+    does: يحوّل النوتات لأداء آلة حقيقية (أسلوب العزف، التعبير، الحدود الفيزيائية)
+    reads: ["instruments[].techniques", "instruments[].id"]
+    writes: [PerformanceEvents]
+    logic:
+      - كل نوتة بتاخد articulation (legato, staccato, tremolo, slide, bend) حسب techniques المتاحة للآلة
+      - قيود الآلة: النطاق، العزف المتعدد، سرعة التكرار، أوضاع اليدين (من موسوعة الآلات والفيزياء)
+      - تحويل لـ MIDI معبّر: keyswitches, CC, pitch-bend/MPE، أو لتشغيل صوتي مباشر عبر مكتبات العينات
+    needs_new_knowledge: [instrument_encyclopedia (المرحلة 3), acoustics (المرحلة 4), sample_library_mapping (المرحلة 5)]
+
+  - id: 8_humanizer
+    name: المؤنسن
+    does: يضيف توقيتًا وسرعة ضغط بشريين حسب النوع
+    reads: [tempo.feel, tempo.swing_ratio, tempo.bpm]
+    writes: [PerformanceEvents.timing, PerformanceEvents.velocity]
+    logic:
+      - انحرافات توقيت صغيرة (laid back, ahead)، وتباين velocity حسب الدور (ghost notes, accents)
+      - rubato ومرونة الزمن للأنواع الحرة والتعبيرية (من قاموس المصطلحات، المرحلة 6)
+    needs_new_knowledge: [terms_engine_mapping (المرحلة 6)]
+
+  - id: 9_production_engine
+    name: محرك الإنتاج والمكس
+    does: يبني سلسلة المعالجة والمستويات والمساحة الصوتية
+    reads: [production.sound_character, production.mix, production.effects, production.loudness_lufs]
+    writes: [MixPlan]
+    logic:
+      - ترجمة effects لسلسلة معالجة (EQ, compression, reverb, saturation, sidechain) لكل مسار أو مجموعة
+      - تموضع ستيريو ومستويات من mix، ومستوى الصوت النهائي من loudness_lufs
+      - في المزج: تجميع قواعد الإنتاج من الأنواع بأوزانها
+    needs_new_knowledge: [effects_chains.yaml, mix_templates, mastering_targets]
+
+  - id: 10_renderer
+    name: المخرج (Render/Export)
+    does: يصدّر الأغنية
+    writes: [MIDI_files, audio_stems, mixdown, project_file, explain_report]
+    notes: التصدير لـ MIDI ثم لـ DAW الخاص بـ MAQAM أو DAWs خارجية. explain_report يوضح لماذا اتخذ المحرك كل قرار (النوع، الوزن، العينة، التعارضات).
+
+# ---------------------------------------------------------------
+# 3) الطبقات المتقاطعة (Cross-cutting)
+# ---------------------------------------------------------------
+cross_cutting:
+  probability_model:
+    - كل اختيار هو عينة من توزيع (weights في البطاقات)، والـ seed يثبّت النتيجة
+    - conditionals هي قواعد شرطية تعدّل الأوزان بعد كل اختيار (ترتيب التقييم معرّف ومثبّت)
+    - الأوزان تتطبّع دائمًا (مجموع 1.0) والـ validator بيتأكد منها في الحزمة
+    - ملاحظة: المحرك مش عشوائي بالكامل، لأن في قيود صارمة (hard) وقيود تفضيلية (soft) وفرق بينهم
+  constraints:
+    hard: [النطاق الفيزيائي للآلة, السلم أو المقام المختار, الميزان داخل القسم, الحدود المعرّفة في conflicts]
+    soft: [الكثافة المطلوبة, نمط الأداء المفضل, تنوع الصوت, ملء الترددات]
+  tuning_system:
+    - كل النغمات محفوظة بالسِّنت، والتحويل لـ MIDI نغمة+pitch-bend أو MPE أو تردد حر لآلات الصوتيات
+    - الآلات المعتدلة (بيانو، جيتار) لا تعزف الربع تون إلا بتنبيه صريح أو تجنب النغمة
+  knowledge_versioning:
+    - كل أغنية تحمل نسخة المعرفة (git hash أو رقم) + seed + brief، لإعادة إنتاجها
+  explainability:
+    - explain_report لكل قرار: من أي بطاقة، وبأي وزن، ولماذا
+  evaluation:
+    - golden_songs: مجموعة قصيرة مرجعية لكل نوع بنقيّمها بالسمع، وتدخل في اختبارات انحدار
+    - rule_checks: فحص آلي لقيود البطاقة (الميزان، السلم، عدد المازورات، الكثافة)
+    - human_feedback: تقييم المستخدم بيرجع يعدّل الأوزان كاقتراح (مش تعديل صامت للبطاقات)
+  user_in_the_loop:
+    - كل مرحلة تقدر تتجمد ويدويًا (lock) والمستخدم يعدّل مخرجاتها ويعيد توليد ما بعدها فقط
+
+# ---------------------------------------------------------------
+# 4) مثال مشي (Walkthrough) على مزج
+# ---------------------------------------------------------------
+walkthrough_example:
+  brief: "مهرجان (70%) + تراب (30%)"
+  steps:
+    - المحلل: الكيك والتيمبو من التراب لو الوزن الأعلى، والغنا والكلمات من المهرجان (identity_core)، وتتطبق conflicts لو وجدت
+    - البنية: intro, hook, verse, hook, verse, hook, outro من البطاقتين مع الأوزان
+    - الطبقة: سلم نهاوند أو مينور بنتاتونك، مع باص 808 ثقيل (تحذير ربع تون مع 808، ويتجنب)
+    - الإيقاع: نمط مهرجان بسرعة 70، أو هاف تايم تراب (140)، مع هاي هات من التراب
+    - الأداء: غنا أوتوتيون عربي، وأورج مهرجانات، و808 يتزحلق، والمحاكاة تحدد المقياس
+    - الإنتاج: ثقيل ومضغوط حسب الاثنين، والمستوى -8 LUFS تقريبًا
+  note: ده توضيح للمنطق مش مخرجات حقيقية، والتفاصيل الفعلية بتعتمد على كروت الأنواع ساعتها
+
+# ---------------------------------------------------------------
+# 5) خريطة المعرفة الناقصة لكل مرحلة (تتحول لمهام)
+# ---------------------------------------------------------------
+knowledge_gaps_by_stage:
+  stage_m1: [nlp_aliases_and_synonyms, mood_modifiers.yaml, role_vocabulary_ar_en]
+  stage_0: [role_to_card_fields_formalization, conflict_rules_between_roles, master_clock_adaptation_rules]
+  stage_2: [maqam_seyir.yaml, jins.yaml, intonation_by_school, raga_library, ethiopian_qenet_scales]
+  stage_3: [substitution_rules.yaml, voicing_rules.yaml, modal_harmony_rules]
+  stage_4: [fills_library, full_tala_and_iqa_definitions, polyrhythm_layers]
+  stage_5: [ornaments.yaml, melodic_grammar_per_family, prosody_rules]
+  stage_6: [orchestration_rules.yaml, rules_to_constraints_translation]
+  stage_7: [instrument_encyclopedia, acoustics_physics, sample_library_mapping, technique_to_articulation_map]
+  stage_8: [terms_dictionary_with_midi_audio_implementation]
+  stage_9: [effects_chains.yaml, mix_templates, mastering_targets]
+  stage_10: [export_formats, project_file_format]
+
+# ---------------------------------------------------------------
+# 6) ربط المراحل السبع الأصلية بالمحرك
+# ---------------------------------------------------------------
+phase_to_engine_map:
+  phase_1_genres: {feeds: [0_blend_resolver, 1_structure_planner], status: "complete: 260/260"}
+  phase_2_arranging_rules: {feeds: [6_arranger, 3_harmony_generator, 5_melody_generator], status: "partial: داخل البطاقات كنص قواعد فقط، محتاج تحويل لقيود"}
+  phase_3_instruments: {feeds: [6_arranger, 7_performance_engine], status: pending}
+  phase_4_acoustics: {feeds: [7_performance_engine, 9_production_engine], status: pending}
+  phase_5_sample_libraries: {feeds: [7_performance_engine, 10_renderer], status: pending}
+  phase_6_terms_and_production: {feeds: [8_humanizer, 9_production_engine], status: pending}
+  phase_7_engine_linking: {feeds: [all], status: "this_file is v0.1"}
+
+# ---------------------------------------------------------------
+# 7) شرائح تنفيذ مقترحة (MVP) لما نبدأ الكود
+# ---------------------------------------------------------------
+mvp_slices:
+  - id: A
+    name: إيقاع + باص فقط لنوع واحد
+    covers: [0_blend_resolver, 4_rhythm_generator, 7_performance_engine(minimal), 10_renderer(MIDI)]
+    success: درامز وباص MIDI لنوع واحد بالـ seed
+  - id: B
+    name: هارموني + لحن لنوع واحد
+    covers: [2_tonal_planner, 3_harmony_generator, 5_melody_generator]
+    success: أغنية MIDI كاملة لنوع واحد
+  - id: C
+    name: مزج نوعين
+    covers: [0_blend_resolver(conflicts)]
+    success: مزج مقبول بين نوعين مختلفين (مثلًا مهرجان وتراب) بشرح واضح للقرارات
+  - id: C2
+    name: خريطة الأدوار وإعادة الخلط
+    covers: [m1_intent_parser(manual_map), 0_blend_resolver(per_role), remix_ops(reroll, swap_roles, lock)]
+    success: درامز من نوع وباص من نوع تاني ولحن من تالت، وإعادة توليد دور واحد مع تثبيت الباقي
+  - id: D
+    name: أداء وتقنيات وصوت
+    covers: [7_performance_engine, 8_humanizer, 9_production_engine]
+    success: تصدير صوتي بآلات حقيقية أو عينات
+
+# ---------------------------------------------------------------
+# 4) معيار التوزيع (Arrangement Criterion) والمزج بالأدوار
+# ---------------------------------------------------------------
+arrangement_criterion:
+  idea: خريطة بتقول لكل دور مين مصدره، وبأي قوة، ولأي قسم، ومعاها قواعد حل التعارض
+  roles: [drums, percussion, bass, harmony, pad, melody, vocal, fx, production]
+  source_map_entry:
+    role: drums
+    source: "hiphop.trap"          # النوع اللي تتاخد منه البطاقة أو جزء منها
+    take: [rhythms, instruments, arrangement.rules]   # أي حقول تؤخذ من المصدر لهذا الدور
+    strength: 0.9                  # 0..1
+    mix_with: [{source: "african.afrobeats", weight: 0.3}]
+  role_to_card_fields:             # تعريف مين الحقول اللي بتحكم كل دور
+    drums: [rhythms, instruments(role=percussion), tempo.feel, tempo.swing_ratio]
+    bass: [instruments(role=bass), harmony.progression_refs, rhythms.lanes.bass*]
+    harmony: [harmony, instruments(role=harmony)]
+    pad: [instruments(role=pad)]
+    melody: [melody, instruments(role=melody)]
+    vocal: [melody.ornaments, instruments(role=vocal), form]
+    production: [production]
+  precedence:                      # لو الأدوار طلبت حاجات متعارضة، مين يكسب
+    - tonal_planner (المفتاح والسلم) يتفوق على الهارموني والباص واللحن
+    - الميزان والتيمبو من الدور اللي strength عليه الأعلى (عادة الدرامز)
+    - لو تعارض سلم مصدر اللحن مع سلم مصدر الباص: تتحول الأدوار لسلم الدور الأقوى، أو يتفتح تحذير
+  strictness_effect:
+    1.0: تطبيق القيود الصارمة والتفضيلية، ويرفض التوليفات اللي تكسر conflicts
+    0.5: يسمح بكسر القيود التفضيلية باحتمال
+    0.0: حرية كاملة، والقيود الصارمة الفيزيائية فقط (نطاق الآلة)
+  incompatibility_handling:
+    - ميزان 7/8 من مصدر مع 4/4 من مصدر تاني: يختار ميزان واحد لكل قسم، أو polymeter صريح لو الدرامز والباص مختلفين (وإلا خطأ مرفوض)
+    - هاف تايم 140 مقابل مهرجان 70: يتحول لتيمبو مرجعي واحد مع تفسير نصف/ضعف السرعة
+    - ربع تون مع آلة 12 نغمة: يطبق fix المعرّف في conflicts
+    - إيقاع حر مع إيقاع شبكي: ممنوع في نفس القسم إلا لو دور واحد حر (لحن) والباقي شبكي
+
+# ---------------------------------------------------------------
+# 5) الساعة المشتركة والتكيّف (Master Clock)
+# ---------------------------------------------------------------
+master_clock:
+  decided_once_per_song: [tempo_bpm, meter_per_section, tonic, scale_or_maqam, swing_ratio]
+  source_priority: [explicit_user_value, drums_source, bass_source, brief_default_genre]
+  adaptation:
+    half_double_time: كل نمط مصدر ممكن يتعرّض بنصف أو ضعف السرعة المرجعية حسب tempo_range بتاعه
+    grid_translation: ستاشر إلى ثلاثي (triplet12) بتحويل ثابت لكل خطوة، وبيتعمل للدور بس مش لكل الأغنية
+    swing_ownership: السوينج بيتحدد من مصدر الدرامز، والأدوار التانية بتتبعه إلا لو مثبتة
+    key_transposition: الباص واللحن والهارموني بيتنقلوا لجذر الساعة، والسلم بيتبدل حسب القاعدة في القسم 4
+
+# ---------------------------------------------------------------
+# 6) أسطح التحكم (Control Surface): اللي المستخدم بيشوفه
+# ---------------------------------------------------------------
+control_surface:
+  input_modes:
+    prompt: نص حر (بالعربي أو الإنجليزي)
+    options: بدائل جاهزة بيعرضها المحرك (3-4 candidates) والمستخدم يختار أو يضيف
+    manual_map: "واجهة خريطة الأدوار (جدول: الدور × المصدر × القوة)"
+  global_sliders:
+    style_influence: يضغط الأغنية ناحية المصدر الأساسي (يرفع strength وينقص الخلط)
+    variation: يرفع حرارة العينات ويفتح احتمالات أقل شيوعًا (يطلّع تنويع أكتر)
+    genre_purity: يمنع الاستثناءات ويطبق القيود الصارمة
+    density: يتحكم في كثافة كل الأقسام
+    complexity: يتحكم في تعقيد الإيقاع والهارموني واللحن
+    tension: يتحكم في ديناميك وبناء الذروة
+  per_role_controls: [source, strength, mix_with, lock, mute, solo, density, variation]
+  per_section_controls: [source_override, density, length, lock]
+
+# ---------------------------------------------------------------
+# 7) عمليات إعادة الخلط (Remix Ops)
+# ---------------------------------------------------------------
+remix_ops:
+  reroll:
+    scope: [whole_song, section, role, stage]
+    effect: يعيد التوليد بعينة جديدة مع تثبيت الباقي (lock)، ويحافظ على الـ brief والساعة المشتركة
+    seed_policy: كل reroll بيولّد seed فرعي مشتق، فيتتبع من الأصل
+  shift_weights:
+    effect: تعديل أوزان refs في ResolvedProfile (إيقاع/تتابع/آلات)، ويعيد توليد المراحل المتأثرة
+  swap_roles:
+    effect: تبديل مصدر دورين (الدرامز من تراب والباص من أفروبيتس يتبدلوا) أو إعارة دور لنوع تاني
+    example: "swap(drums<->bass sources)"
+  transfer_style:
+    effect: ياخد دور واحد من أغنية موجودة (ملف أو نسخة سابقة) ويطبق عليه بروفايل نوع تاني (مثلًا نفس اللحن بإيقاع تاني)
+  morph:
+    effect: انتقال تدريجي بين مصدرين عبر الأقسام (strength بتتحرك من 0 إلى 1)
+  extend_or_cut:
+    effect: تمديد أو قص الأقسام مع إعادة حساب الكثافة وفتح تأثيرات الانتقال
+  undo_redo: كل عملية تحفظ حالة (state) فتتحول لشجرة نسخ (version tree) تقدر ترجع لأي فرع
+  explain_each_op: كل عملية تضيف سطر في explain_report يشرح اللي اتغير وليه
+
+# ---------------------------------------------------------------
+# 8) نموذج الحالة (State Model) اللازم للتحكم
+# ---------------------------------------------------------------
+state_model:
+  SongState:
+    brief: SongBrief
+    master_clock: {tempo_bpm: null, meter_per_section: {}, tonic: null, scale: null, swing: null}
+    source_map: {cells: "section x role -> {source, strength, mix_with}"}
+    plan: {sections: [], tonality: {}, chords: {}, rhythm_tracks: {}, melody_lines: {}, arrangement: {}}
+    performance: {events: [], tuning_table: {}}
+    mix_plan: {}
+    locks: {sections: [], roles: [], stages: []}
+    history: {version_tree: [], explain_report: []}
+  property: كل مرحلة دالة نقية (state + seed -> state)، فالتجميد والإعادة سهلين

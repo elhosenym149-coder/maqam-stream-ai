@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0",
+  "title": "Synthetic engine smoke arrangement (not an authentic maqam reference)",
+  "tempo_bpm": 100,
+  "meter": { "numerator": 4, "denominator": 4 },
+  "root_midi": 60,
+  "maqam": {
+    "schema_version": "1.0",
+    "maqam_id": "synthetic_test_scale",
+    "name": "Synthetic seven-degree test scale",
+    "tuning_variants": [
+      { "id": "synthetic_equal_reference", "intervals_cents": [0, 200, 350, 500, 700, 900, 1050] }
+    ],
+    "ajnas": [
+      { "id": "synthetic_upper_segment", "degrees": [2, 3, 4] }
+    ],
+    "sayr": [
+      { "id": "test_ascent", "degrees": [0, 2, 3, 4, 5, 6, 0] }
+    ],
+    "ghammaz_degree": 4,
+    "cadences": [
+      { "id": "test_tonic_close", "degrees": [2, 0] }
+    ],
+    "ornaments": [],
+    "provenance": [
+      {
+        "source_id": "maqam-stream-authored-smoke-fixture",
+        "title": "Synthetic software integration fixture",
+        "locator": "examples/synthetic_engine_smoke.json",
+        "license": "internal-demo-only; not a source of maqam authenticity"
+      }
+    ],
+    "confidence": 1.0,
+    "review_status": "approved"
+  },
+  "tuning_variant_id": "synthetic_equal_reference",
+  "harmony": {
+    "chords": [
+      {
+        "schema_version": "1.0",
+        "chord_id": "open_fifth",
+        "name": "Open fifth test voicing",
+        "intervals_cents": [0, 700],
+        "provenance": [
+          {
+            "source_id": "maqam-stream-authored-smoke-fixture",
+            "title": "Synthetic software integration fixture",
+            "locator": "examples/synthetic_engine_smoke.json",
+            "license": "internal-demo-only"
+          }
+        ],
+        "confidence": 1.0,
+        "review_status": "approved"
+      }
+    ],
+    "progressions": [
+      {
+        "schema_version": "1.0",
+        "progression_id": "two_bar_test_harmony",
+        "name": "Two-bar test progression",
+        "steps": [
+          { "chord_id": "open_fifth", "duration_quarters": 4 },
+          { "chord_id": "open_fifth", "duration_quarters": 4 }
+        ],
+        "provenance": [
+          {
+            "source_id": "maqam-stream-authored-smoke-fixture",
+            "title": "Synthetic software integration fixture",
+            "locator": "examples/synthetic_engine_smoke.json",
+            "license": "internal-demo-only"
+          }
+        ],
+        "confidence": 1.0,
+        "review_status": "approved"
+      }
+    ]
+  },
+  "bass": {
+    "patterns": [
+      {
+        "schema_version": "1.0",
+        "pattern_id": "whole_note_root",
+        "name": "Whole-note root test pattern",
+        "length_quarters": 4,
+        "events": [
+          { "start_quarters": 0, "duration_quarters": 4, "interval_cents": 0, "velocity": 86 }
+        ],
+        "provenance": [
+          {
+            "source_id": "maqam-stream-authored-smoke-fixture",
+            "title": "Synthetic software integration fixture",
+            "locator": "examples/synthetic_engine_smoke.json",
+            "license": "internal-demo-only"
+          }
+        ],
+        "confidence": 1.0,
+        "review_status": "approved"
+      }
+    ],
+    "progressions": [
+      {
+        "progression_id": "two_bar_test_bass",
+        "name": "Two-bar test bass roots",
+        "review_status": "approved",
+        "provenance": [
+          {
+            "source_id": "maqam-stream-authored-smoke-fixture",
+            "title": "Synthetic software integration fixture",
+            "locator": "examples/synthetic_engine_smoke.json",
+            "license": "internal-demo-only"
+          }
+        ],
+        "steps": [
+          { "duration_quarters": 4, "bass_root_midi": 36, "bass_pattern_id": "whole_note_root" },
+          { "duration_quarters": 4, "bass_root_midi": 41, "bass_pattern_id": "whole_note_root" }
+        ]
+      }
+    ]
+  },
+  "rhythm": {
+    "schema_version": "1.0",
+    "rhythm_id": "synthetic_test_4_4",
+    "name": "Synthetic 4/4 test pulse",
+    "name_ar": "نبض اختباري اصطناعي",
+    "meter": { "numerator": 4, "denominator": 4 },
+    "subdivisions_per_beat": 2,
+    "strokes": [
+      { "position": 0, "sound": "dum", "accent": "strong", "velocity": 110 },
+      { "position": 2, "sound": "tak", "accent": "medium" },
+      { "position": 4, "sound": "dum", "accent": "medium" },
+      { "position": 6, "sound": "tak", "accent": "weak" }
+    ],
+    "variant_labels": [],
+    "tempo_range_bpm": { "min": 60, "max": 160 },
+    "provenance": [
+      {
+        "source_id": "maqam-stream-authored-smoke-fixture",
+        "title": "Synthetic software integration fixture",
+        "locator": "examples/synthetic_engine_smoke.json",
+        "license": "internal-demo-only"
+      }
+    ],
+    "confidence": 1.0,
+    "review_status": "approved"
+  },
+  "drum_map": { "dum": 36, "tak": 38 },
+  "default_drum_duration_ticks": 60,
+  "sections": [
+    {
+      "name": "A",
+      "bars": 2,
+      "energy": 0.65,
+      "harmony_progression_id": "two_bar_test_harmony",
+      "harmony_root_midi": 48,
+      "bass_progression_id": "two_bar_test_bass",
+      "melody": {
+        "sayr_id": "test_ascent",
+        "cadence_id": "test_tonic_close",
+        "jins_segments": [
+          { "jins_id": "synthetic_upper_segment", "start_event": 1, "end_event": 4 }
+        ],
+        "ghammaz_event_index": 3,
+        "events": [
+          { "start_quarters": 0, "duration_quarters": 1, "sayr_step": 0, "velocity": 90 },
+          { "start_quarters": 1, "duration_quarters": 1, "sayr_step": 1, "velocity": 86 },
+          { "start_quarters": 2, "duration_quarters": 1, "sayr_step": 2, "velocity": 88 },
+          { "start_quarters": 3, "duration_quarters": 1, "sayr_step": 3, "velocity": 90 },
+          { "start_quarters": 4, "duration_quarters": 1, "sayr_step": 4, "velocity": 92 },
+          { "start_quarters": 5, "duration_quarters": 1, "sayr_step": 5, "velocity": 94 },
+          { "start_quarters": 6, "duration_quarters": 1, "sayr_step": 6, "velocity": 88 },
+          { "start_quarters": 7, "duration_quarters": 1, "sayr_step": 6, "velocity": 86 }
+        ]
+      }
+    }
+  ]
+}
