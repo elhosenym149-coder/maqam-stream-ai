@@ -308,3 +308,30 @@ def checkout_session(
         rulebook, session.require_production,
     )
     return EngineSession(state, history, bindings, role_profiles, scale_definition, blend, diagnostics, session.require_production, rulebook)
+
+
+
+def restore_session(
+    history: VersionTree,
+    knowledge_index: KnowledgeIndex,
+    *,
+    blend_rulebook: BlendRuleBook | None = None,
+    require_production: bool = True,
+) -> EngineSession:
+    """Rebuild all derived knowledge/role/scale/blend bindings from an active snapshot."""
+    state = history.snapshots[history.active_state_id]
+    rulebook = blend_rulebook or BlendRuleBook(())
+    bindings, role_profiles, scale_definition, blend, diagnostics = _inspect_sources(
+        state.brief, state.source_map, knowledge_index, rulebook, require_production
+    )
+    return EngineSession(
+        state=state,
+        history=history,
+        source_bindings=bindings,
+        role_profiles=role_profiles,
+        scale_definition=scale_definition,
+        blend_cells=blend,
+        diagnostics=diagnostics,
+        require_production=require_production,
+        blend_rulebook=rulebook,
+    )
