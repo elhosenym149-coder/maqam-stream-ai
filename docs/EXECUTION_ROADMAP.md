@@ -192,3 +192,8 @@ The arrangement compiler now renders both harmony and bass with MPE:
 - The two zones use separate RPN configuration and member-channel pitch bends. Bass no longer needs to discard quarter-tone offsets in the integrated arrangement compiler.
 
 The standalone semitone-only render_bass/render_progression helpers remain conservative for non-MPE callers. The arrangement-level MPE output is covered by automated MIDI tests; DAW/device audition is still not verified.
+
+
+### Structure-to-arrangement adapter
+
+Added arrangement_sections_from_structure in structure.py. It converts a validated genre form into the existing render-plan section schema only when every section has explicit harmony progression ID/root, bass progression ID, melody events and energy. It preserves the compiled section order and bar counts, rejects missing/extra section bindings and never creates musical material or energy defaults.
