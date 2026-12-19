@@ -1,5 +1,7 @@
 import copy
 import unittest
+import tempfile
+from pathlib import Path
 
 from maqam_stream.engine import run_engine_stage, start_session, undo_session
 from maqam_stream.knowledge_import import KnowledgeRecord
@@ -18,6 +20,8 @@ from maqam_stream.project_io import (
     project_from_json,
     project_to_dict,
     project_to_json,
+    save_project,
+    load_project,
 )
 
 
@@ -108,6 +112,15 @@ class ProjectIOTests(unittest.TestCase):
         self.assertEqual(restored.state.master_clock.value("tempo_bpm"), 100.0)
         self.assertEqual(restored.state.master_clock.diagnostics[0].code, "CLOCK_TEST")
         self.assertEqual(restored.role_profiles[0].profile.role, "drums")
+
+    def test_save_and_load_project_file_round_trip(self):
+        session = self.make_branched_session()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "song.project.json"
+            saved = save_project(session, path)
+            self.assertTrue(saved.exists())
+            restored = load_project(path, self.index)
+            self.assertEqual(restored.state.state_id, session.state.state_id)
 
     def test_unknown_project_schema_is_rejected(self):
         data = project_to_dict(self.make_branched_session())
