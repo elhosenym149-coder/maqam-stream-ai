@@ -19,7 +19,7 @@
 
 ## Rhythm adapter blocker
 
-- 132 distinct lane names occur across the rhythm library.
+- 132 distinct lane names occur across the rhythm library, across 189 source-file/lane pairs and 148 patterns with lane maps.
 - Observed glyph alphabet: `.`, `B`, `C`, `D`, `G`, `H`, `K`, `M`, `N`, `O`, `P`, `R`, `S`, `T`, `W`, `X`, `b`, `h`, `r`, `t`, `x`.
 - Lane names mix kit pieces, pitched instruments, role parts, and alternate spellings (for example `kick`, `bass_303`, `tabla_theka`, `guitar_ostinato`, `kora_melody`).
 - Therefore the importer must preserve raw lane names and glyph strings. A separate reviewed alias map is required before assigning canonical roles or producing MIDI events.
@@ -27,9 +27,9 @@
 
 ## Required next implementation slices
 
-1. Add archive-aware loading with safe ZIP path handling and stable source hashes.
-2. Normalize source category and record IDs while retaining original payload and path.
-3. Build a reviewed lane alias registry with explicit ambiguity handling.
+1. [x] Add archive-aware loading with safe ZIP path handling and stable source hashes (`load_knowledge_archive`, `KnowledgeIndex.from_archive`).
+2. [x] Normalize source category and record IDs while retaining original payload, path, and member hash.
+3. [in progress] Export a source-context-preserving lane review template with `tools/export_lane_review_template.py`; human-reviewed role assignments and provenance are still required before use.
 4. Add a rhythm event schema with symbol semantics per source library; reject unknown symbols.
 5. Connect reviewed patterns to the rhythm compiler only after grid, meter, subdivision, accent, and lane mapping validation.
 6. Add maqam/raga-specific melodic grammar separately from interval lists (sayr, ascent/descent, characteristic phrases, cadence, tuning system).
