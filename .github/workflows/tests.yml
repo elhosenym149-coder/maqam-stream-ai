@@ -17,7 +17,11 @@ jobs:
         run: python -m pip install -e ".[knowledge]"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-      - name: Generate example MIDI
-        run: maqam-stream generate --input examples/arab_pop_nahawand.json --output /tmp/maqam-stream-smoke.mid
-      - name: Verify MIDI header
-        run: python -c "from pathlib import Path; p=Path('/tmp/maqam-stream-smoke.mid'); d=p.read_bytes(); assert d[:4] == b'MThd' and d[8:10] == b'\x00\x01'"
+      - name: Generate starter MIDI
+        run: maqam-stream generate --input examples/arab_pop_nahawand.json --output /tmp/maqam-stream-starter.mid
+      - name: Verify starter MIDI header
+        run: python -c "from pathlib import Path; p=Path('/tmp/maqam-stream-starter.mid'); d=p.read_bytes(); assert d[:4] == b'MThd' and d[8:10] == b'\\x00\\x01'"
+      - name: Render integrated four-role arrangement
+        run: maqam-stream render-plan --input examples/synthetic_engine_smoke.json --output /tmp/maqam-stream-integrated.mid
+      - name: Verify integrated MIDI structure
+        run: python -c "from pathlib import Path; p=Path('/tmp/maqam-stream-integrated.mid'); d=p.read_bytes(); assert d[:4] == b'MThd'; assert d[8:10] == b'\\x00\\x01'; assert int.from_bytes(d[10:12], 'big') == 5; assert len(d) > 300"
