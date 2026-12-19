@@ -98,3 +98,6 @@ Design policy:
 - No existing generator or legacy `generate` behavior is changed.
 
 Initial tests cover version/duplicate validation, constraint separation, source weight normalization, override behavior, research-only preservation, field-specific clock precedence, conflict diagnostics, user locks, missing/unknown precedence and full brief coverage.
+
+- Hard clock proposals are authoritative over soft proposals; mutually conflicting hard proposals fail closed rather than being resolved by arbitrary precedence.
+- The dataclasses freeze their top-level fields; nested mappings are contractually read-only but are not yet deep-frozen or serialized canonically.
