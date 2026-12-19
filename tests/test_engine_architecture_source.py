@@ -20,19 +20,19 @@ class EngineArchitectureSourceTests(unittest.TestCase):
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         expected = {
             "m1_intent_parser",
-            "m2_blend_resolver",
-            "m3_structure_planner",
-            "m4_tonal_planner",
-            "m5_harmony_engine",
-            "m6_rhythm_engine",
-            "m7_melody_engine",
-            "m8_arranger",
-            "m9_performance_engine",
-            "m10_humanizer",
-            "m11_production_engine",
-            "m12_renderer",
+            "0_blend_resolver",
+            "1_structure_planner",
+            "2_tonal_planner",
+            "3_harmony_generator",
+            "4_rhythm_generator",
+            "5_melody_generator",
+            "6_arranger",
+            "7_performance_engine",
+            "8_humanizer",
+            "9_production_engine",
+            "10_renderer",
         }
-        self.assertTrue(expected.issubset({stage["id"] for stage in data["pipeline"]}))
+        self.assertEqual(expected, {stage["id"] for stage in data["pipeline"]})
 
 
 if __name__ == "__main__":
