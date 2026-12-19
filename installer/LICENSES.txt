@@ -1,0 +1,25 @@
+MAQAM Stream Sound Lab - Third-party notices
+
+LiveSynth
+Project: https://github.com/KyungsuKim42/livesynth
+License: MIT (code and model weights)
+Model weights: https://huggingface.co/KyungsuKim/LiveSynth
+Acknowledgements: NSynth reference recordings and presets are CC BY 4.0.
+LiveSynth uses LAION-CLAP; consult its upstream license and model terms.
+
+SpessaSynth
+Project: https://github.com/spessasus/SpessaSynth
+License: Apache-2.0
+Used by the browser SoundFont playback engine.
+
+GeneralUser GS
+Author: S. Christian Collins
+Project and license information: https://www.schristiancollins.com/generaluser
+Sound bank is fetched by the Sound Lab from its upstream distribution. It is not bundled in this Windows installer.
+
+Python
+Official runtime download: https://www.python.org/
+Python is installed separately under the current Windows user when needed.
+Python license: PSF License.
+
+This installer packages MAQAM Stream bridge integration files. Third-party packages and model weights are downloaded from their respective upstream sources during setup or first model use. Their licenses remain with their respective authors.

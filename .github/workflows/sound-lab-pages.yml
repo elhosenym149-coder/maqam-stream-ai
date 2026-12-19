@@ -1,0 +1,48 @@
+name: Sound Lab Pages
+on:
+  push:
+    branches: [feature/sound-lab-playable-preview]
+    paths:
+      - "sound-lab/**"
+      - ".github/workflows/sound-lab-pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: sound-lab-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: sound-lab
+        run: npm install
+      - name: Build Sound Lab
+        working-directory: sound-lab
+        run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax-check local AI bridge
+        run: python -m py_compile sound-lab/ai-bridge/server.py
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: sound-lab/dist
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
