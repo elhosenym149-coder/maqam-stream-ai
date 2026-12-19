@@ -87,5 +87,28 @@ class LaneRoleRegistryTests(unittest.TestCase):
         self.assertFalse(hasattr(african_guitar, "canonical_role"))
 
 
+    def test_same_lane_label_can_have_library_scoped_meanings(self):
+        mappings = [
+            LaneRoleMapping(
+                "bass", "bass", "approved", "review:african", 0.95,
+                source_path="maqam-daw/rhythms.african.yaml",
+            ),
+            LaneRoleMapping(
+                "bass", "harmony", "approved", "review:jazz", 0.9,
+                source_path="maqam-daw/rhythms.jazz.yaml",
+            ),
+        ]
+        african = resolve_lane_role(
+            "bass", mappings, source_path="maqam-daw/rhythms.african.yaml"
+        )
+        jazz = resolve_lane_role(
+            "bass", mappings, source_path="maqam-daw/rhythms.jazz.yaml"
+        )
+        unscoped = resolve_lane_role("bass", mappings)
+        self.assertEqual(african.canonical_role, "bass")
+        self.assertEqual(jazz.canonical_role, "harmony")
+        self.assertEqual(unscoped.status, "not_found")
+
+
 if __name__ == "__main__":
     unittest.main()
