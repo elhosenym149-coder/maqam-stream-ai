@@ -29,6 +29,7 @@ from .orchestration import (
 )
 from .pipeline import StageFunction, execute_stage
 from .role_profiles import RoleProfile, extract_role_profile
+from .scale import ScaleDefinition, adapt_scale_definition
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,7 @@ class EngineSession:
     history: VersionTree
     source_bindings: tuple[SourceMapKnowledgeBinding, ...]
     role_profiles: tuple[BoundRoleProfile, ...]
+    scale_definition: ScaleDefinition | None
     blend_cells: tuple[BlendCellResolution, ...]
     diagnostics: tuple[Any, ...]
     require_production: bool
@@ -136,6 +138,18 @@ def _inspect_sources(
             influence_strength=item.influence_strength,
             profile=profile,
         ))
+    scale_definition = None
+    if brief.maqam is not None:
+        scale_resolution = knowledge_index.lookup(
+            "maqam", brief.maqam, include_research=not require_production
+        )
+        if scale_resolution.record is None:
+            raise ValueError(
+                f"cannot bind requested maqam/scale {brief.maqam!r}: {scale_resolution.status}"
+            )
+        scale_definition = adapt_scale_definition(
+            scale_resolution.record, require_production=require_production
+        )
     blend = resolve_style_blend(
         source_map,
         brief,
@@ -144,7 +158,7 @@ def _inspect_sources(
         require_reviewed_rules=require_production,
     )
     diagnostics = (*binding.diagnostics, *(item for cell in blend for item in cell.diagnostics))
-    return binding.bindings, tuple(role_profiles), blend, diagnostics
+    return binding.bindings, tuple(role_profiles), scale_definition, blend, diagnostics
 
 
 def start_session(
@@ -158,7 +172,7 @@ def start_session(
 ) -> EngineSession:
     """Create a session only after source eligibility and style-blend checks."""
     rulebook = blend_rulebook or BlendRuleBook(())
-    bindings, role_profiles, blend, diagnostics = _inspect_sources(
+    bindings, role_profiles, scale_definition, blend, diagnostics = _inspect_sources(
         brief, source_map, knowledge_index, rulebook, require_production
     )
     state_id = _state_id(brief, source_map, master_clock, None, "create")
@@ -168,6 +182,7 @@ def start_session(
         history=create_version_tree(state),
         source_bindings=bindings,
         role_profiles=role_profiles,
+        scale_definition=scale_definition,
         blend_cells=blend,
         diagnostics=diagnostics,
         require_production=require_production,
@@ -238,6 +253,7 @@ def apply_source_map_remix(
         history=history,
         source_bindings=bindings,
         role_profiles=role_profiles,
+        scale_definition=scale_definition,
         blend_cells=blend,
         diagnostics=diagnostics,
         require_production=session.require_production,
@@ -274,7 +290,7 @@ def redo_session(
         state.brief, state.source_map, knowledge_index,
         rulebook, session.require_production,
     )
-    return EngineSession(state, history, bindings, role_profiles, blend, diagnostics, session.require_production, rulebook)
+    return EngineSession(state, history, bindings, role_profiles, scale_definition, blend, diagnostics, session.require_production, rulebook)
 
 
 def checkout_session(
