@@ -4,22 +4,23 @@
 A branded Windows x64 setup wizard with Arabic and English UI, MAQAM purple/graphite visual identity, license notices, install location selection, optional desktop shortcut, and optional local AI environment setup.
 
 ## What it installs
-- Local LiveSynth bridge API, bound only to 127.0.0.1.
-- Start/stop shortcuts for the local AI bridge.
-- Link to the hosted Sound Lab web interface.
-- Optional isolated Python environment with LiveSynth, PyTorch, FastAPI, and audio dependencies.
+- The complete built Sound Lab web interface inside the installation folder.
+- A localhost-only static web server at 127.0.0.1:4173.
+- The local LiveSynth bridge API at 127.0.0.1:8765 when the optional AI dependencies are installed.
+- Start/stop shortcuts and a MAQAM-branded application icon.
+- An isolated Python runtime. If a compatible Python 3.10–3.12 runtime is not found, setup downloads Python 3.12.10 from python.org.
 
 ## Requirements
 - 64-bit Windows 10/11.
-- Internet access for Python/package downloads and first model download.
+- Internet access during setup for Python and optional AI packages, and during first AI model load.
 - NVIDIA GPU recommended for practical acceleration. LiveSynth can select CPU if CUDA is unavailable, but rendering can be slow.
-- The model weights (~439 MB) and CLAP encoder are downloaded when the model is first loaded, not embedded in the installer.
+- Model weights (~439 MB) and the CLAP encoder download on first AI model load; they are not embedded in the installer.
 
 ## Build
-The GitHub Actions workflow compiles the Inno Setup script on Windows and publishes the installer as a prerelease asset. The setup binary is unsigned; Windows SmartScreen may show an unknown-publisher notice.
+GitHub Actions builds the local Sound Lab bundle, generates the installer artwork, compiles the Inno Setup wizard on Windows, and publishes the setup EXE as a prerelease asset. The setup binary is unsigned; Windows SmartScreen may show an unknown-publisher notice.
 
 ## Privacy
-The bridge listens only on 127.0.0.1. MIDI and reference recordings are sent from the browser to the local computer bridge, not to a hosted inference server.
+Both local services bind only to 127.0.0.1. MIDI and reference recordings are sent from the browser to the local computer bridge, not to a hosted inference server.
 
 ## Uninstall
-Use Windows Settings > Apps > Installed apps > MAQAM Stream Sound Lab. The uninstaller stops the local bridge and removes installed program files. The isolated Python environment is inside the install directory and is removed with it. Downloaded model caches may remain under the user's Hugging Face cache.
+Use Windows Settings > Apps > Installed apps > MAQAM Stream Sound Lab. The uninstaller stops the local services and removes installed program files. Downloaded model caches may remain under the user's Hugging Face cache.
