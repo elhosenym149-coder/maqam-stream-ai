@@ -1,6 +1,6 @@
 #define MyAppName "MAQAM Stream Sound Lab"
 #ifndef AppVersion
-  #define AppVersion "0.2.0"
+  #define AppVersion "0.2.1"
 #endif
 #define MyPublisher "MAQAM Stream"
 #define MyURL "https://github.com/elhosenym149-coder/maqam-stream-ai"
