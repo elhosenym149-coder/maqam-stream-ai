@@ -132,6 +132,30 @@ class KnowledgeIndex:
         return KnowledgeResolution(status="research_only", record=candidate, candidate=candidate, warnings=candidate.warnings)
 
 
+    def lookup_knowledge_id(
+        self,
+        knowledge_id: str,
+        *,
+        include_research: bool = False,
+    ) -> KnowledgeResolution:
+        """Resolve an exact envelope ID without guessing a category or stable source ID."""
+        candidate = self._by_knowledge_id.get(knowledge_id)
+        if candidate is None:
+            return KnowledgeResolution(
+                status="not_found", record=None, candidate=None,
+                warnings=(f"No knowledge envelope found for ID {knowledge_id!r}",),
+            )
+        if not candidate.production_eligible and not include_research:
+            return KnowledgeResolution(
+                status="blocked", record=None, candidate=candidate,
+                warnings=(f"{knowledge_id} is research-only; review/provenance gate is not satisfied", *candidate.warnings),
+            )
+        if candidate.production_eligible:
+            return KnowledgeResolution("found", candidate, candidate, ())
+        return KnowledgeResolution(
+            "research_only", candidate, candidate, candidate.warnings
+        )
+
     def resolve_genre_profile(
         self,
         source_stable_id: str,
