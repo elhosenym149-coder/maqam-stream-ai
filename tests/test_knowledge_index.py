@@ -111,5 +111,38 @@ class KnowledgeIndexTests(unittest.TestCase):
             index.lookup("instruments", "oud")
 
 
+    def test_v2_style_links_do_not_guess_unresolved_rhythm_or_harmony_aliases(self):
+        records = [
+            self.record("african.yaml", "african", "african.highlife", {
+                "id": "african.highlife",
+                "names": {"en": "Highlife"},
+                "taxonomy": {"level": "subgenre"},
+                "rhythms": [{"ref": "missing_african_pattern", "weight": 0.7}],
+                "harmony": {
+                    "progressions": ["i-iv-V"],
+                    "chord_vocabulary": ["major", "minor", "maj"],
+                },
+            }),
+            self.record("rhythms.african.yaml", "rhythms.african", "known_african_pattern", {
+                "name": {"en": "Known pattern"},
+            }),
+            self.record("harmony.yaml", "harmony", None, {
+                "chords": {"maj": {"intervals": [0, 400, 700]}},
+                "progressions": {"I_IV_V_basic": {"degrees": [1, 4, 5]}},
+            }),
+        ]
+        index = KnowledgeIndex(records)
+        result = index.resolve_genre_profile("african.highlife", include_research=True)
+
+        self.assertEqual(result.genre.status, "research_only")
+        by_ref = {item.source_ref: item.resolution.status for item in result.references}
+        self.assertEqual(by_ref["missing_african_pattern"], "not_found")
+        self.assertEqual(by_ref["i-iv-V"], "not_found")
+        self.assertEqual(by_ref["major"], "not_found")
+        self.assertEqual(by_ref["minor"], "not_found")
+        self.assertEqual(by_ref["maj"], "research_only")
+        self.assertTrue(result.warnings)
+
+
 if __name__ == "__main__":
     unittest.main()
