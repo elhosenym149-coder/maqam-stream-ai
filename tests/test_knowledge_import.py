@@ -1,9 +1,15 @@
+import hashlib
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
-from maqam_stream.knowledge_import import load_knowledge_directory, load_knowledge_file
+from maqam_stream.knowledge_import import (
+    load_knowledge_archive,
+    load_knowledge_directory,
+    load_knowledge_file,
+)
 
 
 class KnowledgeImportTests(unittest.TestCase):
@@ -19,6 +25,7 @@ class KnowledgeImportTests(unittest.TestCase):
             self.assertEqual(record.collection, "genres")
             self.assertEqual(record.payload["mixes"], ["trap"])
             self.assertEqual(record.payload["tempo"]["min"], 90)
+            self.assertEqual(record.source_sha256, hashlib.sha256(path.read_bytes()).hexdigest())
 
     def test_directory_reports_duplicate_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -78,6 +85,48 @@ class KnowledgeImportTests(unittest.TestCase):
             report = load_knowledge_file(path)
             self.assertEqual(report.records[0].stable_id, "rast")
             self.assertEqual(report.records[0].collection, "maqamat")
+
+    def test_archive_import_preserves_relative_paths_and_hashes(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML optional dependency is not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "knowledge.zip"
+            source = b"id: african.test\nnames: {en: Test}\ntaxonomy: {level: subgenre}\n"
+            with zipfile.ZipFile(archive, "w") as bundle:
+                bundle.writestr("maqam-daw/african.yaml", source)
+                bundle.writestr("README.md", "not parsed")
+            report = load_knowledge_archive(archive)
+            self.assertEqual(report.archive_sha256, hashlib.sha256(archive.read_bytes()).hexdigest())
+            self.assertEqual(len(report.records), 1)
+            record = report.records[0]
+            self.assertEqual(record.source_path, "maqam-daw/african.yaml")
+            self.assertEqual(record.stable_id, "african.test")
+            self.assertEqual(record.source_sha256, hashlib.sha256(source).hexdigest())
+
+    def test_archive_rejects_traversal_members(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "unsafe.zip"
+            with zipfile.ZipFile(archive, "w") as bundle:
+                bundle.writestr("../outside.yaml", "id: unsafe\n")
+            report = load_knowledge_archive(archive)
+            self.assertEqual(report.records, ())
+            self.assertTrue(any("unsafe ZIP member path rejected" in item for item in report.warnings))
+
+    def test_archive_reports_duplicate_ids_across_members(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML optional dependency is not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "duplicates.zip"
+            with zipfile.ZipFile(archive, "w") as bundle:
+                bundle.writestr("one.yaml", "id: same\n")
+                bundle.writestr("two.yaml", "id: same\n")
+            report = load_knowledge_archive(archive)
+            self.assertEqual(len(report.records), 2)
+            self.assertTrue(any("Duplicate stable ID 'same'" in item for item in report.warnings))
 
 
 if __name__ == "__main__":
