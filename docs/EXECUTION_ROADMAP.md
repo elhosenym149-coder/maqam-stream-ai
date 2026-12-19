@@ -274,3 +274,8 @@ Added arranger.py and tests/test_arranger.py. It reads explicit instrument-role 
 
 
 Duplicate instrument IDs contributed by multiple style sources are currently kept as separate source contributions and diagnosed; they are not silently collapsed into one physical track until identity-core/flexible-field merge semantics are reviewed. Unknown probability/user-override IDs are rejected.
+
+
+## Structured intent candidate parser
+
+Added intent.py and tests/test_intent.py. It accepts one to four explicit candidate briefs, each with style IDs, a complete section×role SourceMap, confidence and explanation; it preserves hard/soft constraints and open questions. It validates source-map coverage and ensures every selected source style is declared by that candidate. Natural-language understanding remains the calling model's responsibility; this module does not pretend to parse free text.
