@@ -117,3 +117,64 @@ def compile_genre_structure(
         meters_source=tuple(profile.get("meters", ())),
         diagnostics=diagnostics,
     )
+
+
+
+def arrangement_sections_from_structure(
+    structure: GenreStructurePlan,
+    section_bindings: Mapping[str, Mapping[str, object]],
+) -> list[dict[str, object]]:
+    """Bridge a compiled genre form to render-plan sections using explicit bindings.
+
+    Every section must receive explicit harmony, bass and melody material. Energy
+    may come from a caller override or a previously explicit structure override.
+    """
+    from copy import deepcopy
+
+    expected_names = tuple(section.name for section in structure.sections)
+    if set(section_bindings) != set(expected_names):
+        missing = set(expected_names) - set(section_bindings)
+        extra = set(section_bindings) - set(expected_names)
+        raise ValueError(
+            f"section bindings must exactly cover the structure; "
+            f"missing={sorted(missing)}, extra={sorted(extra)}"
+        )
+    output: list[dict[str, object]] = []
+    for section in structure.sections:
+        binding = section_bindings[section.name]
+        if not isinstance(binding, Mapping):
+            raise ValueError(f"binding for {section.name!r} must be an object")
+        allowed = {
+            "energy", "harmony_progression_id", "harmony_root_midi",
+            "bass_progression_id", "melody",
+        }
+        unknown = set(binding) - allowed
+        if unknown:
+            raise ValueError(
+                f"unknown arrangement binding fields for {section.name!r}: {sorted(unknown)}"
+            )
+        energy = binding.get("energy", section.energy)
+        if isinstance(energy, bool) or not isinstance(energy, (int, float)) or not 0.0 <= energy <= 1.0:
+            raise ValueError(f"section {section.name!r} requires explicit energy in [0, 1]")
+        harmony_id = binding.get("harmony_progression_id")
+        bass_id = binding.get("bass_progression_id")
+        root = binding.get("harmony_root_midi")
+        melody = binding.get("melody")
+        if not isinstance(harmony_id, str) or not harmony_id.strip():
+            raise ValueError(f"section {section.name!r} requires harmony_progression_id")
+        if not isinstance(bass_id, str) or not bass_id.strip():
+            raise ValueError(f"section {section.name!r} requires bass_progression_id")
+        if type(root) is not int or not 0 <= root <= 127:
+            raise ValueError(f"section {section.name!r} requires harmony_root_midi in [0, 127]")
+        if not isinstance(melody, Mapping) or not isinstance(melody.get("events"), list) or not melody["events"]:
+            raise ValueError(f"section {section.name!r} requires explicit melody events")
+        output.append({
+            "name": section.name,
+            "bars": section.bars,
+            "energy": float(energy),
+            "harmony_progression_id": harmony_id,
+            "harmony_root_midi": root,
+            "bass_progression_id": bass_id,
+            "melody": deepcopy(dict(melody)),
+        })
+    return output
