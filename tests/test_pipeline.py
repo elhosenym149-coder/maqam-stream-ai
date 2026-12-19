@@ -34,6 +34,21 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(stage_seed(state, "melody"), stage_seed(state, "melody"))
         self.assertNotEqual(stage_seed(state, "melody"), stage_seed(state, "harmony"))
 
+    def test_reroll_index_changes_seed_and_output_without_changing_brief(self):
+        state = self.state()
+        transform = lambda current, seed: {"seed": seed}
+        first = execute_stage(state, "melody", transform, scope="verse.melody", reroll_index=0)
+        second = execute_stage(state, "melody", transform, scope="verse.melody", reroll_index=1)
+        self.assertNotEqual(first.stage_results[-1].seed, second.stage_results[-1].seed)
+        self.assertNotEqual(first.state_id, second.state_id)
+        self.assertEqual(first.brief, second.brief)
+
+    def test_negative_reroll_index_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "non-negative"):
+            execute_stage(
+                self.state(), "melody", lambda *_: {}, scope="verse", reroll_index=-1
+            )
+
     def test_locked_scope_blocks_stage_without_mutating_input(self):
         state = lock_scope(self.state(), "verse.melody")
         with self.assertRaisesRegex(ValueError, "locked"):
