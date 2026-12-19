@@ -21,6 +21,8 @@ jobs:
         run: python tools/audit_maqam_source.py knowledge/source/extracted/maqam-daw
       - name: Audit source rhythm definitions (read-only)
         run: python tools/audit_rhythm_source.py knowledge/source/extracted/maqam-daw
+      - name: Audit genre form and arrangement source (read-only)
+        run: python tools/audit_genre_arrangement_source.py knowledge/source/extracted/maqam-daw
       - name: Verify imported source inventory
         run: |
           python - <<'PY'
