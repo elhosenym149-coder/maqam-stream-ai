@@ -124,7 +124,7 @@ status("اضغط «تحميل وتجهيز الأصوات تلقائيًا» ل�
 // MIDI/reference audio to a third-party server; the URL defaults to loopback.
 let aiConnected = false;
 let aiObjectUrl = null;
-const aiBase = () => $("aiApiUrl").value.trim().replace(/\\/+$/, "");
+const aiBase = () => $("aiApiUrl").value.trim().replace(/\/+$/, "");
 function updateAiButton() { $("aiRenderBtn").disabled = !(aiConnected && midiBuffer); }
 $("aiConnectBtn").addEventListener("click", async () => {
   aiConnected = false;
