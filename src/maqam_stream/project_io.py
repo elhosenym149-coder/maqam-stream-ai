@@ -99,7 +99,6 @@ def _clock_from_dict(data: Mapping[str, Any] | None) -> MasterClock | None:
     decisions: dict[str, ClockFieldDecision] = {}
     if set(decisions_raw) - set(CLOCK_FIELDS):
         raise ValueError("project clock contains unknown master-clock fields")
-    clock_values: dict[str, Any] = {}
     for name, item in decisions_raw.items():
         if not isinstance(item, Mapping) or set(item) - {"field", "value", "owner", "contenders", "conflict"}:
             raise ValueError("clock field decision has invalid fields")
@@ -119,8 +118,6 @@ def _clock_from_dict(data: Mapping[str, Any] | None) -> MasterClock | None:
         )
         if decisions[name].field != name:
             raise ValueError("clock decision field key does not match its field")
-        clock_values[name] = value
-    validate_master_clock_values(clock_values)
     section_meters: dict[str, SectionMeterDecision] = {}
     for name, item in meters_raw.items():
         if not isinstance(item, Mapping):
@@ -146,7 +143,9 @@ def _clock_from_dict(data: Mapping[str, Any] | None) -> MasterClock | None:
             section, meter, owner, item.get("locked", False), tuple(contenders),
         )
     diagnostics = tuple(_diagnostic_from_dict(item) for item in data.get("diagnostics", ()))
-    return MasterClock(decisions, diagnostics, section_meters)
+    clock = MasterClock(decisions, diagnostics, section_meters)
+    validate_master_clock_values(clock)
+    return clock
 
 
 def _state_to_dict(state: SongState) -> dict[str, Any]:
