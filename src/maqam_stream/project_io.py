@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any, Mapping
 
 from .blend import BlendCompatibilityRule, BlendRuleBook
@@ -370,3 +371,17 @@ def project_from_json(text: str, knowledge_index: KnowledgeIndex) -> EngineSessi
     except (TypeError, json.JSONDecodeError) as exc:
         raise ValueError("invalid project JSON") from exc
     return project_from_dict(data, knowledge_index)
+
+
+
+def save_project(session: EngineSession, path: str | Path) -> Path:
+    """Write a portable UTF-8 JSON project file to an explicit destination."""
+    destination = Path(path)
+    destination.write_text(project_to_json(session), encoding="utf-8")
+    return destination
+
+
+def load_project(path: str | Path, knowledge_index: KnowledgeIndex) -> EngineSession:
+    """Load a project and revalidate it against the supplied current knowledge index."""
+    source = Path(path)
+    return project_from_json(source.read_text(encoding="utf-8"), knowledge_index)
