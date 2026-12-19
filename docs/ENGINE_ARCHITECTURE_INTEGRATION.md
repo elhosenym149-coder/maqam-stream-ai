@@ -1,7 +1,7 @@
 # Engine Architecture Integration Review
 
 **Source:** user-supplied `engine-architecture.yaml`, version `0.2`, marked `design_only`.
-**Archive:** `knowledge/source/maqam-daw-knowledge.zip` already contains the same `maqam-daw/engine-architecture.yaml` payload. The separately uploaded YAML was byte-for-byte equal to the copy embedded in the newly supplied ZIP.
+**Archive:** The newly supplied ZIP contains `maqam-daw/engine-architecture.yaml`; the separately uploaded YAML is byte-for-byte equal to that embedded copy. The branch's existing `knowledge/source/maqam-daw-knowledge.zip` is an older, different binary snapshot; the new ZIP still needs a separate versioned repository addition and content diff.
 **Review date:** 19 December 2026.
 **Status:** accepted as the target architecture direction for planning; not a claim that every described capability is implemented.
 
