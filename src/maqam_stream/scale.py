@@ -71,11 +71,14 @@ def adapt_scale_definition(
     cents = record.normalized_fields.get("scale_cents_source")
     if not isinstance(cents, list):
         raise ValueError("source scale must provide a cents array")
+    microtonal = record.normalized_fields.get("microtonal_source", False)
+    if type(microtonal) is not bool:
+        raise ValueError("source scale microtonal flag must be a boolean")
     return ScaleDefinition(
         scale_id=record.source_stable_id or record.knowledge_id,
         name=record.display_name,
         cents_with_octave=tuple(cents),
-        microtonal=bool(record.normalized_fields.get("microtonal_source", False)),
+        microtonal=microtonal,
         review_status=record.review_status,
         production_eligible=record.production_eligible,
         source_record_id=record.knowledge_id,
