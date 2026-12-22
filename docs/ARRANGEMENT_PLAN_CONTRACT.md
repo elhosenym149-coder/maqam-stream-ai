@@ -50,7 +50,7 @@ The compiler creates four editable MIDI Type 1 tracks:
 - Harmony: explicit chord intervals and progression steps.
 - Drums: reviewed rhythmic stroke grid and caller-supplied sound map.
 
-Microtonal melody uses the existing monophonic pitch-bend channel. Microtonal harmony or bass is rejected until independent per-note channel/MPE export exists. The compiler reports that external DAW audition has not been performed.
+Microtonal melody uses the existing monophonic pitch-bend channel. Harmony is rendered through an eight-member lower-zone MPE channel-per-note track; bass is rendered through a one-member upper-zone MPE track. The current renderer uses a configured ±200-cent pitch-bend range and fails closed when member-channel capacity or bend range is exceeded. This is MIDI 1.0 MPE encoding only: compatibility with specific DAWs, instruments, and hardware receivers still requires external audition. The compiler reports that external DAW audition has not been performed.
 
 ## Safety and source boundaries
 

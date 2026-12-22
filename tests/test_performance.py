@@ -29,6 +29,44 @@ class PerformanceTests(unittest.TestCase):
         result = validate_performance(events, self.instrument)
         self.assertEqual(tuple(item.event_id for item in result), ("a", "b"))
 
+    def test_event_identity_and_text_fields_are_validated(self):
+        invalid = (
+            {"event_id": None},
+            {"event_id": "  "},
+            {"technique": None},
+            {"articulation": ""},
+        )
+        for overrides in invalid:
+            values = {
+                "event_id": "event",
+                "start_tick": 0,
+                "duration_ticks": 120,
+                "pitch_cents": 6000,
+                "velocity": 90,
+                "technique": "normal",
+                "articulation": "sustain",
+            }
+            values.update(overrides)
+            with self.subTest(overrides=overrides), self.assertRaises(ValueError):
+                PerformanceEvent(**values)
+
+    def test_event_pitch_must_be_within_midi_cents_range(self):
+        for pitch in (-1, 12701, 6000.5, True):
+            with self.subTest(pitch=pitch), self.assertRaisesRegex(ValueError, "pitch_cents"):
+                PerformanceEvent("bad-pitch", 0, 120, pitch, 90)
+
+    def test_instrument_pitch_bounds_must_be_integer_and_ordered(self):
+        invalid_ranges = (
+            (-1, 8800),
+            (4000, 12701),
+            (5000, 4000),
+            (4000.5, 8800),
+            (True, 8800),
+        )
+        for low, high in invalid_ranges:
+            with self.subTest(low=low, high=high), self.assertRaisesRegex(ValueError, "pitch range"):
+                InstrumentProfile("bad-range", low, high, 1, frozenset({"normal"}))
+
     def test_out_of_range_pitch_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "outside instrument pitch range"):
             validate_performance(

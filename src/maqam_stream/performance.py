@@ -21,10 +21,14 @@ class InstrumentProfile:
     pitch_bend_range_cents: int = 0
 
     def __post_init__(self) -> None:
-        if not self.instrument_id.strip():
+        if not isinstance(self.instrument_id, str) or not self.instrument_id.strip():
             raise ValueError("instrument_id is required")
-        if self.min_pitch_cents < 0 or self.max_pitch_cents > 12700 or self.min_pitch_cents >= self.max_pitch_cents:
-            raise ValueError("instrument pitch range must be ordered within MIDI cents range")
+        if (
+            type(self.min_pitch_cents) is not int
+            or type(self.max_pitch_cents) is not int
+            or not 0 <= self.min_pitch_cents < self.max_pitch_cents <= 12700
+        ):
+            raise ValueError("instrument pitch range must be integer, ordered, and within MIDI cents range")
         if type(self.max_polyphony) is not int or self.max_polyphony < 1:
             raise ValueError("max_polyphony must be a positive integer")
         if not isinstance(self.techniques, (set, frozenset, tuple, list)) or any(
@@ -52,18 +56,21 @@ class PerformanceEvent:
     locked: bool = False
 
     def __post_init__(self) -> None:
-        if not self.event_id.strip():
+        if not isinstance(self.event_id, str) or not self.event_id.strip():
             raise ValueError("performance event_id is required")
         if type(self.start_tick) is not int or self.start_tick < 0:
             raise ValueError("start_tick must be a non-negative integer")
         if type(self.duration_ticks) is not int or self.duration_ticks <= 0:
             raise ValueError("duration_ticks must be a positive integer")
-        if type(self.pitch_cents) is not int:
-            raise ValueError("pitch_cents must be an integer")
+        if type(self.pitch_cents) is not int or not 0 <= self.pitch_cents <= 12700:
+            raise ValueError("pitch_cents must be an integer in [0, 12700]")
         if type(self.velocity) is not int or not 1 <= self.velocity <= 127:
             raise ValueError("velocity must be an integer in [1, 127]")
-        if not self.technique.strip() or not self.articulation.strip():
-            raise ValueError("technique and articulation are required")
+        if (
+            not isinstance(self.technique, str) or not self.technique.strip()
+            or not isinstance(self.articulation, str) or not self.articulation.strip()
+        ):
+            raise ValueError("technique and articulation are required non-empty strings")
         if type(self.locked) is not bool:
             raise ValueError("locked must be a boolean")
 

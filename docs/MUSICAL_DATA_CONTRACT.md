@@ -37,7 +37,7 @@ The internal contract uses integer ticks. Tempo and meter are explicit. A meter'
 
 ## Pitch and microtones
 
-MIDI note numbers alone are insufficient for maqam work. Internally preserve pitch in cents. Export may use MIDI pitch bend, MPE, or another supported representation. The first MIDI slice uses pitch bend on a monophonic lead track; simultaneous independent bends on one MIDI channel are not supported by that slice.
+MIDI note numbers alone are insufficient for maqam work. Internally preserve pitch in cents. Export may use MIDI pitch bend, MPE, or another supported representation. The legacy/lead renderer uses pitch bend on a monophonic track. The integrated arrangement renderer additionally supports MIDI 1.0 MPE channel-per-note rendering for harmony and bass, with explicit member-channel allocation and fail-closed capacity/range checks. Receiver and DAW compatibility remains subject to external audition.
 
 ## Knowledge pack contract
 
