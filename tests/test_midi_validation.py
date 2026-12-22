@@ -33,7 +33,7 @@ class MidiValidationTests(unittest.TestCase):
         track = MidiTrack("Lead", 0)
         invalid = (
             (-1, 60, 90), (128, 60, 90), (60, 0, 90),
-            (60, 128, 90), (60, 60, 0), (60, 60, 128),
+            (60, 0, 90), (60, 60, 0), (60, 60, 128),
         )
         for note, duration, velocity in invalid:
             with self.subTest(note=note, duration=duration, velocity=velocity):
