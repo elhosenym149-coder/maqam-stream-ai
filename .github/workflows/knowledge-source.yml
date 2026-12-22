@@ -1,7 +1,7 @@
 name: MAQAM DAW source archive validation
 on:
   pull_request:
-    branches: [main]
+    branches: [main, knowledge/import-maqam-daw-source]
   workflow_dispatch:
 jobs:
   validate-source-archive:
