@@ -36,3 +36,29 @@ This log records actions and evidence for the master plan. It is not a substitut
 - If either fails, diagnose and fix on this feature branch, then re-run.
 - Once baseline is verified, begin Phase 1 event-model/round-trip implementation and independent source-evidence work.
 - Do not promote source records or claim musical/DAW validation without the required evidence.
+
+
+## 2026-12-22 — Phase 1 first vertical slice: strict MIDI writer boundary
+
+### Implementation
+- Opened draft PR #5: https://github.com/elhosenym149-coder/maqam-stream-ai/pull/5
+- Branch: `feature/phase1-strict-midi-contracts`
+- Hardened `src/maqam_stream/midi.py`:
+  - Strict integer/range checks for MIDI channels, ticks, note numbers, durations, velocities, controllers, controller values, pitch bend, and bend sensitivity.
+  - Invalid values now fail with actionable `ValueError` messages instead of being silently clamped or masked.
+  - Validates Type 1 container tempo, meter numerator/denominator, PPQ, track count, and track render output.
+  - Enforces the MIDI 1.0 four-byte VLQ upper bound.
+- Added `tests/test_midi_validation.py` with positive and negative contract coverage.
+- Updated workflow pull-request branch filters so both Python/MIDI and source archive validation run against the master-plan PR base.
+
+### Validation evidence
+- Master-plan PR #4 baseline: Python tests passed and source archive validation passed on `931a5b278b2301697175e84869d6bc87228e4bce`.
+- Phase 1 PR #5 latest head: `e99c1637b7e5f51970a39c54f15d164fae3ad9d6`.
+- Latest Phase 1 Python run: https://github.com/elhosenym149-coder/maqam-stream-ai/actions/runs/51180733362
+- Latest Phase 1 source validation run: https://github.com/elhosenym149-coder/maqam-stream-ai/actions/runs/51180733443
+- At the time of this log update, the latest runs had not both completed. No pass/fail claim is made for Phase 1 yet.
+
+### Scope boundary
+- No rhythm glyph, maqam interval, jins numbering, harmony token, chord, progression duration, or instrument mapping has been inferred.
+- This slice hardens MIDI serialization; it does not establish sound quality, musical validity, MPE receiver compatibility, or DAW audition.
+- PR #5 remains draft and unmerged.
