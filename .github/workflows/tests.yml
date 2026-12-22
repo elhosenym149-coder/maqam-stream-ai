@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, knowledge/import-maqam-daw-source]
   pull_request:
-    branches: [main]
+    branches: [main, knowledge/import-maqam-daw-source]
   workflow_dispatch:
 jobs:
   test:
